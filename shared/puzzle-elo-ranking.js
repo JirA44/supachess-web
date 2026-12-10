@@ -75,6 +75,16 @@
     return name || "Joueur";
   }
 
+  async function getAccountDisplayName(db, user) {
+    let profileName = "";
+    try {
+      const profile = await db.collection("users").doc(user.uid).get();
+      profileName = profile.exists ? (profile.data() || {}).displayName || "" : "";
+    } catch (_) {}
+    const emailName = user.email ? String(user.email).split("@")[0] : "";
+    return cleanName(profileName || user.displayName || emailName);
+  }
+
   function renderPlayers(records) {
     const target = document.getElementById("puzzle-player-ranking");
     if (!target) return;
@@ -98,9 +108,7 @@
     if (!user || !db || !user.uid) return;
     const local = getAccountStats(user.uid);
     const playerRef = db.collection("puzzle_leaderboard").doc(user.uid);
-    const input = document.getElementById("challenge-player-name");
-    const typedName = input && input.value && input.value.trim() !== "Joueur" ? input.value : "";
-    const displayName = cleanName(typedName || user.displayName);
+    const displayName = await getAccountDisplayName(db, user);
     await db.runTransaction(async (transaction) => {
       const snapshot = await transaction.get(playerRef);
       const previous = snapshot.exists ? (snapshot.data() || {}) : {};
@@ -117,8 +125,40 @@
         puzzleElo: Math.round(bestRating),
         puzzlesSolved: Math.floor(puzzlesSolved),
         updatedAt: root.firebase.firestore.FieldValue.serverTimestamp()
-      });
+      }, { merge: true });
     });
+  }
+
+  async function recordChallengeResult(challenge) {
+    const mode = challenge && challenge.mode;
+    const allowedModes = ["sprint3", "sprint5", "survival", "battle"];
+    const score = Math.floor(Number(challenge && challenge.score));
+    if (!allowedModes.includes(mode) || !Number.isSafeInteger(score) || score < 0 || score > 10000) return false;
+    const firebase = root.firebase;
+    const user = firebase && firebase.auth && firebase.auth().currentUser;
+    if (!user || !firebase.firestore) return false;
+    const db = firebase.firestore();
+    const displayName = await getAccountDisplayName(db, user);
+    const playerRef = db.collection("puzzle_leaderboard").doc(user.uid);
+    await db.runTransaction(async (transaction) => {
+      const snapshot = await transaction.get(playerRef);
+      const previous = snapshot.exists ? snapshot.data() || {} : {};
+      const previousModes = previous.challengeStats && typeof previous.challengeStats === "object" ? previous.challengeStats : {};
+      const current = previousModes[mode] || {};
+      const next = {
+        played: Math.min(10000000, Math.max(0, Number(current.played) || 0) + 1),
+        bestScore: Math.max(score, Number(current.bestScore) || 0),
+        totalScore: Math.min(1000000000, Math.max(0, Number(current.totalScore) || 0) + score),
+        lastScore: score,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      transaction.set(playerRef, {
+        displayName,
+        challengeStats: { [mode]: next },
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    });
+    return true;
   }
 
   async function loadPlayers(db) {
@@ -181,7 +221,7 @@
     }
   }
 
-  root.SupaChessPuzzleEloRanking = { renderDiscoveredPuzzles, renderPlayers, getAccountStats, recordAccountPuzzle };
+  root.SupaChessPuzzleEloRanking = { renderDiscoveredPuzzles, renderPlayers, getAccountStats, recordAccountPuzzle, recordChallengeResult, getAccountDisplayName };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
 })(window);

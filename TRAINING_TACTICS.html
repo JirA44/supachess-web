@@ -288,7 +288,7 @@
 
     <section class="puzzle-challenge" aria-labelledby="challenge-title">
         <h2 id="challenge-title">Défis de problèmes</h2>
-        <p>Sprint 3 min ou 5 min, survie à trois erreurs, ou bataille chronométrée. Le temps et le score restent visibles pendant le défi. Après le coup juste, le motif est expliqué automatiquement puis l’exercice suivant démarre sans validation supplémentaire. Les classements affichés ici sont locaux à ce navigateur. Les puzzles avancés proviennent de la base Lichess publiée sous licence CC0 ; leur cote est une cote de puzzle, pas l’Elo d’un joueur. <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener noreferrer">Source des puzzles</a>.</p>
+        <p>Sprint 3 min ou 5 min, survie à trois erreurs, ou bataille chronométrée. Le temps et le score restent visibles pendant le défi. Après le coup juste, le motif est expliqué automatiquement puis l’exercice suivant démarre sans validation supplémentaire. Les meilleurs scores restent consultables sur cet appareil; les défis terminés en étant connecté alimentent aussi le classement SupaChess par format. Les puzzles avancés proviennent de la base Lichess publiée sous licence CC0 ; leur cote est une cote de puzzle, pas l’Elo d’un joueur. <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener noreferrer">Source des puzzles</a>.</p>
         <div class="challenge-controls">
             <button class="challenge-button" type="button" onclick="startPuzzleChallenge('sprint3')">Sprint · 3 min</button>
             <button class="challenge-button" type="button" onclick="startPuzzleChallenge('sprint5')">Sprint · 5 min</button>
@@ -298,7 +298,7 @@
             <a class="challenge-button" href="TACTICAL_MASTERY.html">🎓 Leçons, attaques et défenses tactiques · maîtrise</a>
             <a class="challenge-button" href="TACTICAL_DEFENSE.html">🛡️ Défense tactique · anticiper 1–3 coups</a>
         </div>
-        <label class="challenge-player">Nom du classement
+        <label class="challenge-player" id="challenge-player-label">Nom affiché dans le classement local
             <input id="challenge-player-name" type="text" maxlength="24" autocomplete="nickname" placeholder="Joueur">
         </label>
         <div id="puzzle-challenge-status" class="challenge-status" role="status" aria-live="polite">Choisis un défi pour commencer.</div>
@@ -6074,6 +6074,7 @@ document.getElementById('modal-bg').addEventListener('click', function(e) {
 
 const CHALLENGE_RECORDS_KEY = 'supachess_puzzle_challenge_records_v1';
 const CHALLENGE_NAME_KEY = 'supachess_puzzle_challenge_name_v1';
+const CHALLENGE_SYNCED_KEY_PREFIX = 'supachess_puzzle_challenge_synced_v1:';
 const CHALLENGE_MODES = {
     sprint3: { label:'Sprint · 3 min', seconds:180, lives:null },
     sprint5: { label:'Sprint · 5 min', seconds:300, lives:null },
@@ -6113,18 +6114,60 @@ function saveChallengeRecord(challenge) {
     const records=getChallengeRecords();
     const rows=Array.isArray(records[challenge.mode])?records[challenge.mode]:[];
     const date=new Date().toLocaleDateString('fr-FR');
-    rows.push({name:getChallengeName(),score:challenge.score, mistakes:challenge.mistakes, date:date, elapsed:Math.max(0,Math.floor((Date.now()-challenge.startedAt)/1000))});
+    const saved={id:'challenge-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),name:getChallengeName(),score:challenge.score, mistakes:challenge.mistakes, date:date, elapsed:Math.max(0,Math.floor((Date.now()-challenge.startedAt)/1000))};
+    rows.push(saved);
+    challengeSyncLatestId=saved.id;
     rows.sort((a,b)=>Number(b.score)-Number(a.score)||Number(a.elapsed)-Number(b.elapsed));
     records[challenge.mode]=rows.slice(0,10);
     try { localStorage.setItem(CHALLENGE_RECORDS_KEY,JSON.stringify(records)); } catch(e) {}
     renderChallengeRankings();
+    return syncLocalChallengeHistory();
 }
+function saveChallengeHistory(records) {
+    try { localStorage.setItem(CHALLENGE_RECORDS_KEY,JSON.stringify(records)); } catch(e) {}
+}
+function getSyncedChallengeIds(uid) {
+    try { const ids=JSON.parse(localStorage.getItem(CHALLENGE_SYNCED_KEY_PREFIX+encodeURIComponent(uid))||'[]'); return Array.isArray(ids)?ids.filter(id=>typeof id==='string'):[]; }
+    catch(e) { return []; }
+}
+function setSyncedChallengeIds(uid,ids) {
+    try { localStorage.setItem(CHALLENGE_SYNCED_KEY_PREFIX+encodeURIComponent(uid),JSON.stringify(ids.slice(-500))); } catch(e) {}
+}
+async function syncLocalChallengeHistory() {
+    const api=window.SupaChessPuzzleEloRanking;
+    const user=window.firebase&&window.firebase.auth?window.firebase.auth().currentUser:null;
+    if (!api||!user) return false;
+    const records=getChallengeRecords();
+    const synced=new Set(getSyncedChallengeIds(user.uid));
+    let updated=false, latestSynced=false;
+    for (const mode of Object.keys(CHALLENGE_MODES)) {
+        const rows=Array.isArray(records[mode])?records[mode]:[];
+        for (let index=0;index<rows.length;index++) {
+            const row=rows[index];
+            if (!row.id) { row.id='legacy-'+mode+'-'+Date.now().toString(36)+'-'+index+'-'+Number(row.score||0); updated=true; }
+            if (row.name==='Joueur') { row.name=getChallengeName(); updated=true; }
+            if (row.name!==getChallengeName()) continue;
+            if (synced.has(row.id)) continue;
+            try {
+                const success=await api.recordChallengeResult({mode:mode,score:Number(row.score)||0});
+                if (!success) continue;
+                synced.add(row.id); updated=true; latestSynced=row.id===challengeSyncLatestId;
+                setSyncedChallengeIds(user.uid,Array.from(synced));
+            } catch(e) {}
+        }
+    }
+    if (updated) saveChallengeHistory(records);
+    renderChallengeRankings();
+    challengeSyncLatestId=null;
+    return latestSynced;
+}
+let challengeSyncLatestId=null;
 function challengeStatus() {
     const root=document.getElementById('puzzle-challenge-status');
     const live=document.getElementById('challenge-live-status');
     if (!root) return;
     if (!puzzleChallenge) {
-        root.textContent='Choisis un défi pour commencer. Les scores restent enregistrés sur cet appareil.';
+        root.textContent='Choisis un défi pour commencer. Connecte-toi pour synchroniser tes résultats au classement SupaChess.';
         if (live) { live.classList.remove('active'); live.textContent=''; }
         return;
     }
@@ -6186,7 +6229,7 @@ function finishPuzzleChallenge(saveResult) {
     if (puzzleChallengeTimer) { clearInterval(puzzleChallengeTimer); puzzleChallengeTimer=null; }
     const completed=puzzleChallenge;
     puzzleChallenge=null;
-    if (completed && saveResult) saveChallengeRecord(completed);
+    const cloudSync=completed&&saveResult?saveChallengeRecord(completed):Promise.resolve(false);
     challengeStatus();
     const modal=document.getElementById('modal-bg');
     if (modal) modal.classList.remove('open');
@@ -6194,7 +6237,11 @@ function finishPuzzleChallenge(saveResult) {
     if (stop) stop.hidden=true;
     if (completed && saveResult) {
         const root=document.getElementById('puzzle-challenge-status');
-        if (root) root.textContent=CHALLENGE_MODES[completed.mode].label+' terminé : '+completed.score+' problème(s) validé(s), '+completed.mistakes+' erreur(s). Score classé sur cet appareil.';
+        if (root) root.textContent=CHALLENGE_MODES[completed.mode].label+' terminé : '+completed.score+' problème(s) validé(s), '+completed.mistakes+' erreur(s). Synchronisation du classement…';
+        Promise.resolve(cloudSync).then(function(synced){
+            if (!root) return;
+            root.textContent=CHALLENGE_MODES[completed.mode].label+' terminé : '+completed.score+' problème(s) validé(s), '+completed.mistakes+' erreur(s). '+(synced?'Résultat ajouté au classement SupaChess.':'Score enregistré sur cet appareil. Connecte-toi pour le classement SupaChess.');
+        });
     }
     return completed;
 }
@@ -6203,7 +6250,27 @@ function stopPuzzleChallenge() { finishPuzzleChallenge(true); }
 // Init
 syncTacticsMastery();
 const challengeNameInput=document.getElementById('challenge-player-name');
-if (challengeNameInput) { challengeNameInput.value=getChallengeName(); challengeNameInput.addEventListener('input',function(){ const name=this.value.trim().slice(0,24)||'Joueur'; try{localStorage.setItem(CHALLENGE_NAME_KEY,name);}catch(e){} renderChallengeRankings(); }); }
+function setChallengeAccountName(user) {
+    const label=document.getElementById('challenge-player-label');
+    if (!challengeNameInput) return;
+    challengeNameInput.disabled=!!user;
+    if (label) label.firstChild.textContent=user?'Nom du compte SupaChess':'Nom affiché dans le classement local';
+    if (!user) { challengeNameInput.value=getChallengeName(); return; }
+    const db=window.firebase&&window.firebase.firestore?window.firebase.firestore():null;
+    const emailName=user.email?String(user.email).split('@')[0]:'';
+    Promise.resolve(db?db.collection('users').doc(user.uid).get():null).then(function(snapshot){
+        const profile=snapshot&&snapshot.exists?snapshot.data()||{}:{};
+        let name=String(profile.displayName||user.displayName||emailName||'Joueur').replace(/[@<>]/g,'').trim().slice(0,24)||'Joueur';
+        challengeNameInput.value=name;
+        try{localStorage.setItem(CHALLENGE_NAME_KEY,name);}catch(e){}
+        renderChallengeRankings();
+        challengeSyncLatestId=null;
+        syncLocalChallengeHistory();
+    }).catch(function(){ challengeNameInput.value=String(user.displayName||emailName||'Joueur').replace(/[@<>]/g,'').trim().slice(0,24)||'Joueur'; });
+}
+if (challengeNameInput) { challengeNameInput.value=getChallengeName(); challengeNameInput.addEventListener('input',function(){ if(this.disabled)return; const name=this.value.trim().slice(0,24)||'Joueur'; try{localStorage.setItem(CHALLENGE_NAME_KEY,name);}catch(e){} renderChallengeRankings(); }); }
+document.addEventListener('chessnova:auth-state',function(event){setChallengeAccountName(event.detail&&event.detail.user||null);});
+if (window.firebase&&window.firebase.auth) { try { const signedInUser=window.firebase.auth().currentUser; if(signedInUser)setChallengeAccountName(signedInUser); } catch(e){} }
 renderChallengeRankings();
 challengeStatus();
 updateStats();
@@ -6216,7 +6283,7 @@ if (requestedPuzzle && PUZZLES.some(p => p.id === requestedPuzzle)) openPuzzle(r
 </script>
 <script src="shared/i18n.js?v=tactics-community-i18n-20261030"></script>
 <script src="shared/community-v1.13.14801.js?v=1.13.14801"></script>
-<script defer src="shared/puzzle-elo-ranking.js?v=puzzle-elo-ranking-20261106-v1"></script>
+<script defer src="shared/puzzle-elo-ranking.js?v=puzzle-challenge-ranked-20261210-v1"></script>
 
 <script defer src="shared/site-global-v1.13.14801.js?v=1.13.14801"></script>
 </body>

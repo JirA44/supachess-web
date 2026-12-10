@@ -6133,7 +6133,13 @@ function getSyncedChallengeIds(uid) {
 function setSyncedChallengeIds(uid,ids) {
     try { localStorage.setItem(CHALLENGE_SYNCED_KEY_PREFIX+encodeURIComponent(uid),JSON.stringify(ids.slice(-500))); } catch(e) {}
 }
-async function syncLocalChallengeHistory() {
+let challengeHistorySyncPromise=null;
+function syncLocalChallengeHistory() {
+    if (challengeHistorySyncPromise) return challengeHistorySyncPromise;
+    challengeHistorySyncPromise=syncLocalChallengeHistoryNow().finally(function(){challengeHistorySyncPromise=null;});
+    return challengeHistorySyncPromise;
+}
+async function syncLocalChallengeHistoryNow() {
     const api=window.SupaChessPuzzleEloRanking;
     const user=window.firebase&&window.firebase.auth?window.firebase.auth().currentUser:null;
     if (!api||!user) return false;
@@ -6279,6 +6285,8 @@ function setChallengeAccountName(user) {
 if (challengeNameInput) { challengeNameInput.value=getChallengeName(); challengeNameInput.addEventListener('input',function(){ if(this.disabled)return; const name=this.value.trim().slice(0,24)||'Joueur'; try{localStorage.setItem(CHALLENGE_NAME_KEY,name);}catch(e){} renderChallengeRankings(); }); }
 window.addEventListener('chessnova:auth-state',function(event){setChallengeAccountName(event.detail&&event.detail.user||null);});
 if (window.firebase&&window.firebase.auth) { try { const signedInUser=window.firebase.auth().currentUser; if(signedInUser)setChallengeAccountName(signedInUser); } catch(e){} }
+window.addEventListener('online',syncLocalChallengeHistory);
+window.addEventListener('load',function(){try{const user=window.firebase&&window.firebase.auth?window.firebase.auth().currentUser:null;if(user)setChallengeAccountName(user);}catch(e){}});
 renderChallengeRankings();
 challengeStatus();
 updateStats();

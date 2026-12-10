@@ -6267,7 +6267,8 @@ function setChallengeAccountName(user) {
     }
     Promise.resolve(db?db.collection('users').doc(user.uid).get():null).then(function(snapshot){
         const profile=snapshot&&snapshot.exists?snapshot.data()||{}:{};
-        let name=String(profile.displayName||user.displayName||emailName||'Joueur').replace(/[@<>]/g,'').trim().slice(0,24)||'Joueur';
+        const savedName=String(profile.displayName||'').trim();
+        let name=String(savedName&&savedName.toLocaleLowerCase()!=='joueur'?savedName:user.displayName||emailName||savedName||'Joueur').replace(/[@<>]/g,'').trim().slice(0,24)||'Joueur';
         return applyAccountName(name);
     }).catch(function(){
         const name=String(user.displayName||emailName||'Joueur').replace(/[@<>]/g,'').trim().slice(0,24)||'Joueur';
@@ -6290,7 +6291,7 @@ if (requestedPuzzle && PUZZLES.some(p => p.id === requestedPuzzle)) openPuzzle(r
 </script>
 <script src="shared/i18n.js?v=tactics-community-i18n-20261030"></script>
 <script src="shared/community-v1.13.14801.js?v=1.13.14801"></script>
-<script defer src="shared/puzzle-elo-ranking.js?v=puzzle-challenge-ranked-20261210-v1"></script>
+<script defer src="shared/puzzle-elo-ranking.js?v=challenge-account-name-20261210-v1&puzzle-challenge-ranked-20261210-v1"></script>
 
 <script defer src="shared/site-global-v1.13.14801.js?v=1.13.14801"></script>
 </body>

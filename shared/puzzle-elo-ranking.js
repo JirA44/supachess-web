@@ -82,6 +82,7 @@
       profileName = profile.exists ? (profile.data() || {}).displayName || "" : "";
     } catch (_) {}
     const emailName = user.email ? String(user.email).split("@")[0] : "";
+    if (profileName.trim().toLocaleLowerCase() === "joueur") profileName = "";
     return cleanName(profileName || user.displayName || emailName);
   }
 

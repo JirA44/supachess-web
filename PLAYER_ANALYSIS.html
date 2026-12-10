@@ -1010,6 +1010,7 @@ function startProfileUnanalyzedBatch() {
                 Black: game.blackPlayer || 'Noirs',
                 Result: game.result || '*',
                 SupaChessSourceGameId: String(game.id || ''),
+                SupaChessAccountUid: String(game.accountUid || ''),
                 SupaChessUserColor: color,
                 SupaChessTrainingAidsUsed: typeof trainingAidsUsed === 'boolean' ? String(trainingAidsUsed) : '',
                 SupaChessUnassistedMode: trainingAidsUsed === false ? 'true' : 'false',

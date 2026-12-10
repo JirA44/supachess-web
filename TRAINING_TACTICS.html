@@ -290,10 +290,10 @@
         <h2 id="challenge-title">Défis de problèmes</h2>
         <p>Sprint 3 min ou 5 min, survie à trois erreurs, ou bataille chronométrée. Le temps et le score restent visibles pendant le défi. Après le coup juste, le motif est expliqué automatiquement puis l’exercice suivant démarre sans validation supplémentaire. Les meilleurs scores restent consultables sur cet appareil; les défis terminés en étant connecté alimentent aussi le classement SupaChess par format. Les puzzles avancés proviennent de la base Lichess publiée sous licence CC0 ; leur cote est une cote de puzzle, pas l’Elo d’un joueur. <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener noreferrer">Source des puzzles</a>.</p>
         <div class="challenge-controls">
-            <button class="challenge-button" type="button" onclick="startPuzzleChallenge('sprint3')">Sprint · 3 min</button>
-            <button class="challenge-button" type="button" onclick="startPuzzleChallenge('sprint5')">Sprint · 5 min</button>
-            <button class="challenge-button" type="button" onclick="startPuzzleChallenge('survival')">Survie · 3 erreurs</button>
-            <button class="challenge-button" type="button" onclick="startPuzzleChallenge('battle')">Bataille · 2 min</button>
+            <button id="challenge-mode-sprint3" class="challenge-button" type="button" onclick="startPuzzleChallenge('sprint3')">Sprint · 3 min</button>
+            <button id="challenge-mode-sprint5" class="challenge-button" type="button" onclick="startPuzzleChallenge('sprint5')">Sprint · 5 min</button>
+            <button id="challenge-mode-survival" class="challenge-button" type="button" onclick="startPuzzleChallenge('survival')">Survie · 3 erreurs</button>
+            <button id="challenge-mode-battle" class="challenge-button" type="button" onclick="startPuzzleChallenge('battle')">Bataille · 2 min</button>
             <a class="challenge-button" href="PARTIES_BRILLANTES_ENTRAINEMENT.html">♟️ Parties brillantes · combinaisons</a>
             <a class="challenge-button" href="TACTICAL_MASTERY.html">🎓 Leçons, attaques et défenses tactiques · maîtrise</a>
             <a class="challenge-button" href="TACTICAL_DEFENSE.html">🛡️ Défense tactique · anticiper 1–3 coups</a>
@@ -6258,18 +6258,25 @@ function setChallengeAccountName(user) {
     if (!user) { challengeNameInput.value=getChallengeName(); return; }
     const db=window.firebase&&window.firebase.firestore?window.firebase.firestore():null;
     const emailName=user.email?String(user.email).split('@')[0]:'';
-    Promise.resolve(db?db.collection('users').doc(user.uid).get():null).then(function(snapshot){
-        const profile=snapshot&&snapshot.exists?snapshot.data()||{}:{};
-        let name=String(profile.displayName||user.displayName||emailName||'Joueur').replace(/[@<>]/g,'').trim().slice(0,24)||'Joueur';
+    function applyAccountName(name) {
         challengeNameInput.value=name;
         try{localStorage.setItem(CHALLENGE_NAME_KEY,name);}catch(e){}
         renderChallengeRankings();
         challengeSyncLatestId=null;
-        syncLocalChallengeHistory();
-    }).catch(function(){ challengeNameInput.value=String(user.displayName||emailName||'Joueur').replace(/[@<>]/g,'').trim().slice(0,24)||'Joueur'; });
+        return syncLocalChallengeHistory();
+    }
+    Promise.resolve(db?db.collection('users').doc(user.uid).get():null).then(function(snapshot){
+        const profile=snapshot&&snapshot.exists?snapshot.data()||{}:{};
+        let name=String(profile.displayName||user.displayName||emailName||'Joueur').replace(/[@<>]/g,'').trim().slice(0,24)||'Joueur';
+        return applyAccountName(name);
+    }).catch(function(){
+        const name=String(user.displayName||emailName||'Joueur').replace(/[@<>]/g,'').trim().slice(0,24)||'Joueur';
+        applyAccountName(name);
+        setTimeout(syncLocalChallengeHistory,5000);
+    });
 }
 if (challengeNameInput) { challengeNameInput.value=getChallengeName(); challengeNameInput.addEventListener('input',function(){ if(this.disabled)return; const name=this.value.trim().slice(0,24)||'Joueur'; try{localStorage.setItem(CHALLENGE_NAME_KEY,name);}catch(e){} renderChallengeRankings(); }); }
-document.addEventListener('chessnova:auth-state',function(event){setChallengeAccountName(event.detail&&event.detail.user||null);});
+window.addEventListener('chessnova:auth-state',function(event){setChallengeAccountName(event.detail&&event.detail.user||null);});
 if (window.firebase&&window.firebase.auth) { try { const signedInUser=window.firebase.auth().currentUser; if(signedInUser)setChallengeAccountName(signedInUser); } catch(e){} }
 renderChallengeRankings();
 challengeStatus();

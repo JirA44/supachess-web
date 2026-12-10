@@ -6155,7 +6155,7 @@ async function syncLocalChallengeHistoryNow() {
             if (row.name!==getChallengeName()) continue;
             if (synced.has(row.id)) continue;
             try {
-                const success=await api.recordChallengeResult({mode:mode,score:Number(row.score)||0});
+                const success=await api.recordChallengeResult({mode:mode,score:Number(row.score)||0,runId:row.id});
                 if (!success) continue;
                 synced.add(row.id); updated=true; latestSynced=row.id===challengeSyncLatestId;
                 setSyncedChallengeIds(user.uid,Array.from(synced));
@@ -6299,7 +6299,7 @@ if (requestedPuzzle && PUZZLES.some(p => p.id === requestedPuzzle)) openPuzzle(r
 </script>
 <script src="shared/i18n.js?v=tactics-community-i18n-20261030"></script>
 <script src="shared/community-v1.13.14801.js?v=1.13.14801"></script>
-<script defer src="shared/puzzle-elo-ranking.js?v=challenge-account-name-20261210-v1&puzzle-challenge-ranked-20261210-v1"></script>
+<script defer src="shared/puzzle-elo-ranking.js?v=challenge-run-idempotency-20261211-v1&challenge-account-name-20261210-v1&puzzle-challenge-ranked-20261210-v1"></script>
 
 <script defer src="shared/site-global-v1.13.14801.js?v=1.13.14801"></script>
 </body>

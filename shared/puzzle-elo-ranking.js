@@ -134,14 +134,18 @@
     const mode = challenge && challenge.mode;
     const allowedModes = ["sprint3", "sprint5", "survival", "battle"];
     const score = Math.floor(Number(challenge && challenge.score));
-    if (!allowedModes.includes(mode) || !Number.isSafeInteger(score) || score < 0 || score > 10000) return false;
+    const runId = String(challenge && challenge.runId || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 100);
+    if (!allowedModes.includes(mode) || !runId || !Number.isSafeInteger(score) || score < 0 || score > 10000) return false;
     const firebase = root.firebase;
     const user = firebase && firebase.auth && firebase.auth().currentUser;
     if (!user || !firebase.firestore) return false;
     const db = firebase.firestore();
     const displayName = await getAccountDisplayName(db, user);
     const playerRef = db.collection("puzzle_leaderboard").doc(user.uid);
+    const runRef = playerRef.collection("challenge_runs").doc(runId);
     await db.runTransaction(async (transaction) => {
+      const runSnapshot = await transaction.get(runRef);
+      if (runSnapshot.exists) return;
       const snapshot = await transaction.get(playerRef);
       const previous = snapshot.exists ? snapshot.data() || {} : {};
       const previousModes = previous.challengeStats && typeof previous.challengeStats === "object" ? previous.challengeStats : {};
@@ -158,6 +162,11 @@
         challengeStats: { [mode]: next },
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true });
+      transaction.set(runRef, {
+        mode,
+        score,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
     });
     return true;
   }

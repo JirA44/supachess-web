@@ -66,7 +66,7 @@
     "auth_success_login": "Connecté !",
     "stats_title": "Statistiques du Site",
     "stats_total_visits": "Visites totales",
-    "stats_unique_visitors": "Visiteurs uniques estimés",
+    "stats_unique_visitors": "Appareils distincts (navigateur)",
     "stats_registered_users": "Comptes inscrits",
     "stats_online_now": "En ligne",
     "stats_most_popular": "Section populaire",

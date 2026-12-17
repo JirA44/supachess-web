@@ -451,32 +451,51 @@
     }
 
     // --- Visitor Tracking ---
+    // Distinct browser profiles via stable localStorage id (not IP / not UA hash).
+    var DEVICE_STORAGE_KEY = 'supachess_device_id';
+
+    function looksLikeBot() {
+        try {
+            if (navigator.webdriver) return true;
+        } catch (_e) { /* ignore */ }
+        var ua = String(navigator.userAgent || '').toLowerCase();
+        return /(?:^|[^a-z])(?:bot|crawl|spider|slurp|headless|preview|facebookexternalhit|bytespider)(?:[^a-z]|$)/.test(ua);
+    }
+
+    function getStableDeviceId() {
+        try {
+            var existing = localStorage.getItem(DEVICE_STORAGE_KEY);
+            if (existing && /^[a-f0-9]{32}$/.test(existing)) return existing;
+            var id;
+            if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                id = window.crypto.randomUUID().replace(/-/g, '');
+            } else {
+                id = '';
+                for (var i = 0; i < 32; i++) id += Math.floor(Math.random() * 16).toString(16);
+            }
+            localStorage.setItem(DEVICE_STORAGE_KEY, id);
+            return id;
+        } catch (_e) {
+            return null;
+        }
+    }
+
     function trackVisit() {
         if (!db) return;
+        if (looksLikeBot()) return;
 
         if (sessionStorage.getItem('cn_visit_tracked')) return;
         sessionStorage.setItem('cn_visit_tracked', '1');
-
-        var raw = [
-            navigator.userAgent || '',
-            screen.width + 'x' + screen.height,
-            Intl.DateTimeFormat().resolvedOptions().timeZone || '',
-            navigator.language || ''
-        ].join('|');
-
-        var hash = 0;
-        for (var i = 0; i < raw.length; i++) {
-            var c = raw.charCodeAt(i);
-            hash = ((hash << 5) - hash) + c;
-            hash |= 0;
-        }
-        var fingerprint = 'v_' + Math.abs(hash).toString(36);
 
         var countersRef = db.collection('site_stats').doc('counters');
         countersRef.set({
             total_visits: firebase.firestore.FieldValue.increment(1)
         }, { merge: true }).catch(function () { });
 
+        var deviceId = getStableDeviceId();
+        if (!deviceId) return;
+
+        var fingerprint = 'v_' + deviceId;
         var visitorRef = db.collection('visitors').doc(fingerprint);
         visitorRef.get().then(function (doc) {
             if (doc.exists) {
@@ -490,8 +509,9 @@
                     last_visit: firebase.firestore.FieldValue.serverTimestamp(),
                     visit_count: 1
                 }).catch(function () { });
+                // Honest counter — do not touch legacy unique_visitors (UA fingerprint).
                 countersRef.set({
-                    unique_visitors: firebase.firestore.FieldValue.increment(1)
+                    unique_devices: firebase.firestore.FieldValue.increment(1)
                 }, { merge: true }).catch(function () { });
             }
         }).catch(function () { });
@@ -584,7 +604,7 @@
             var visitsEl = document.getElementById('cn-stat-visits');
             var uniqueEl = document.getElementById('cn-stat-unique');
             if (visitsEl) visitsEl.textContent = formatNumber(data.total_visits || 0);
-            if (uniqueEl) uniqueEl.textContent = formatNumber(data.unique_visitors || 0);
+            if (uniqueEl) uniqueEl.textContent = formatNumber(data.unique_devices || 0);
             if (membersEl) membersEl.textContent = formatNumber(data.registered_users || 0);
         }, function () {
             var membersEl = document.getElementById('cn-stat-members');
@@ -650,7 +670,7 @@
                     return;
                 }
                 var data = doc.data();
-                if (visitors) visitors.textContent = formatExactCount(data.unique_visitors);
+                if (visitors) visitors.textContent = formatExactCount(data.unique_devices);
                 if (members) members.textContent = formatExactCount(data.registered_users || 0);
             }, function () {
                 var members = document.getElementById('cn-members-count');

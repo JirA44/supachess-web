@@ -6153,9 +6153,10 @@ function openPuzzle(id) {
         writeSharedProgressionCheckpoint(progress);
     } catch (_e) {}
     const themeName = THEMES.find(t=>t.id===currentPuzzle.theme)?.name||'';
+    const puzzleTitle = currentPuzzle.title || currentPuzzle.themeLabel || ('Puzzle ' + currentPuzzle.id);
     document.getElementById('modal-inner').innerHTML = `
         <div id="challenge-live-status" class="challenge-live-status" role="timer" aria-live="off"></div>
-        <h2>${currentPuzzle.title}</h2>
+        <h2>${puzzleTitle}</h2>
         <div class="modal-sub">${currentPuzzle.generated?"Elo puzzle estimé : "+currentPuzzle.rating+" · estimation initiale non calibrée":"Difficulté indicative : ⭐ "+currentPuzzle.rating}</div>
         <div class="big-board-wrap">${renderBigBoard(currentPuzzle.board, currentPuzzle.hl, currentPuzzle.turn)}</div>
         <div class="modal-desc">

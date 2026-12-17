@@ -241,6 +241,10 @@ test('challenge modes reject zero-point noise, keep hash ready text, and expose 
   dom.window.close();
 });
 
+test('puzzle modal title uses themeLabel fallback in source', () => {
+  assert.match(html, /const puzzleTitle = currentPuzzle\.title \|\| currentPuzzle\.themeLabel \|\| \('Puzzle ' \+ currentPuzzle\.id\)/);
+});
+
 test('challenge cloud recorder refuses score 0', async () => {
   const rankingSource = fs.readFileSync(path.join(__dirname, '../shared/puzzle-elo-ranking.js'), 'utf8');
   const dom = new JSDOM('<div id="puzzle-elo-ranking"></div>', {

@@ -273,3 +273,146 @@ test('challenge cloud recorder refuses score 0', async () => {
   assert.equal(okZero, false);
   dom.window.close();
 });
+
+test('challenge cloud recorder deep-merges modes and floors float leftovers', async () => {
+  const rankingSource = fs.readFileSync(path.join(__dirname, '../shared/puzzle-elo-ranking.js'), 'utf8');
+  const dom = new JSDOM('<div id="puzzle-elo-ranking"></div>', {
+    url: 'https://supachess.test/TRAINING_TACTICS.html',
+    runScripts: 'dangerously'
+  });
+  const { window } = dom;
+  window.eval(rankingSource);
+
+  const store = {
+    player: {
+      displayName: 'Test',
+      challengeStats: {
+        survival: { played: 1.7, bestScore: 2.4, totalScore: 2.4, lastScore: 2.4, updatedAt: 'old-ts' }
+      }
+    },
+    runs: {}
+  };
+  let writes = [];
+
+  function makeDoc(path) {
+    return {
+      path,
+      collection: (name) => ({
+        doc: (id) => makeDoc(path + '/' + name + '/' + id)
+      }),
+      get: async () => {
+        if (path.endsWith('/challenge_runs/run-battle-1')) {
+          return { exists: !!store.runs['run-battle-1'], data: () => store.runs['run-battle-1'] || {} };
+        }
+        return { exists: true, data: () => JSON.parse(JSON.stringify(store.player)) };
+      }
+    };
+  }
+
+  window.firebase = {
+    auth: () => ({ currentUser: { uid: 'u1', email: 'a@b.c', displayName: 'Test' } }),
+    firestore: Object.assign(() => ({
+      collection: (name) => ({
+        doc: (id) => makeDoc(name + '/' + id)
+      }),
+      runTransaction: async (fn) => {
+        const tx = {
+          get: async (ref) => ref.get(),
+          set: (ref, payload) => {
+            writes.push({ path: ref.path, payload });
+            if (ref.path.includes('/challenge_runs/')) {
+              store.runs[ref.path.split('/').pop()] = payload;
+            } else {
+              store.player = Object.assign({}, store.player, payload);
+            }
+          }
+        };
+        await fn(tx);
+      }
+    }), {
+      FieldValue: { serverTimestamp: () => 'ts' }
+    })
+  };
+
+  const ok = await window.SupaChessPuzzleEloRanking.recordChallengeResult({
+    mode: 'battle', score: 4, runId: 'run-battle-1'
+  });
+  assert.equal(ok, true);
+  const playerWrite = writes.find((row) => row.path === 'puzzle_leaderboard/u1');
+  assert.ok(playerWrite, 'player doc must be written');
+  const stats = playerWrite.payload.challengeStats;
+  assert.equal(stats.battle.played, 1);
+  assert.equal(stats.battle.bestScore, 4);
+  assert.equal(stats.battle.lastScore, 4);
+  assert.equal(stats.battle.totalScore, 4);
+  assert.ok(Number.isInteger(stats.survival.played));
+  assert.equal(stats.survival.played, 1);
+  assert.equal(stats.survival.bestScore, 2);
+  assert.equal(stats.survival.lastScore, 2);
+  assert.ok(stats.survival, 'sibling survival must survive deep merge');
+  assert.equal(typeof stats.sprint3, 'undefined');
+  dom.window.close();
+});
+
+test('challenge cloud recorder retries retriable Firestore quota errors', async () => {
+  const rankingSource = fs.readFileSync(path.join(__dirname, '../shared/puzzle-elo-ranking.js'), 'utf8');
+  const dom = new JSDOM('<div id="puzzle-elo-ranking"></div>', {
+    url: 'https://supachess.test/TRAINING_TACTICS.html',
+    runScripts: 'dangerously'
+  });
+  const { window } = dom;
+  window.eval(rankingSource);
+  let attempts = 0;
+  window.firebase = {
+    auth: () => ({ currentUser: { uid: 'u1', email: 'a@b.c', displayName: 'Test' } }),
+    firestore: Object.assign(() => ({
+      collection: () => ({
+        doc: () => ({
+          collection: () => ({ doc: () => ({ path: 'run' }) }),
+          get: async () => ({ exists: false, data: () => ({}) }),
+          path: 'puzzle_leaderboard/u1'
+        })
+      }),
+      runTransaction: async (fn) => {
+        attempts += 1;
+        if (attempts < 2) {
+          const err = new Error('Quota exceeded.');
+          err.code = 'resource-exhausted';
+          throw err;
+        }
+        await fn({
+          get: async () => ({ exists: false, data: () => ({}) }),
+          set: () => {}
+        });
+      }
+    }), {
+      FieldValue: { serverTimestamp: () => 'ts' }
+    })
+  };
+  const ok = await window.SupaChessPuzzleEloRanking.recordChallengeResult({
+    mode: 'survival', score: 3, runId: 'run-retry'
+  });
+  assert.equal(ok, true);
+  assert.equal(attempts, 2);
+  dom.window.close();
+});
+
+test('signed-in sync failure message stays honest (no false connect prompt)', () => {
+  assert.match(html, /function challengeCloudSyncMessage\(syncResult\)/);
+  assert.match(html, /Synchronisation cloud temporairement impossible \(compte déjà connecté\)/);
+  assert.match(html, /synced:false, signedIn:false/);
+  const start = html.indexOf('function challengeCloudSyncMessage');
+  const end = html.indexOf('async function syncLocalChallengeHistoryNow');
+  assert.ok(start > 0 && end > start);
+  const snippet = html.slice(start, end);
+  const dom = new JSDOM('<div></div>', { url: 'https://supachess.test/', runScripts: 'dangerously' });
+  dom.window.eval(snippet + '\nwindow.challengeCloudSyncMessage = challengeCloudSyncMessage;');
+  const msgGuest = dom.window.challengeCloudSyncMessage({ synced: false, signedIn: false });
+  const msgSignedFail = dom.window.challengeCloudSyncMessage({ synced: false, signedIn: true, error: 'Quota exceeded.' });
+  const msgOk = dom.window.challengeCloudSyncMessage({ synced: true, signedIn: true });
+  assert.match(msgGuest, /Connecte-toi/);
+  assert.match(msgSignedFail, /compte déjà connecté/);
+  assert.doesNotMatch(msgSignedFail, /Connecte-toi/);
+  assert.match(msgOk, /Résultat ajouté/);
+  dom.window.close();
+});

@@ -6469,14 +6469,25 @@ function syncLocalChallengeHistory() {
     challengeHistorySyncPromise=syncLocalChallengeHistoryNow().finally(function(){challengeHistorySyncPromise=null;});
     return challengeHistorySyncPromise;
 }
+function challengeCloudSyncMessage(syncResult) {
+    if (syncResult && syncResult.synced) return 'Résultat ajouté au classement SupaChess.';
+    if (syncResult && syncResult.signedIn) {
+        return syncResult.error
+            ? 'Score enregistré sur cet appareil. Synchronisation cloud temporairement impossible (compte déjà connecté) — réessaie plus tard.'
+            : 'Score enregistré sur cet appareil. Synchronisation cloud en attente (compte déjà connecté).';
+    }
+    return 'Score enregistré sur cet appareil. Connecte-toi pour le classement SupaChess.';
+}
 async function syncLocalChallengeHistoryNow() {
     const api=window.SupaChessPuzzleEloRanking;
     const user=window.firebase&&window.firebase.auth?window.firebase.auth().currentUser:null;
-    if (!api||typeof api.recordChallengeResult!=='function'||!user) return false;
+    if (!api||typeof api.recordChallengeResult!=='function'||!user) {
+        return { synced:false, signedIn:false, error:null };
+    }
     const accountName=getChallengeName();
     const records=getChallengeRecords();
     const synced=new Set(getSyncedChallengeIds(user.uid));
-    let updated=false, latestSynced=false, syncedAny=false;
+    let updated=false, latestSynced=false, syncedAny=false, lastError=null;
     for (const mode of Object.keys(CHALLENGE_MODES)) {
         const rows=Array.isArray(records[mode])?records[mode]:[];
         for (let index=0;index<rows.length;index++) {
@@ -6495,6 +6506,7 @@ async function syncLocalChallengeHistoryNow() {
                 latestSynced=latestSynced||row.id===challengeSyncLatestId;
                 setSyncedChallengeIds(user.uid,Array.from(synced));
             } catch(e) {
+                lastError=e;
                 try { console.warn('[SupaChess] sync défi échouée', mode, row.id, e&&e.message||e); } catch(_){}
             }
         }
@@ -6503,7 +6515,11 @@ async function syncLocalChallengeHistoryNow() {
     renderChallengeRankings();
     const doneLatest=latestSynced||(syncedAny&&!challengeSyncLatestId);
     challengeSyncLatestId=null;
-    return doneLatest||syncedAny;
+    return {
+        synced: !!(doneLatest||syncedAny),
+        signedIn: true,
+        error: lastError ? String(lastError && lastError.message || lastError) : null
+    };
 }
 let challengeSyncLatestId=null;
 function challengeStatus() {
@@ -6621,11 +6637,9 @@ function finishPuzzleChallenge(saveResult) {
         if (root) {
             if (shouldSave) {
                 root.innerHTML=challengeEsc(summary)+' Synchronisation du classement…'+actions;
-                Promise.resolve(cloudSync).then(function(synced){
+                Promise.resolve(cloudSync).then(function(syncResult){
                     if (!root || puzzleChallenge) return;
-                    const syncText=synced
-                        ? 'Résultat ajouté au classement SupaChess.'
-                        : 'Score enregistré sur cet appareil. Connecte-toi pour le classement SupaChess.';
+                    const syncText=challengeCloudSyncMessage(syncResult);
                     root.innerHTML=challengeEsc(summary)+' '+challengeEsc(syncText)+actions;
                 });
             } else {
@@ -6744,7 +6758,7 @@ document.addEventListener('visibilitychange', function () {
 </script>
 <script src="shared/i18n.js?v=tactics-community-i18n-20261030"></script>
 <script src="shared/community-v1.13.14801.js?v=1.13.14801"></script>
-<script defer src="shared/puzzle-elo-ranking.js?v=challenge-qa-harden-20261217-v2&challenge-deep-merge-20261217-v1&challenge-account-sync-20261217-v1&challenge-run-idempotency-20261211-v1"></script>
+<script defer src="shared/puzzle-elo-ranking.js?v=challenge-sync-harden-20261217-v3&challenge-qa-harden-20261217-v2&challenge-deep-merge-20261217-v1&challenge-account-sync-20261217-v1&challenge-run-idempotency-20261211-v1"></script>
 
 <script defer src="shared/site-global-v1.13.14801.js?v=1.13.14801"></script>
 </body>

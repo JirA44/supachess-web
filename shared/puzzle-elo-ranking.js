@@ -145,6 +145,15 @@
     };
   }
 
+  function isRetriableFirestoreError(error) {
+    const code = String(error && (error.code || error.name) || "");
+    const message = String(error && error.message || error || "").toLowerCase();
+    return code === "resource-exhausted"
+      || code === "unavailable"
+      || code === "deadline-exceeded"
+      || /quota exceeded|resource.exhausted|unavailable|deadline/.test(message);
+  }
+
   async function recordChallengeResult(challenge) {
     const mode = challenge && challenge.mode;
     const allowedModes = ["sprint3", "sprint5", "survival", "battle"];
@@ -159,42 +168,55 @@
     const displayName = await getAccountDisplayName(db, user);
     const playerRef = db.collection("puzzle_leaderboard").doc(user.uid);
     const runRef = playerRef.collection("challenge_runs").doc(runId);
-    await db.runTransaction(async (transaction) => {
-      const runSnapshot = await transaction.get(runRef);
-      if (runSnapshot.exists) return;
-      const snapshot = await transaction.get(playerRef);
-      const previous = snapshot.exists ? snapshot.data() || {} : {};
-      const previousModes = previous.challengeStats && typeof previous.challengeStats === "object" ? previous.challengeStats : {};
-      const current = previousModes[mode] || {};
-      const next = {
-        played: Math.min(10000000, Math.max(0, Number(current.played) || 0) + 1),
-        bestScore: Math.max(score, Number(current.bestScore) || 0),
-        totalScore: Math.min(1000000000, Math.max(0, Number(current.totalScore) || 0) + score),
-        lastScore: score,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      };
-      // Fusion profonde : un set({merge}) remplace tout le map challengeStats.
-      const mergedModes = {};
-      allowedModes.forEach((key) => {
-        if (key === mode) {
-          mergedModes[key] = next;
-          return;
-        }
-        const kept = sanitizeChallengeModeStats(previousModes[key]);
-        if (kept) mergedModes[key] = kept;
-      });
-      transaction.set(playerRef, {
-        displayName,
-        challengeStats: mergedModes,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
-      transaction.set(runRef, {
-        mode,
-        score,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-    });
-    return true;
+    const maxAttempts = 3;
+    let lastError = null;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        await db.runTransaction(async (transaction) => {
+          const runSnapshot = await transaction.get(runRef);
+          if (runSnapshot.exists) return;
+          const snapshot = await transaction.get(playerRef);
+          const previous = snapshot.exists ? snapshot.data() || {} : {};
+          const previousModes = previous.challengeStats && typeof previous.challengeStats === "object" ? previous.challengeStats : {};
+          const current = previousModes[mode] || {};
+          // Floor every counter: Firestore rules require ints; float leftovers would reject the write.
+          const next = {
+            played: Math.min(10000000, Math.max(0, Math.floor(Number(current.played) || 0) + 1)),
+            bestScore: Math.max(score, Math.floor(Number(current.bestScore) || 0)),
+            totalScore: Math.min(1000000000, Math.max(0, Math.floor(Number(current.totalScore) || 0) + score)),
+            lastScore: score,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+          // Fusion profonde : un set({merge}) remplace tout le map challengeStats.
+          const mergedModes = {};
+          allowedModes.forEach((key) => {
+            if (key === mode) {
+              mergedModes[key] = next;
+              return;
+            }
+            const kept = sanitizeChallengeModeStats(previousModes[key]);
+            if (kept) mergedModes[key] = kept;
+          });
+          transaction.set(playerRef, {
+            displayName,
+            challengeStats: mergedModes,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          transaction.set(runRef, {
+            mode,
+            score,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        });
+        return true;
+      } catch (error) {
+        lastError = error;
+        if (attempt >= maxAttempts || !isRetriableFirestoreError(error)) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 400 * attempt));
+      }
+    }
+    if (lastError) throw lastError;
+    return false;
   }
 
   async function loadPlayers(db) {

@@ -189,3 +189,83 @@ test('community puzzle records are scoped to the signed-in account and deduplica
   assert.equal(ranking.getAccountStats('account-b').puzzleElo, 0);
   dom.window.close();
 });
+
+test('challenge modes reject zero-point noise, keep hash ready text, and expose retry after stop', async () => {
+  const dom = new JSDOM(html, {
+    url: 'https://supachess.test/TRAINING_TACTICS.html#challenge-mode-survival',
+    runScripts: 'dangerously',
+    beforeParse(window) { window.Chess = Chess; }
+  });
+  const { window } = dom;
+  assert.equal(typeof window.startPuzzleChallenge, 'function');
+  assert.equal(typeof window.finishPuzzleChallenge, 'function');
+  assert.match(window.document.getElementById('puzzle-challenge-status').textContent, /Survie · 3 erreurs/);
+
+  window.localStorage.removeItem('supachess_puzzle_challenge_records_v1');
+  window.renderChallengeRankings();
+  window.startPuzzleChallenge('survival');
+  assert.ok(window.document.getElementById('modal-bg').classList.contains('open'));
+  assert.match(window.document.getElementById('challenge-live-status').textContent, /Survie/);
+
+  // Rapid same-mode restart is debounced; switching mode stays immediate.
+  window.startPuzzleChallenge('survival');
+  window.startPuzzleChallenge('battle');
+  assert.match(window.document.getElementById('challenge-live-status').textContent, /Bataille|Restant|Écoulé|réussi/);
+  window.stopPuzzleChallenge();
+  await new Promise(resolve => setTimeout(resolve, 30));
+  const records = JSON.parse(window.localStorage.getItem('supachess_puzzle_challenge_records_v1') || '{}');
+  for (const mode of Object.keys(records)) {
+    for (const row of records[mode] || []) {
+      assert.ok(Number(row.score) > 0, 'zero scores must not be persisted');
+    }
+  }
+  assert.match(window.document.getElementById('puzzle-challenge-status').innerHTML, /data-challenge-retry="battle"/);
+  // Late hash deep-link must not erase the end/retry summary.
+  window.applyChallengeHashDeepLink();
+  assert.match(window.document.getElementById('puzzle-challenge-status').innerHTML, /data-challenge-retry="battle"/);
+
+  // Hash deep-link must survive idle challengeStatus resets.
+  window.document.getElementById('puzzle-challenge-status').textContent = '';
+  window.location.hash = 'challenge-mode-sprint3';
+  window.challengeStatus();
+  assert.match(window.document.getElementById('puzzle-challenge-status').textContent, /Sprint · 3 min/);
+
+  // Active challenge status must not be overwritten by another hash.
+  window.startPuzzleChallenge('survival');
+  const liveBefore = window.document.getElementById('puzzle-challenge-status').textContent;
+  window.location.hash = 'challenge-mode-battle';
+  window.applyChallengeHashDeepLink();
+  assert.match(window.document.getElementById('puzzle-challenge-status').textContent, /Survie/);
+  assert.equal(window.document.getElementById('puzzle-challenge-status').textContent, liveBefore);
+  window.stopPuzzleChallenge();
+  dom.window.close();
+});
+
+test('challenge cloud recorder refuses score 0', async () => {
+  const rankingSource = fs.readFileSync(path.join(__dirname, '../shared/puzzle-elo-ranking.js'), 'utf8');
+  const dom = new JSDOM('<div id="puzzle-elo-ranking"></div>', {
+    url: 'https://supachess.test/TRAINING_TACTICS.html',
+    runScripts: 'dangerously'
+  });
+  const { window } = dom;
+  window.eval(rankingSource);
+  window.firebase = {
+    auth: () => ({ currentUser: { uid: 'u1', email: 'a@b.c', displayName: 'Test' } }),
+    firestore: Object.assign(() => ({
+      collection: () => ({
+        doc: () => ({
+          collection: () => ({ doc: () => ({}) }),
+          get: async () => ({ exists: false, data: () => ({}) })
+        })
+      }),
+      runTransaction: async () => { throw new Error('should not run for zero score'); }
+    }), {
+      FieldValue: { serverTimestamp: () => 'ts' }
+    })
+  };
+  const okZero = await window.SupaChessPuzzleEloRanking.recordChallengeResult({
+    mode: 'survival', score: 0, runId: 'run-zero'
+  });
+  assert.equal(okZero, false);
+  dom.window.close();
+});

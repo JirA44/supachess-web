@@ -284,6 +284,13 @@
         .puzzle-elo-meta strong,.puzzle-player-list li b { color:#fde68a; }
         .puzzle-elo-section .empty { color:#dbeafe; opacity:.85; }
         .challenge-stop[hidden] { display:none; }
+        .challenge-status-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+        .challenge-retry, .challenge-dismiss {
+            min-height:40px; padding:8px 12px; border-radius:9px; border:1px solid rgba(134,239,172,.55);
+            background:#14532d; color:#f0fdf4; font:inherit; font-weight:750; cursor:pointer;
+        }
+        .challenge-dismiss { background:#1e293b; border-color:rgba(255,255,255,.28); }
+        .challenge-retry:focus-visible, .challenge-dismiss:focus-visible { outline:3px solid #fbbf24; outline-offset:2px; }
         @media(max-width:700px) {
             .difficulty-filter { align-items:stretch; flex-direction:column; }
             .puzzle-challenge { padding:13px; }
@@ -5899,21 +5906,19 @@ function sameExercise(a, b) {
     if (puzzleIdentity(a) === puzzleIdentity(b)) return true;
     if (a.id && b.id && a.id === b.id) return true;
     if (a.board && b.board && a.board === b.board) return true;
-    // pedagogical mirrors A/B/C/D of the same motif feel identical back-to-back
-    if (motifFamily(a) && motifFamily(a) === motifFamily(b)) return true;
+    // Motif-family (A/B/C/D) is handled only in challenge mode via lastFamily,
+    // so normal theme progression can still go knight-fork-A → B → C.
     return false;
 }
 function rememberPuzzleSeen(puzzle) {
     const key = puzzleIdentity(puzzle);
-    const fam = motifFamily(puzzle);
     if (key) sessionRecentKeys.push(key);
-    if (fam) sessionRecentKeys.push('fam:' + fam);
-    while (sessionRecentKeys.length > SESSION_RECENT_COOLDOWN * 2) sessionRecentKeys.shift();
+    while (sessionRecentKeys.length > SESSION_RECENT_COOLDOWN) sessionRecentKeys.shift();
 }
 function isRecentlySeen(puzzle) {
+    // Exact position/answer only — motif family (A/B/C/D) is avoided in challenge mode via lastFamily.
     const key = puzzleIdentity(puzzle);
-    const fam = motifFamily(puzzle);
-    return !!(key && sessionRecentKeys.includes(key)) || !!(fam && sessionRecentKeys.includes('fam:' + fam));
+    return !!(key && sessionRecentKeys.includes(key));
 }
 function shuffleIdsAvoidingConsecutiveDupes(puzzles) {
     const list = (puzzles || []).slice();
@@ -6369,6 +6374,42 @@ const CHALLENGE_MODES = {
 };
 let puzzleChallenge = null;
 let puzzleChallengeTimer = null;
+let challengeStartLockUntil = 0;
+let challengeStartLockMode = null;
+let challengeEndActionsBound = false;
+
+function pendingChallengeModeFromHash() {
+    const raw = String(location.hash || '').replace(/^#/, '');
+    const match = raw.match(/^challenge-mode-(sprint3|sprint5|survival|battle)$/);
+    return match ? match[1] : null;
+}
+function isMeaningfulChallengeResult(challenge) {
+    return !!(challenge && Number(challenge.score) > 0);
+}
+function challengeReadyMessage(mode) {
+    const label = (CHALLENGE_MODES[mode] && CHALLENGE_MODES[mode].label) || mode;
+    const signedIn = !!(window.firebase && firebase.auth && firebase.auth().currentUser);
+    return 'Défi « ' + label + ' » prêt. Clique le bouton pour démarrer' +
+        (signedIn ? ' (compte connecté → score classé).' : ' ; connecte-toi pour publier au classement SupaChess.');
+}
+function bindChallengeEndActionsOnce() {
+    if (challengeEndActionsBound) return;
+    challengeEndActionsBound = true;
+    const root = document.getElementById('puzzle-challenge-status');
+    if (!root) return;
+    root.addEventListener('click', function(event) {
+        const retry = event.target && event.target.closest ? event.target.closest('[data-challenge-retry]') : null;
+        const dismiss = event.target && event.target.closest ? event.target.closest('[data-challenge-dismiss]') : null;
+        if (retry) {
+            const mode = retry.getAttribute('data-challenge-retry');
+            if (mode && CHALLENGE_MODES[mode]) startPuzzleChallenge(mode);
+            return;
+        }
+        if (dismiss) {
+            challengeStatus();
+        }
+    });
+}
 
 function challengeEsc(value) {
     return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -6388,23 +6429,25 @@ function renderChallengeRankings() {
     if (!root) return;
     const records=getChallengeRecords();
     root.innerHTML=Object.keys(CHALLENGE_MODES).map(mode=>{
-        const rows=Array.isArray(records[mode])?records[mode]:[];
+        const rows=(Array.isArray(records[mode])?records[mode]:[]).filter(row=>Number(row&&row.score)>0);
         const title=CHALLENGE_MODES[mode].label;
         const body=rows.length
             ? '<ol>'+rows.slice(0,5).map(row=>'<li><strong>'+challengeEsc(row.name)+'</strong> · '+Number(row.score||0)+' pts · '+challengeEsc(row.date||'')+'</li>').join('')+'</ol>'
             : '<p class="empty">Aucun score enregistré.</p>';
-        return '<section class="challenge-ranking"><h3>'+challengeEsc(title)+'</h3>'+body+'</section>';
+        return '<section class="challenge-ranking" id="challenge-ranking-'+challengeEsc(mode)+'"><h3><a href="#challenge-mode-'+challengeEsc(mode)+'">'+challengeEsc(title)+'</a></h3>'+body+'</section>';
     }).join('');
 }
 function saveChallengeRecord(challenge) {
+    if (!isMeaningfulChallengeResult(challenge)) return Promise.resolve(false);
     const records=getChallengeRecords();
     const rows=Array.isArray(records[challenge.mode])?records[challenge.mode]:[];
     const date=new Date().toLocaleDateString('fr-FR');
-    const saved={id:'challenge-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),name:getChallengeName(),score:challenge.score, mistakes:challenge.mistakes, date:date, elapsed:Math.max(0,Math.floor((Date.now()-challenge.startedAt)/1000))};
+    const saved={id:'challenge-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),name:getChallengeName(),score:Number(challenge.score)||0, mistakes:Number(challenge.mistakes)||0, date:date, elapsed:Math.max(0,Math.floor((Date.now()-challenge.startedAt)/1000))};
     rows.push(saved);
     challengeSyncLatestId=saved.id;
     rows.sort((a,b)=>Number(b.score)-Number(a.score)||Number(a.elapsed)-Number(b.elapsed));
-    records[challenge.mode]=rows.slice(0,10);
+    // Keep only meaningful scores locally (no 0-pt noise from misclicks / abandoned starts).
+    records[challenge.mode]=rows.filter(row=>Number(row&&row.score)>0).slice(0,10);
     try { localStorage.setItem(CHALLENGE_RECORDS_KEY,JSON.stringify(records)); } catch(e) {}
     renderChallengeRankings();
     return syncLocalChallengeHistory();
@@ -6442,8 +6485,10 @@ async function syncLocalChallengeHistoryNow() {
             // Compte connecté : les scores de cet appareil sont rattachés au compte (plus de filtre par pseudo local).
             if (row.name!==accountName) { row.name=accountName; updated=true; }
             if (synced.has(row.id)) continue;
+            const score=Number(row.score)||0;
+            if (score < 1) continue;
             try {
-                const success=await api.recordChallengeResult({mode:mode,score:Number(row.score)||0,runId:row.id});
+                const success=await api.recordChallengeResult({mode:mode,score:score,runId:row.id});
                 if (!success) continue;
                 synced.add(row.id); updated=true; syncedAny=true;
                 latestSynced=latestSynced||row.id===challengeSyncLatestId;
@@ -6465,7 +6510,10 @@ function challengeStatus() {
     const live=document.getElementById('challenge-live-status');
     if (!root) return;
     if (!puzzleChallenge) {
-        root.textContent='Choisis un défi pour commencer. Connecte-toi pour synchroniser tes résultats au classement SupaChess.';
+        const pending=pendingChallengeModeFromHash();
+        root.textContent=pending && CHALLENGE_MODES[pending]
+            ? challengeReadyMessage(pending)
+            : 'Choisis un défi pour commencer. Connecte-toi pour synchroniser tes résultats au classement SupaChess.';
         if (live) { live.classList.remove('active'); live.textContent=''; }
         return;
     }
@@ -6480,15 +6528,26 @@ function challengeStatus() {
     root.textContent=summary;
     if (live) {
         live.classList.add('active');
-        live.innerHTML='<span>'+challengeEsc(cfg.label)+' · '+puzzleChallenge.score+' réussi(s)'+lives+'</span><span class="challenge-clock">'+clockLabel+' '+clock+'</span>';
+        live.innerHTML='<span>'+challengeEsc(cfg.label)+' · '+puzzleChallenge.score+' réussi(s)'+lives+'</span><span class="challenge-clock"> · '+clockLabel+' '+clock+'</span>';
     }
 }
 function startPuzzleChallenge(mode) {
     if (!CHALLENGE_MODES[mode]) return;
-    finishPuzzleChallenge(true);
+    const now=Date.now();
+    // Debounce only repeated clicks on the same mode (mode switches stay immediate).
+    if (mode === challengeStartLockMode && now < challengeStartLockUntil) return;
+    challengeStartLockMode=mode;
+    challengeStartLockUntil=now+450;
+    // Abandon previous run without saving zeros; keep a real score if the player already solved puzzles.
+    finishPuzzleChallenge(isMeaningfulChallengeResult(puzzleChallenge));
     const cfg=CHALLENGE_MODES[mode];
     const challengePool=getFilteredPuzzles();
     const pool=challengePool.length?challengePool:PUZZLES;
+    if (!pool.length) {
+        const root=document.getElementById('puzzle-challenge-status');
+        if (root) root.textContent='Aucun puzzle disponible pour ce filtre. Élargis le thème ou le niveau, puis relance le défi.';
+        return;
+    }
     const order=shuffleIdsAvoidingConsecutiveDupes(pool);
     puzzleChallenge={mode:mode,score:0,mistakes:0,lives:cfg.lives,remaining:cfg.seconds,startedAt:Date.now(),endAt:cfg.seconds?Date.now()+cfg.seconds*1000:null,order:order,nextIndex:0,lastKey:'',lastFamily:''};
     challengeStatus();
@@ -6537,22 +6596,43 @@ function openNextChallengePuzzle() {
     finishPuzzleChallenge(true);
 }
 function finishPuzzleChallenge(saveResult) {
+    if (autoAdvanceTimer) { clearTimeout(autoAdvanceTimer); autoAdvanceTimer=null; }
     if (puzzleChallengeTimer) { clearInterval(puzzleChallengeTimer); puzzleChallengeTimer=null; }
     const completed=puzzleChallenge;
     puzzleChallenge=null;
-    const cloudSync=completed&&saveResult?saveChallengeRecord(completed):Promise.resolve(false);
-    challengeStatus();
+    const shouldSave=!!(completed && saveResult && isMeaningfulChallengeResult(completed));
+    const cloudSync=shouldSave?saveChallengeRecord(completed):Promise.resolve(false);
     const modal=document.getElementById('modal-bg');
     if (modal) modal.classList.remove('open');
     const stop=document.getElementById('btn-challenge-stop');
     if (stop) stop.hidden=true;
-    if (completed && saveResult) {
-        const root=document.getElementById('puzzle-challenge-status');
-        if (root) root.textContent=CHALLENGE_MODES[completed.mode].label+' terminé : '+completed.score+' problème(s) validé(s), '+completed.mistakes+' erreur(s). Synchronisation du classement…';
-        Promise.resolve(cloudSync).then(function(synced){
-            if (!root) return;
-            root.textContent=CHALLENGE_MODES[completed.mode].label+' terminé : '+completed.score+' problème(s) validé(s), '+completed.mistakes+' erreur(s). '+(synced?'Résultat ajouté au classement SupaChess.':'Score enregistré sur cet appareil. Connecte-toi pour le classement SupaChess.');
-        });
+    const live=document.getElementById('challenge-live-status');
+    if (live) { live.classList.remove('active'); live.textContent=''; }
+    const root=document.getElementById('puzzle-challenge-status');
+    if (completed) {
+        bindChallengeEndActionsOnce();
+        const label=CHALLENGE_MODES[completed.mode].label;
+        const summary=label+' terminé : '+completed.score+' problème(s) validé(s), '+completed.mistakes+' erreur(s).';
+        const actions='<div class="challenge-status-actions">'
+            +'<button type="button" class="challenge-retry" data-challenge-retry="'+challengeEsc(completed.mode)+'">Rejouer · '+challengeEsc(label)+'</button>'
+            +'<button type="button" class="challenge-dismiss" data-challenge-dismiss="1">Fermer le bilan</button>'
+            +'</div>';
+        if (root) {
+            if (shouldSave) {
+                root.innerHTML=challengeEsc(summary)+' Synchronisation du classement…'+actions;
+                Promise.resolve(cloudSync).then(function(synced){
+                    if (!root || puzzleChallenge) return;
+                    const syncText=synced
+                        ? 'Résultat ajouté au classement SupaChess.'
+                        : 'Score enregistré sur cet appareil. Connecte-toi pour le classement SupaChess.';
+                    root.innerHTML=challengeEsc(summary)+' '+challengeEsc(syncText)+actions;
+                });
+            } else {
+                root.innerHTML=challengeEsc(summary)+' Aucun score publié (il faut au moins 1 problème réussi).'+actions;
+            }
+        }
+    } else {
+        challengeStatus();
     }
     return completed;
 }
@@ -6648,16 +6728,22 @@ function applyChallengeHashDeepLink() {
     const button = document.getElementById('challenge-mode-' + mode);
     if (button && typeof button.scrollIntoView === 'function') button.scrollIntoView({ behavior: 'smooth', block: 'center' });
     try { button && button.focus && button.focus(); } catch (_e) {}
+    // Never clobber an in-progress challenge HUD / timer status, nor the end/retry summary.
+    if (puzzleChallenge) return;
     const status = document.getElementById('puzzle-challenge-status');
-    if (status) status.textContent = 'Défi « ' + (CHALLENGE_MODES[mode] && CHALLENGE_MODES[mode].label || mode) + ' » prêt. Clique le bouton pour démarrer' + (window.firebase && firebase.auth && firebase.auth().currentUser ? ' (compte connecté → score classé).' : ' ; connecte-toi pour publier au classement SupaChess.');
+    if (status && status.querySelector('[data-challenge-retry]')) return;
+    if (status) status.textContent = challengeReadyMessage(mode);
 }
 applyChallengeHashDeepLink();
 window.addEventListener('hashchange', applyChallengeHashDeepLink);
-window.addEventListener('load', function(){ setTimeout(applyChallengeHashDeepLink, 0); setTimeout(applyChallengeHashDeepLink, 400); });
+window.addEventListener('load', function(){ setTimeout(applyChallengeHashDeepLink, 0); setTimeout(applyChallengeHashDeepLink, 400); setTimeout(applyChallengeHashDeepLink, 1200); });
+document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && puzzleChallenge) tickPuzzleChallenge();
+});
 </script>
 <script src="shared/i18n.js?v=tactics-community-i18n-20261030"></script>
 <script src="shared/community-v1.13.14801.js?v=1.13.14801"></script>
-<script defer src="shared/puzzle-elo-ranking.js?v=challenge-deep-merge-20261217-v1&challenge-account-sync-20261217-v1&challenge-run-idempotency-20261211-v1"></script>
+<script defer src="shared/puzzle-elo-ranking.js?v=challenge-qa-harden-20261217-v2&challenge-deep-merge-20261217-v1&challenge-account-sync-20261217-v1&challenge-run-idempotency-20261211-v1"></script>
 
 <script defer src="shared/site-global-v1.13.14801.js?v=1.13.14801"></script>
 </body>

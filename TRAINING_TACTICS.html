@@ -6389,7 +6389,12 @@ function isMeaningfulChallengeResult(challenge) {
 }
 function challengeReadyMessage(mode) {
     const label = (CHALLENGE_MODES[mode] && CHALLENGE_MODES[mode].label) || mode;
-    const signedIn = !!(window.firebase && firebase.auth && firebase.auth().currentUser);
+    let signedIn = false;
+    try {
+        signedIn = !!(window.firebase && firebase.auth && firebase.auth().currentUser);
+    } catch (_e) {
+        signedIn = false;
+    }
     return 'Défi « ' + label + ' » prêt. Clique le bouton pour démarrer — le score > 0 est classé sur cet appareil' +
         (signedIn ? ' ; synchro cloud tentée si Firebase dispo.' : ' (cloud optionnel plus tard).');
 }
@@ -6756,17 +6761,20 @@ function applyChallengeHashDeepLink(options) {
         if (status.textContent !== next) status.textContent = next;
     }
 }
-applyChallengeHashDeepLink();
-window.addEventListener('hashchange', function(){ applyChallengeHashDeepLink(); });
-// Cold-load: one deferred pass for late layout/i18n — no triple rewrite of status.
-window.addEventListener('load', function(){ setTimeout(function(){ applyChallengeHashDeepLink({ skipScroll: true }); }, 50); });
+try { applyChallengeHashDeepLink(); } catch (_e) {}
+window.addEventListener('hashchange', function(){ try { applyChallengeHashDeepLink(); } catch (_e) {} });
+// Cold-load: deferred passes for late Firebase/community init — status only, no scroll spam.
+window.addEventListener('load', function(){
+    setTimeout(function(){ try { applyChallengeHashDeepLink({ skipScroll: true }); } catch (_e) {} }, 50);
+    setTimeout(function(){ try { applyChallengeHashDeepLink({ skipScroll: true }); } catch (_e) {} }, 500);
+});
 document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && puzzleChallenge) tickPuzzleChallenge();
 });
 </script>
 <script src="shared/i18n.js?v=tactics-community-i18n-20261030"></script>
 <script src="shared/community-v1.13.14801.js?v=1.13.14801"></script>
-<script defer src="shared/puzzle-elo-ranking.js?v=offline-closure-20261217-v2&challenge-sync-harden-20261217-v3"></script>
+<script defer src="shared/puzzle-elo-ranking.js?v=offline-closure-20261217-v3&challenge-sync-harden-20261217-v3"></script>
 
 <script defer src="shared/site-global-v1.13.14801.js?v=1.13.14801"></script>
 </body>

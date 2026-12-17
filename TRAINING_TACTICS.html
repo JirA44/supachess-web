@@ -6428,30 +6428,36 @@ function syncLocalChallengeHistory() {
 async function syncLocalChallengeHistoryNow() {
     const api=window.SupaChessPuzzleEloRanking;
     const user=window.firebase&&window.firebase.auth?window.firebase.auth().currentUser:null;
-    if (!api||!user) return false;
+    if (!api||typeof api.recordChallengeResult!=='function'||!user) return false;
+    const accountName=getChallengeName();
     const records=getChallengeRecords();
     const synced=new Set(getSyncedChallengeIds(user.uid));
-    let updated=false, latestSynced=false;
+    let updated=false, latestSynced=false, syncedAny=false;
     for (const mode of Object.keys(CHALLENGE_MODES)) {
         const rows=Array.isArray(records[mode])?records[mode]:[];
         for (let index=0;index<rows.length;index++) {
             const row=rows[index];
+            if (!row||typeof row!=='object') continue;
             if (!row.id) { row.id='legacy-'+mode+'-'+Date.now().toString(36)+'-'+index+'-'+Number(row.score||0); updated=true; }
-            if (row.name==='Joueur') { row.name=getChallengeName(); updated=true; }
-            if (row.name!==getChallengeName()) continue;
+            // Compte connecté : les scores de cet appareil sont rattachés au compte (plus de filtre par pseudo local).
+            if (row.name!==accountName) { row.name=accountName; updated=true; }
             if (synced.has(row.id)) continue;
             try {
                 const success=await api.recordChallengeResult({mode:mode,score:Number(row.score)||0,runId:row.id});
                 if (!success) continue;
-                synced.add(row.id); updated=true; latestSynced=row.id===challengeSyncLatestId;
+                synced.add(row.id); updated=true; syncedAny=true;
+                latestSynced=latestSynced||row.id===challengeSyncLatestId;
                 setSyncedChallengeIds(user.uid,Array.from(synced));
-            } catch(e) {}
+            } catch(e) {
+                try { console.warn('[SupaChess] sync défi échouée', mode, row.id, e&&e.message||e); } catch(_){}
+            }
         }
     }
     if (updated) saveChallengeHistory(records);
     renderChallengeRankings();
+    const doneLatest=latestSynced||(syncedAny&&!challengeSyncLatestId);
     challengeSyncLatestId=null;
-    return latestSynced;
+    return doneLatest||syncedAny;
 }
 let challengeSyncLatestId=null;
 function challengeStatus() {
@@ -6628,10 +6634,29 @@ document.addEventListener('visibilitychange', function () {
         try { syncTacticsMastery(); } catch (_e) {}
     }
 });
+function applyChallengeHashDeepLink() {
+    const raw = String(location.hash || '').replace(/^#/, '');
+    const match = raw.match(/^challenge-mode-(sprint3|sprint5|survival|battle)$/);
+    if (!match) {
+        if (raw === 'puzzle-elo-ranking') {
+            const section = document.getElementById('puzzle-elo-ranking');
+            if (section && typeof section.scrollIntoView === 'function') section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+    }
+    const mode = match[1];
+    const button = document.getElementById('challenge-mode-' + mode);
+    if (button && typeof button.scrollIntoView === 'function') button.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    try { button && button.focus && button.focus(); } catch (_e) {}
+    const status = document.getElementById('puzzle-challenge-status');
+    if (status) status.textContent = 'Défi « ' + (CHALLENGE_MODES[mode] && CHALLENGE_MODES[mode].label || mode) + ' » prêt. Clique le bouton pour démarrer' + (window.firebase && firebase.auth && firebase.auth().currentUser ? ' (compte connecté → score classé).' : ' ; connecte-toi pour publier au classement SupaChess.');
+}
+applyChallengeHashDeepLink();
+window.addEventListener('hashchange', applyChallengeHashDeepLink);
 </script>
 <script src="shared/i18n.js?v=tactics-community-i18n-20261030"></script>
 <script src="shared/community-v1.13.14801.js?v=1.13.14801"></script>
-<script defer src="shared/puzzle-elo-ranking.js?v=challenge-run-idempotency-20261211-v1&challenge-account-name-20261210-v1&puzzle-challenge-ranked-20261210-v1"></script>
+<script defer src="shared/puzzle-elo-ranking.js?v=challenge-deep-merge-20261217-v1&challenge-account-sync-20261217-v1&challenge-run-idempotency-20261211-v1"></script>
 
 <script defer src="shared/site-global-v1.13.14801.js?v=1.13.14801"></script>
 </body>

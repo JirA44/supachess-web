@@ -130,6 +130,21 @@
     });
   }
 
+  function sanitizeChallengeModeStats(raw) {
+    const played = Math.min(10000000, Math.max(0, Math.floor(Number(raw && raw.played) || 0)));
+    const bestScore = Math.min(10000, Math.max(0, Math.floor(Number(raw && raw.bestScore) || 0)));
+    const lastScore = Math.min(bestScore, Math.max(0, Math.floor(Number(raw && raw.lastScore) || 0)));
+    const totalScore = Math.min(1000000000, Math.max(lastScore, Math.floor(Number(raw && raw.totalScore) || 0)));
+    if (played < 1) return null;
+    return {
+      played,
+      bestScore,
+      totalScore,
+      lastScore,
+      updatedAt: (raw && raw.updatedAt) || root.firebase.firestore.FieldValue.serverTimestamp()
+    };
+  }
+
   async function recordChallengeResult(challenge) {
     const mode = challenge && challenge.mode;
     const allowedModes = ["sprint3", "sprint5", "survival", "battle"];
@@ -157,9 +172,19 @@
         lastScore: score,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
+      // Fusion profonde : un set({merge}) remplace tout le map challengeStats.
+      const mergedModes = {};
+      allowedModes.forEach((key) => {
+        if (key === mode) {
+          mergedModes[key] = next;
+          return;
+        }
+        const kept = sanitizeChallengeModeStats(previousModes[key]);
+        if (kept) mergedModes[key] = kept;
+      });
       transaction.set(playerRef, {
         displayName,
-        challengeStats: { [mode]: next },
+        challengeStats: mergedModes,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true });
       transaction.set(runRef, {

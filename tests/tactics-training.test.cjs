@@ -151,7 +151,7 @@ test('puzzle discovery rankings sort solved puzzles by rating and players by hig
   assert.equal(stats.puzzlesSolved, expectedSolved.length);
   assert.equal(stats.puzzleElo, Math.max(...expectedSolved.filter(puzzle => !puzzle.generated).map(puzzle => Number(puzzle.rating))));
   assert.match(html, /Top ranking · puzzles découverts par Elo/);
-  assert.match(html, /Cette cote mesure la difficulté du puzzle, pas l’Elo FIDE du joueur/);
+  assert.match(html, /Cote = difficulté du puzzle, pas Elo FIDE/);
   assert.ok(window.document.getElementById('puzzle-discovered-ranking'));
   assert.ok(window.document.getElementById('puzzle-player-ranking'));
 
@@ -399,7 +399,7 @@ test('challenge cloud recorder retries retriable Firestore quota errors', async 
 
 test('signed-in sync failure message stays honest (no false connect prompt)', () => {
   assert.match(html, /function challengeCloudSyncMessage\(syncResult\)/);
-  assert.match(html, /Synchronisation cloud temporairement impossible \(compte déjà connecté\)/);
+  assert.match(html, /Cloud temporairement impossible \(compte déjà connecté \/ quota\)/);
   assert.match(html, /synced:false, signedIn:false/);
   const start = html.indexOf('function challengeCloudSyncMessage');
   const end = html.indexOf('async function syncLocalChallengeHistoryNow');
@@ -410,9 +410,11 @@ test('signed-in sync failure message stays honest (no false connect prompt)', ()
   const msgGuest = dom.window.challengeCloudSyncMessage({ synced: false, signedIn: false });
   const msgSignedFail = dom.window.challengeCloudSyncMessage({ synced: false, signedIn: true, error: 'Quota exceeded.' });
   const msgOk = dom.window.challengeCloudSyncMessage({ synced: true, signedIn: true });
-  assert.match(msgGuest, /Connecte-toi/);
-  assert.match(msgSignedFail, /compte déjà connecté/);
+  assert.match(msgGuest, /sur cet appareil/);
+  assert.match(msgGuest, /optionnel/);
+  assert.doesNotMatch(msgGuest, /Connecte-toi/);
+  assert.match(msgSignedFail, /compte déjà connecté|quota/i);
   assert.doesNotMatch(msgSignedFail, /Connecte-toi/);
-  assert.match(msgOk, /Résultat ajouté/);
+  assert.match(msgOk, /cloud/i);
   dom.window.close();
 });

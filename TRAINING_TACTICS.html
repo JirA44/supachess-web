@@ -354,7 +354,7 @@
     </section>
     <section id="puzzle-elo-ranking" class="puzzle-challenge puzzle-elo-section" aria-labelledby="puzzle-elo-title">
         <h2 id="puzzle-elo-title">Top ranking · puzzles découverts par Elo</h2>
-        <p>Deux classements : tes puzzles résolus, du plus difficile au plus facile, et les joueurs selon la cote maximale de puzzle qu’ils ont résolue. Cette cote mesure la difficulté du puzzle, pas l’Elo FIDE du joueur. Le classement communautaire enregistre les puzzles résolus pendant que tu es connecté et synchronise ton pseudo, ta cote maximale validée et ton nombre de puzzles; il est réservé aux comptes connectés. Les puzzles générés avec une cote estimée sont signalés et ne déterminent pas le classement communautaire.</p>
+        <p>Deux classements : tes puzzles résolus (local), et les joueurs selon la cote maximale résolue. Offline-first : ton appareil affiche toujours ton score local. Firebase/cloud est optionnel quand disponible. Cote = difficulté du puzzle, pas Elo FIDE.</p>
         <div class="puzzle-elo-grid">
             <section class="challenge-ranking" aria-labelledby="puzzle-discovered-title">
                 <h3 id="puzzle-discovered-title">Tes puzzles découverts · top 10</h3>
@@ -362,8 +362,7 @@
             </section>
             <section class="challenge-ranking" aria-labelledby="puzzle-player-title">
                 <h3 id="puzzle-player-title">Joueurs · cote maximale résolue</h3>
-                <p class="empty">Classement communautaire réservé aux comptes connectés.</p>
-                <div id="puzzle-player-ranking" role="status" aria-live="polite"></div>
+                <div id="puzzle-player-ranking" role="status" aria-live="polite"><p class="empty">Classement local d’abord · cloud optionnel.</p></div>
             </section>
         </div>
     </section>
@@ -6390,8 +6389,8 @@ function isMeaningfulChallengeResult(challenge) {
 function challengeReadyMessage(mode) {
     const label = (CHALLENGE_MODES[mode] && CHALLENGE_MODES[mode].label) || mode;
     const signedIn = !!(window.firebase && firebase.auth && firebase.auth().currentUser);
-    return 'Défi « ' + label + ' » prêt. Clique le bouton pour démarrer' +
-        (signedIn ? ' (compte connecté → score classé).' : ' ; connecte-toi pour publier au classement SupaChess.');
+    return 'Défi « ' + label + ' » prêt. Clique le bouton pour démarrer — le score > 0 est classé sur cet appareil' +
+        (signedIn ? ' ; synchro cloud tentée si Firebase dispo.' : ' (cloud optionnel plus tard).');
 }
 function bindChallengeEndActionsOnce() {
     if (challengeEndActionsBound) return;
@@ -6435,7 +6434,7 @@ function renderChallengeRankings() {
         const body=rows.length
             ? '<ol>'+rows.slice(0,5).map(row=>'<li><strong>'+challengeEsc(row.name)+'</strong> · '+Number(row.score||0)+' pts · '+challengeEsc(row.date||'')+'</li>').join('')+'</ol>'
             : '<p class="empty">Aucun score enregistré.</p>';
-        return '<section class="challenge-ranking" id="challenge-ranking-'+challengeEsc(mode)+'"><h3><a href="#challenge-mode-'+challengeEsc(mode)+'">'+challengeEsc(title)+'</a></h3>'+body+'</section>';
+        return '<section class="challenge-ranking" id="challenge-ranking-'+challengeEsc(mode)+'"><h3><a href="#challenge-mode-'+challengeEsc(mode)+'">'+challengeEsc(title)+' · sur cet appareil</a></h3>'+body+'</section>';
     }).join('');
 }
 function saveChallengeRecord(challenge) {
@@ -6470,13 +6469,13 @@ function syncLocalChallengeHistory() {
     return challengeHistorySyncPromise;
 }
 function challengeCloudSyncMessage(syncResult) {
-    if (syncResult && syncResult.synced) return 'Résultat ajouté au classement SupaChess.';
+    if (syncResult && syncResult.synced) return 'Score local OK · aussi ajouté au classement cloud.';
     if (syncResult && syncResult.signedIn) {
         return syncResult.error
-            ? 'Score enregistré sur cet appareil. Synchronisation cloud temporairement impossible (compte déjà connecté) — réessaie plus tard.'
-            : 'Score enregistré sur cet appareil. Synchronisation cloud en attente (compte déjà connecté).';
+            ? 'Score classé sur cet appareil. Cloud temporairement impossible (compte déjà connecté / quota) — le classement local reste valide.'
+            : 'Score classé sur cet appareil. Synchro cloud en attente (compte déjà connecté).';
     }
-    return 'Score enregistré sur cet appareil. Connecte-toi pour le classement SupaChess.';
+    return 'Score classé sur cet appareil. Le cloud Firebase est optionnel (pas requis pour le classement local).';
 }
 async function syncLocalChallengeHistoryNow() {
     const api=window.SupaChessPuzzleEloRanking;
@@ -6530,7 +6529,7 @@ function challengeStatus() {
         const pending=pendingChallengeModeFromHash();
         root.textContent=pending && CHALLENGE_MODES[pending]
             ? challengeReadyMessage(pending)
-            : 'Choisis un défi pour commencer. Connecte-toi pour synchroniser tes résultats au classement SupaChess.';
+            : 'Choisis un défi pour commencer. Les scores > 0 sont classés sur cet appareil ; Firebase est optionnel.';
         if (live) { live.classList.remove('active'); live.textContent=''; }
         return;
     }
@@ -6758,7 +6757,7 @@ document.addEventListener('visibilitychange', function () {
 </script>
 <script src="shared/i18n.js?v=tactics-community-i18n-20261030"></script>
 <script src="shared/community-v1.13.14801.js?v=1.13.14801"></script>
-<script defer src="shared/puzzle-elo-ranking.js?v=challenge-sync-harden-20261217-v3&challenge-qa-harden-20261217-v2&challenge-deep-merge-20261217-v1&challenge-account-sync-20261217-v1&challenge-run-idempotency-20261211-v1"></script>
+<script defer src="shared/puzzle-elo-ranking.js?v=offline-first-20261217-v1&challenge-sync-harden-20261217-v3"></script>
 
 <script defer src="shared/site-global-v1.13.14801.js?v=1.13.14801"></script>
 </body>

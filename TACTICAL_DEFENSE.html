@@ -147,11 +147,13 @@ function transformFen(fen,mode){
   const out=board.map(row=>{let s="",empty=0;for(const p of row){if(!p){empty++;continue;}if(empty){s+=empty;empty=0;}s+=p;}if(empty)s+=empty;return s;}).join("/");
   return [out,mode==="swap"?(turn==="w"?"b":"w"):turn,"-","-",half||"0",full||"1"].join(" ");
 }
-const EXERCISES=BASE_EXERCISES.flatMap(base=>["original","mirror","swap"].map(mode=>{
+function buildDefenseVariant(base,mode){
   const transform=mode==="mirror"?"mirror":mode==="swap"?"swap":"original";
   const titleSuffix=mode==="original"?"Vue standard":mode==="mirror"?"Aile opposée":"Camp noir";
-  return {...base,id:base.id+"-"+mode,fen:transformFen(base.fen,transform),turn:mode==="swap"?"b":"w",blackPlan:base.blackPlan.map(m=>transformUci(m,transform)),whiteReplies:base.whiteReplies.map(m=>transformUci(m,transform)),attackerColor:mode==="swap"?"w":"b",defenderColor:mode==="swap"?"b":"w",title:"Enfilade · "+base.horizon+" coup"+(base.horizon>1?"s":"")+" adverse · "+titleSuffix};
-}));
+  return {...base,baseId:base.id,variantMode:mode,id:base.id+"-"+mode,fen:transformFen(base.fen,transform),turn:mode==="swap"?"b":"w",blackPlan:base.blackPlan.map(m=>transformUci(m,transform)),whiteReplies:base.whiteReplies.map(m=>transformUci(m,transform)),attackerColor:mode==="swap"?"w":"b",defenderColor:mode==="swap"?"b":"w",title:"Enfilade · "+base.horizon+" coup"+(base.horizon>1?"s":"")+" adverse · "+titleSuffix};
+}
+/* Group by mode across bases so original→mirror→swap of the SAME base are never consecutive. */
+const EXERCISES=["original","mirror","swap"].flatMap(mode=>BASE_EXERCISES.map(base=>buildDefenseVariant(base,mode)));
 const DEFENSE_SOLVED_KEY="supachess_tactical_defense_solved_v1";
 function loadSolvedExercises(){try{const value=JSON.parse(localStorage.getItem(DEFENSE_SOLVED_KEY)||"[]");return new Set(Array.isArray(value)?value.filter(id=>EXERCISES.some(ex=>ex.id===id)):[]);}catch(e){return new Set();}}
 function saveSolvedExercises(){try{localStorage.setItem(DEFENSE_SOLVED_KEY,JSON.stringify(Array.from(solved)));}catch(e){}}
@@ -323,7 +325,16 @@ function clickSquare(square){
 }
 function nextExercise(){
   const items=EXERCISES.filter(x=>filter==="all"||String(x.horizon)===filter);
-  const index=items.findIndex(x=>x.id===currentId);currentId=items[(index+1)%items.length].id;resetExercise();
+  if(!items.length)return;
+  const index=items.findIndex(x=>x.id===currentId);
+  const current=items[index>=0?index:0];
+  let nextIndex=(index+1)%items.length;
+  for(let step=0;step<items.length;step++){
+    const cand=items[nextIndex];
+    if(!current || cand.baseId!==current.baseId || cand.id===current.id) break;
+    nextIndex=(nextIndex+1)%items.length;
+  }
+  currentId=items[nextIndex].id;resetExercise();
 }
 function start(){resetExercise();}
 savePuzzleElo();

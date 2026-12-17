@@ -10,13 +10,26 @@
     <script src="shared/progress.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script src="shared/puzzle-rating.js"></script>
+<script src="shared/board-themes.js?v=supachess-board-themes-20261217"></script>
     <link rel="stylesheet" href="shared/community.css?v=tactics-community-20261101">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            color-scheme: dark;
+            --sq-light: #dbeafe;
+            --sq-dark: #1d4ed8;
+            --sq-light-gradient: linear-gradient(135deg, #eff6ff 0%, #dbeafe 52%, #bfdbfe 100%);
+            --sq-dark-gradient: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 52%, #1e3a8a 100%);
+            --line: #34506f;
+            --text: #f6f8fc;
+            --muted: #c0cbd9;
+            --accent: #facc15;
+            --good: #86efac;
+        }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #667eea 100%);
-            color: #fff;
+            font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+            background: radial-gradient(ellipse at top, #193860 0%, #0b1324 62%);
+            color: var(--text);
             min-height: 100vh;
             padding: 20px;
         }
@@ -30,9 +43,10 @@
         }
         .back-btn:hover { background: rgba(255,255,255,0.25); transform: translateX(-3px); }
         .header {
-            background: rgba(0,0,0,0.4); backdrop-filter: blur(10px);
+            background: linear-gradient(145deg, #182a44, #0e1c2f);
             padding: 30px 40px; border-radius: 20px; margin-bottom: 30px;
-            text-align: center; border: 1px solid rgba(255,255,255,0.1);
+            text-align: center; border: 1px solid var(--line);
+            box-shadow: 0 16px 40px rgba(0,0,0,.35);
         }
         .header h1 { font-size: 2.5rem; margin-bottom: 10px; }
 
@@ -99,9 +113,9 @@
             display: flex; align-items: center; justify-content: center;
             font-size: 1.45rem;
         }
-        .mini-cell.light { background: #f0d9b5; }
-        .mini-cell.dark  { background: #b58863; }
-        .mini-cell.hl    { background: rgba(239,68,68,0.6) !important; }
+        .mini-cell.light { background: var(--sq-light-gradient, var(--sq-light)); }
+        .mini-cell.dark  { background: var(--sq-dark-gradient, var(--sq-dark)); }
+        .mini-cell.hl    { box-shadow: inset 0 0 0 100px rgba(250,204,21,.32); }
 
         /* Solve modal */
         .modal-bg {
@@ -127,15 +141,19 @@
         /* Big board in modal */
         .big-board-wrap { display: flex; justify-content: center; margin: 15px 0; }
         .big-board {
-            display: grid; grid-template-columns: repeat(8, 64px);
-            grid-template-rows: repeat(8, 64px);
-            border: 3px solid rgba(255,255,255,0.3); border-radius: 4px; overflow: hidden;
+            display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+            grid-template-rows: repeat(8, minmax(0, 1fr));
+            width: min(100%, 512px); aspect-ratio: 1;
+            border: 3px solid #3a4060; border-radius: 8px; overflow: hidden;
+            box-shadow: 0 12px 40px rgba(0,0,0,.45);
+            container-type: inline-size;
         }
         .big-cell {
-            width: 64px; height: 64px; padding: 0; border: 0;
-            display: flex; align-items: center; justify-content: center; font-size: clamp(2rem, 7vw, 3rem); cursor: pointer;
+            width: 100%; height: 100%; min-width: 0; min-height: 0; padding: 0; border: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: clamp(1.4rem, 11cqw, 3.1rem); cursor: pointer; background: transparent;
         }
-        .big-cell:focus-visible, .big-cell.selected-square { outline: 3px solid #facc15; outline-offset: -3px; z-index: 1; }
+        .big-cell:focus-visible, .big-cell.selected-square { outline: 3px solid #f0b35c; outline-offset: -3px; z-index: 1; }
         .big-cell:disabled { cursor: default; }
         .tactic-feedback { min-height: 1.5em; margin-top: 14px; font-weight: 700; }
         .tactic-knowledge { margin-top: 14px; padding: 14px; border-radius: 10px; background: rgba(255,255,255,.1); }
@@ -145,26 +163,26 @@
         .tactic-choice:hover, .tactic-choice:focus-visible { border-color: #86efac; }
         .tactic-choice:disabled { cursor: default; opacity: .75; }
         .tactic-explanation { margin-top: 10px; padding: 12px; border-left: 3px solid #22c55e; background: rgba(34,197,94,.12); border-radius: 8px; }
-        .piece-token {
-            display: block; line-height: 1; opacity: 1; font-weight: 900;
-            font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif;
-            -webkit-text-fill-color: #fff; -webkit-text-stroke: 2.8px #111827;
+        .piece {
+            display: flex; align-items: center; justify-content: center;
+            line-height: 1; font-weight: 700;
+            font-family: "DejaVu Sans", "Segoe UI Symbol", serif;
+            font-variant-emoji: text;
             paint-order: stroke fill;
-            filter: drop-shadow(0 1.5px 1px rgba(0,0,0,.8));
-            text-shadow: 0 0 2px #111827, 1px 0 #111827, -1px 0 #111827,
-                         0 1px #111827, 0 -1px #111827, 1px 1px #111827, -1px -1px #111827,
-                         1px -1px #111827, -1px 1px #111827;
+            pointer-events: none;
+            user-select: none;
         }
-        .piece-token.black-piece {
-            -webkit-text-fill-color: #171717; -webkit-text-stroke: 2.6px #f8fafc;
-            filter: drop-shadow(0 1.5px 1px rgba(255,255,255,.75));
-            text-shadow: 0 0 2px #f8fafc, 1px 0 #f8fafc, -1px 0 #f8fafc,
-                         0 1px #f8fafc, 0 -1px #f8fafc, 1px 1px #f8fafc, -1px -1px #f8fafc,
-                         1px -1px #f8fafc, -1px 1px #f8fafc;
+        .piece.w {
+            color: #fff; -webkit-text-fill-color: #fff; -webkit-text-stroke: 2.8px #050608;
+            text-shadow: 0 1px 2px rgba(0,0,0,.72);
         }
-        .big-cell.light { background: #f0d9b5; }
-        .big-cell.dark  { background: #b58863; }
-        .big-cell.hl    { background: rgba(239,68,68,0.55) !important; }
+        .piece.b {
+            color: #16181f; -webkit-text-fill-color: #16181f; -webkit-text-stroke: 2.6px #fff;
+            text-shadow: 0 1px 1px rgba(0,0,0,.55);
+        }
+        .big-cell.light, .mini-cell.light { background: var(--sq-light-gradient, var(--sq-light)); }
+        .big-cell.dark, .mini-cell.dark  { background: var(--sq-dark-gradient, var(--sq-dark)); }
+        .big-cell.hl { box-shadow: inset 0 0 0 100px rgba(250,204,21,.28); }
 
         .modal-desc {
             background: rgba(255,255,255,0.08); border-radius: 12px;
@@ -220,6 +238,23 @@
         .challenge-player { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; }
         .challenge-player input { min-height:42px; width:min(100%,260px); padding:8px 10px; border:1px solid rgba(255,255,255,.35); border-radius:8px; background:#10284a; color:#fff; font:inherit; }
         .challenge-status { min-height:1.5em; margin-top:12px; padding:9px 11px; border-radius:8px; background:rgba(255,255,255,.09); line-height:1.4; font-variant-numeric:tabular-nums; }
+        .board-theme-bar {
+            display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center;
+            margin: 0 auto 18px; padding: 12px 14px; max-width: 920px;
+            background: linear-gradient(145deg, #182a44, #0e1c2f);
+            border: 1px solid var(--line); border-radius: 12px;
+        }
+        .board-theme-bar label { font-weight: 700; color: #dbeafe; }
+        .board-theme-bar select {
+            min-height: 40px; padding: 8px 12px; border-radius: 9px;
+            border: 1px solid #617998; background: #193657; color: #fff; font: inherit;
+        }
+        .board-theme-swatch {
+            width: 42px; height: 28px; border-radius: 6px; overflow: hidden;
+            display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #93c5fd;
+        }
+        .board-theme-swatch i:nth-child(odd) { background: var(--preview-light-gradient, var(--preview-light, var(--sq-light))); }
+        .board-theme-swatch i:nth-child(even) { background: var(--preview-dark-gradient, var(--preview-dark, var(--sq-dark))); }
         .difficulty-filter { display:flex; align-items:center; justify-content:center; gap:10px; margin:0 auto 18px; color:#fff; font-weight:700; }
         .difficulty-filter select { min-height:42px; max-width:100%; padding:8px 12px; border:1px solid rgba(255,255,255,.4); border-radius:9px; background:#173c68; color:#fff; font:inherit; }
         .difficulty-filter select:focus-visible { outline:3px solid #fbbf24; outline-offset:3px; }
@@ -319,6 +354,12 @@
             </section>
         </div>
     </section>
+    <div class="board-theme-bar" aria-label="Thème d’échiquier SupaChess">
+        <label for="board-theme-select">Thème d’échiquier</label>
+        <select id="board-theme-select" aria-describedby="board-theme-hint"></select>
+        <span class="board-theme-swatch" id="board-theme-swatch" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span id="board-theme-hint" style="font-size:.85rem;color:var(--muted)">Même préférence que SupaChess (localStorage)</span>
+    </div>
     <div class="difficulty-filter"><label for="difficulty-filter">Niveau des puzzles</label> <select id="difficulty-filter" onchange="setDifficulty(this.value)"><option value="all">Tous les niveaux</option><option value="high">Haut · 1800–1999</option><option value="very-high">Très haut · 2000–2199</option><option value="very-very-high">Très très haut · 2200–2399</option><option value="elite">Élite · 2400–2599</option><option value="world-class">Maître mondial · 2600–2799</option><option value="legend">Légende · 2800+</option></select></div>
     <div class="theme-tabs" id="theme-tabs"></div>
     <p id="generated-puzzles-status" class="muted" role="status" aria-live="polite" style="text-align:center;margin:0 0 8px"></p><p style="text-align:center;margin:0 0 14px"><a class="challenge-button" href="GENERATEUR_PARTIES_BRILLANTES.html">Créer des exercices personnalisés · Elo puzzle estimé · choisir la phase</a></p>
@@ -349,7 +390,7 @@ const THEMES = [
 ]
 
 const PUZZLES = [
-    {
+{
         "id": "knight-fork-A",
         "theme": "fork",
         "title": "Fourchette de cavalier · A",
@@ -376,7 +417,7 @@ const PUZZLES = [
         "answer": "b5c7",
         "hl": []
     },
-    {
+{
         "id": "knight-fork-B",
         "theme": "fork",
         "title": "Fourchette de cavalier · B",
@@ -403,7 +444,7 @@ const PUZZLES = [
         "answer": "g5f7",
         "hl": []
     },
-    {
+{
         "id": "knight-fork-C",
         "theme": "fork",
         "title": "Fourchette de cavalier · C",
@@ -430,7 +471,7 @@ const PUZZLES = [
         "answer": "b4c2",
         "hl": []
     },
-    {
+{
         "id": "knight-fork-D",
         "theme": "fork",
         "title": "Fourchette de cavalier · D",
@@ -457,7 +498,7 @@ const PUZZLES = [
         "answer": "g4f2",
         "hl": []
     },
-    {
+{
         "id": "pawn-fork-A",
         "theme": "fork",
         "title": "Fourchette de pion · A",
@@ -484,7 +525,7 @@ const PUZZLES = [
         "answer": "d4d5",
         "hl": []
     },
-    {
+{
         "id": "pawn-fork-B",
         "theme": "fork",
         "title": "Fourchette de pion · B",
@@ -511,7 +552,7 @@ const PUZZLES = [
         "answer": "e4e5",
         "hl": []
     },
-    {
+{
         "id": "pawn-fork-C",
         "theme": "fork",
         "title": "Fourchette de pion · C",
@@ -538,7 +579,7 @@ const PUZZLES = [
         "answer": "d5d4",
         "hl": []
     },
-    {
+{
         "id": "pawn-fork-D",
         "theme": "fork",
         "title": "Fourchette de pion · D",
@@ -565,7 +606,7 @@ const PUZZLES = [
         "answer": "e5e4",
         "hl": []
     },
-    {
+{
         "id": "absolute-pin-A",
         "theme": "pin",
         "title": "Clouage absolu · A",
@@ -592,7 +633,7 @@ const PUZZLES = [
         "answer": "c4b5",
         "hl": []
     },
-    {
+{
         "id": "absolute-pin-B",
         "theme": "pin",
         "title": "Clouage absolu · B",
@@ -619,7 +660,7 @@ const PUZZLES = [
         "answer": "f4g5",
         "hl": []
     },
-    {
+{
         "id": "absolute-pin-C",
         "theme": "pin",
         "title": "Clouage absolu · C",
@@ -646,7 +687,7 @@ const PUZZLES = [
         "answer": "c5b4",
         "hl": []
     },
-    {
+{
         "id": "absolute-pin-D",
         "theme": "pin",
         "title": "Clouage absolu · D",
@@ -673,7 +714,7 @@ const PUZZLES = [
         "answer": "f5g4",
         "hl": []
     },
-    {
+{
         "id": "rook-skewer-A",
         "theme": "skewer",
         "title": "Enfilade de tour · A",
@@ -700,7 +741,7 @@ const PUZZLES = [
         "answer": "b1b6",
         "hl": []
     },
-    {
+{
         "id": "rook-skewer-B",
         "theme": "skewer",
         "title": "Enfilade de tour · B",
@@ -727,7 +768,7 @@ const PUZZLES = [
         "answer": "g1g6",
         "hl": []
     },
-    {
+{
         "id": "rook-skewer-C",
         "theme": "skewer",
         "title": "Enfilade de tour · C",
@@ -754,7 +795,7 @@ const PUZZLES = [
         "answer": "b8b3",
         "hl": []
     },
-    {
+{
         "id": "rook-skewer-D",
         "theme": "skewer",
         "title": "Enfilade de tour · D",
@@ -781,7 +822,7 @@ const PUZZLES = [
         "answer": "g8g3",
         "hl": []
     },
-    {
+{
         "id": "discovered-A",
         "theme": "discovered",
         "title": "Échec découvert · A",
@@ -808,7 +849,7 @@ const PUZZLES = [
         "answer": "a4c5",
         "hl": []
     },
-    {
+{
         "id": "discovered-B",
         "theme": "discovered",
         "title": "Échec découvert · B",
@@ -835,7 +876,7 @@ const PUZZLES = [
         "answer": "h4f5",
         "hl": []
     },
-    {
+{
         "id": "discovered-C",
         "theme": "discovered",
         "title": "Échec découvert · C",
@@ -862,7 +903,7 @@ const PUZZLES = [
         "answer": "a5c4",
         "hl": []
     },
-    {
+{
         "id": "discovered-D",
         "theme": "discovered",
         "title": "Échec découvert · D",
@@ -889,7 +930,7 @@ const PUZZLES = [
         "answer": "h5f4",
         "hl": []
     },
-    {
+{
         "id": "backrank-A",
         "theme": "backrank",
         "title": "Mat de la dernière rangée · A",
@@ -916,7 +957,7 @@ const PUZZLES = [
         "answer": "e1e8",
         "hl": []
     },
-    {
+{
         "id": "backrank-B",
         "theme": "backrank",
         "title": "Mat de la dernière rangée · B",
@@ -943,7 +984,7 @@ const PUZZLES = [
         "answer": "d1d8",
         "hl": []
     },
-    {
+{
         "id": "backrank-C",
         "theme": "backrank",
         "title": "Mat de la dernière rangée · C",
@@ -970,7 +1011,7 @@ const PUZZLES = [
         "answer": "e8e1",
         "hl": []
     },
-    {
+{
         "id": "backrank-D",
         "theme": "backrank",
         "title": "Mat de la dernière rangée · D",
@@ -997,7 +1038,7 @@ const PUZZLES = [
         "answer": "d8d1",
         "hl": []
     },
-    {
+{
         "id": "smothered-A",
         "theme": "smothered",
         "title": "Mat étouffé · A",
@@ -1024,7 +1065,7 @@ const PUZZLES = [
         "answer": "g5f7",
         "hl": []
     },
-    {
+{
         "id": "smothered-B",
         "theme": "smothered",
         "title": "Mat étouffé · B",
@@ -1051,7 +1092,7 @@ const PUZZLES = [
         "answer": "b5c7",
         "hl": []
     },
-    {
+{
         "id": "smothered-C",
         "theme": "smothered",
         "title": "Mat étouffé · C",
@@ -1078,7 +1119,7 @@ const PUZZLES = [
         "answer": "g4f2",
         "hl": []
     },
-    {
+{
         "id": "smothered-D",
         "theme": "smothered",
         "title": "Mat étouffé · D",
@@ -1105,7 +1146,7 @@ const PUZZLES = [
         "answer": "b4c2",
         "hl": []
     },
-    {
+{
         "id": "double-check-A",
         "theme": "doublecheck",
         "title": "Double échec · A",
@@ -1132,7 +1173,7 @@ const PUZZLES = [
         "answer": "e4f6",
         "hl": []
     },
-    {
+{
         "id": "double-check-B",
         "theme": "doublecheck",
         "title": "Double échec · B",
@@ -1159,7 +1200,7 @@ const PUZZLES = [
         "answer": "d4c6",
         "hl": []
     },
-    {
+{
         "id": "double-check-C",
         "theme": "doublecheck",
         "title": "Double échec · C",
@@ -1186,7 +1227,7 @@ const PUZZLES = [
         "answer": "e5f3",
         "hl": []
     },
-    {
+{
         "id": "double-check-D",
         "theme": "doublecheck",
         "title": "Double échec · D",
@@ -1213,7 +1254,7 @@ const PUZZLES = [
         "answer": "d5c3",
         "hl": []
     },
-    {
+{
         "id": "bishop-fork-A",
         "theme": "fork",
         "title": "Fourchette de fou · A",
@@ -1240,7 +1281,7 @@ const PUZZLES = [
         "answer": "h6g7",
         "hl": []
     },
-    {
+{
         "id": "bishop-fork-B",
         "theme": "fork",
         "title": "Fourchette de fou · B",
@@ -1267,7 +1308,7 @@ const PUZZLES = [
         "answer": "a6b7",
         "hl": []
     },
-    {
+{
         "id": "bishop-fork-C",
         "theme": "fork",
         "title": "Fourchette de fou · C",
@@ -1294,7 +1335,7 @@ const PUZZLES = [
         "answer": "h3g2",
         "hl": []
     },
-    {
+{
         "id": "bishop-fork-D",
         "theme": "fork",
         "title": "Fourchette de fou · D",
@@ -1321,7 +1362,7 @@ const PUZZLES = [
         "answer": "c1b2",
         "hl": []
     },
-    {
+{
         "id": "xray-A",
         "theme": "xray",
         "title": "Attaque à travers la ligne · A",
@@ -1348,7 +1389,7 @@ const PUZZLES = [
         "answer": "b2b6",
         "hl": []
     },
-    {
+{
         "id": "xray-B",
         "theme": "xray",
         "title": "Attaque à travers la ligne · B",
@@ -1375,7 +1416,7 @@ const PUZZLES = [
         "answer": "g2g6",
         "hl": []
     },
-    {
+{
         "id": "xray-C",
         "theme": "xray",
         "title": "Attaque à travers la ligne · C",
@@ -1402,7 +1443,7 @@ const PUZZLES = [
         "answer": "b7b3",
         "hl": []
     },
-    {
+{
         "id": "xray-D",
         "theme": "xray",
         "title": "Attaque à travers la ligne · D",
@@ -5641,7 +5682,9 @@ function loadGeneratedDefensePuzzles() {
             }
             if (!solutionMoves.length || initialColor !== userColor || !item.line[0] || item.line[0].color !== userColor) return;
             const id = 'generated-stockfish-' + String(item.id || index);
+            const boardPlacement = String(item.fen || '').split(' ')[0];
             if (PUZZLES.some(puzzle => puzzle.id === id)) return;
+            if (boardPlacement && PUZZLES.some(puzzle => puzzle.board === boardPlacement)) return;
             const lineSan = item.line.slice(0, solutionMoves.length).map(step => step.san).filter(Boolean);
             const engineLabel = String(item.solutionEngineVersion || item.record && item.record.engineVersion || 'Stockfish');
             const engineElo = Number(item.engineElo || item.record && Math.min(item.record.whiteElo || 0, item.record.blackElo || 0)) || null;
@@ -5737,7 +5780,105 @@ let tacticGame = null;
 let tacticHintLevel = 0;
 let autoAdvanceTimer = null;
 
-const PIECES = { 'K':'♔︎','Q':'♕︎','R':'♖︎','B':'♗︎','N':'♘︎','P':'♙︎','k':'♚︎','q':'♛︎','r':'♜︎','b':'♝︎','n':'♞︎','p':'♟︎' };
+/* BoardUI SupaChess: filled glyphs + CSS .piece.w/.piece.b (avoids ♙ emoji looking black). */
+const UNICODE_PIECES = {
+    w: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟︎' },
+    b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟︎' }
+};
+const SESSION_RECENT_COOLDOWN = 8;
+const sessionRecentKeys = [];
+
+function pieceGlyph(fenChar) {
+    if (!fenChar || fenChar === '.') return '';
+    const isWhite = fenChar === fenChar.toUpperCase();
+    const type = fenChar.toLowerCase();
+    return (UNICODE_PIECES[isWhite ? 'w' : 'b'][type]) || '';
+}
+function pieceClass(fenChar) {
+    if (!fenChar || fenChar === '.') return '';
+    return 'piece ' + (fenChar === fenChar.toUpperCase() ? 'w' : 'b');
+}
+function puzzleIdentity(puzzle) {
+    if (!puzzle) return '';
+    return String(puzzle.board || '') + '|' + String(puzzle.answer || puzzle.id || '');
+}
+function motifFamily(puzzle) {
+    if (!puzzle) return '';
+    const id = String(puzzle.id || '');
+    const m = id.match(/^(.*?)(?:-[A-D]|-\d+)?$/i);
+    if (m && m[1] && m[1] !== id) return m[1];
+    // generated / lichess: family by theme + first 2 answer plies if present
+    const theme = String(puzzle.theme || 'x');
+    const ans = String(puzzle.answer || '').slice(0, 4);
+    return theme + ':' + (puzzle.board || id).split('/').slice(0,3).join('/') + ':' + ans;
+}
+function sameExercise(a, b) {
+    if (!a || !b) return false;
+    if (puzzleIdentity(a) === puzzleIdentity(b)) return true;
+    if (a.id && b.id && a.id === b.id) return true;
+    if (a.board && b.board && a.board === b.board) return true;
+    // pedagogical mirrors A/B/C/D of the same motif feel identical back-to-back
+    if (motifFamily(a) && motifFamily(a) === motifFamily(b)) return true;
+    return false;
+}
+function rememberPuzzleSeen(puzzle) {
+    const key = puzzleIdentity(puzzle);
+    const fam = motifFamily(puzzle);
+    if (key) sessionRecentKeys.push(key);
+    if (fam) sessionRecentKeys.push('fam:' + fam);
+    while (sessionRecentKeys.length > SESSION_RECENT_COOLDOWN * 2) sessionRecentKeys.shift();
+}
+function isRecentlySeen(puzzle) {
+    const key = puzzleIdentity(puzzle);
+    const fam = motifFamily(puzzle);
+    return !!(key && sessionRecentKeys.includes(key)) || !!(fam && sessionRecentKeys.includes('fam:' + fam));
+}
+function shuffleIdsAvoidingConsecutiveDupes(puzzles) {
+    const list = (puzzles || []).slice();
+    for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+    }
+    const out = [];
+    const pending = list.slice();
+    let guard = 0;
+    while (pending.length && guard < list.length * 40) {
+        guard++;
+        let pick = -1;
+        for (let i = 0; i < pending.length; i++) {
+            const cand = pending[i];
+            const prev = out.length ? out[out.length - 1] : null;
+            const sameAsPrev = prev && sameExercise(prev, cand);
+            const recent = isRecentlySeen(cand) && out.length < Math.min(SESSION_RECENT_COOLDOWN, Math.max(1, list.length - 1));
+            if (!sameAsPrev && !recent) { pick = i; break; }
+            if (!sameAsPrev && pick < 0) pick = i;
+        }
+        if (pick < 0) pick = 0;
+        out.push(pending.splice(pick, 1)[0]);
+    }
+    for (let i = 1; i < out.length; i++) {
+        if (!sameExercise(out[i], out[i - 1])) continue;
+        let swap = -1;
+        for (let j = i + 1; j < out.length; j++) {
+            if (!sameExercise(out[j], out[i - 1])) { swap = j; break; }
+        }
+        if (swap > i) { const t = out[i]; out[i] = out[swap]; out[swap] = t; }
+    }
+    return out.map(p => p.id);
+}
+function pickNextPuzzle(preferred, currentId) {
+    const pool = (preferred && preferred.length) ? preferred : PUZZLES;
+    const startIndex = pool.findIndex(p => p.id === currentId);
+    const rotated = startIndex < 0 ? pool.slice() : pool.slice(startIndex + 1).concat(pool.slice(0, startIndex));
+    const current = PUZZLES.find(p => p.id === currentId);
+    const candidates = rotated.filter(p => !solved.includes(p.id));
+    const far = candidates.filter(p => !sameExercise(current, p) && !isRecentlySeen(p));
+    const mid = candidates.filter(p => !sameExercise(current, p));
+    return far[0] || mid[0] || candidates[0]
+        || PUZZLES.find(p => !solved.includes(p.id) && !sameExercise(current, p))
+        || PUZZLES.find(p => !solved.includes(p.id))
+        || null;
+}
 
 function parseBoard(str) {
     let cells = [];
@@ -5753,29 +5894,71 @@ function parseBoard(str) {
 
 function renderMiniBoard(boardStr, hl=[]) {
     const cells = parseBoard(boardStr);
-    let h = '<div class="mini-board">';
+    let h = '<div class="mini-board" role="img" aria-label="Diagramme du puzzle">';
     for (let r=0;r<8;r++) for (let c=0;c<8;c++) {
         const i=r*8+c, isLight=(r+c)%2===0, isHl=hl.includes(i);
-        const p = cells[i]!=='.' ? (PIECES[cells[i]]||'') : '';
-        const whitePiece = cells[i] !== '.' && cells[i]===cells[i].toUpperCase();
-        h += `<div class="mini-cell ${isLight?'light':'dark'}${isHl?' hl':''}"><span class="piece-token${whitePiece?'':' black-piece'}">${p}</span></div>`;
+        const ch = cells[i];
+        const p = pieceGlyph(ch);
+        const cls = pieceClass(ch);
+        h += `<div class="mini-cell ${isLight?'light':'dark'}${isHl?' hl':''}">${p?`<span class="${cls}">${p}</span>`:''}</div>`;
     }
     return h + '</div>';
 }
 
 function renderBigBoard(boardStr, hl=[], turn='w') {
     const cells = parseBoard(boardStr);
-    let h = '<div class="big-board">';
+    let h = '<div class="big-board" role="grid" aria-label="Échiquier tactique SupaChess">';
     for (let r=0;r<8;r++) for (let c=0;c<8;c++) {
         const displayIndex=r*8+c;
         const i=turn==='b'?(7-r)*8+(7-c):displayIndex;
         const file=String.fromCharCode(97+(i%8)), rank=8-Math.floor(i/8), square=file+rank;
         const isLight=((i%8)+Math.floor(i/8))%2===0, isHl=hl.includes(i);
-        const p = cells[i]!=='.' ? (PIECES[cells[i]]||'') : '';
-        const whitePiece = cells[i] !== '.' && cells[i]===cells[i].toUpperCase();
-        h += '<button type="button" class="big-cell '+(isLight?'light':'dark')+(isHl?' hl':'')+'" data-square="'+square+'" aria-label="'+square+(p?' '+p:'')+'"><span class="piece-token'+(whitePiece?'':' black-piece')+'">'+p+'</span></button>';
+        const ch = cells[i];
+        const p = pieceGlyph(ch);
+        const cls = pieceClass(ch);
+        const colorLabel = ch && ch !== '.' ? (ch === ch.toUpperCase() ? ' pièce blanche' : ' pièce noire') : '';
+        h += '<button type="button" class="big-cell '+(isLight?'light':'dark')+(isHl?' hl':'')+'" data-square="'+square+'" aria-label="'+square+colorLabel+(p?' '+p:'')+'">'+(p?'<span class="'+cls+'">'+p+'</span>':'')+'</button>';
     }
     return h + '</div>';
+}
+
+function applySharedBoardTheme(themeId) {
+    const api = window.SupaChessBoardThemes;
+    if (!api) return null;
+    const id = themeId ? api.sanitizeThemeId(themeId) : api.readStoredThemeId(localStorage);
+    api.applyTheme(document.documentElement, id);
+    api.writeStoredThemeId(localStorage, id);
+    const swatch = document.getElementById('board-theme-swatch');
+    const theme = api.themeById(id);
+    if (swatch && theme) {
+        const vars = api.themeSwatchVariables(theme);
+        Object.keys(vars).forEach((key) => swatch.style.setProperty(key, vars[key]));
+    }
+    const select = document.getElementById('board-theme-select');
+    if (select && select.value !== id) select.value = id;
+    return id;
+}
+function initBoardThemeControls() {
+    const api = window.SupaChessBoardThemes;
+    const select = document.getElementById('board-theme-select');
+    if (!api || !select) return;
+    const current = api.readStoredThemeId(localStorage);
+    select.innerHTML = api.THEMES.map((theme) =>
+        `<option value="${theme.id}"${theme.id===current?' selected':''}>${theme.label}</option>`
+    ).join('');
+    select.addEventListener('change', function() {
+        applySharedBoardTheme(this.value);
+        renderGrid();
+        if (currentPuzzle && document.getElementById('modal-bg') && document.getElementById('modal-bg').classList.contains('open')) {
+            const boardNow = tacticGame ? tacticGame.fen().split(' ')[0] : currentPuzzle.board;
+            const wrap = document.querySelector('.big-board-wrap');
+            if (wrap) {
+                wrap.innerHTML = renderBigBoard(boardNow, [], currentPuzzle.turn || 'w');
+                bindTacticBoard();
+            }
+        }
+    });
+    applySharedBoardTheme(current);
 }
 
 function updateStats() {
@@ -5849,6 +6032,7 @@ function renderGrid() {
 function openPuzzle(id) {
     if (autoAdvanceTimer) { clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }
     currentPuzzle = PUZZLES.find(p=>p.id===id);
+    rememberPuzzleSeen(currentPuzzle);
     if (!currentPuzzle) return;
     currentPuzzle.session = { moveCorrect:false, conceptCorrect:false, selected:null, mistakes:0, solutionIndex:0, lastUserMove:null };
     tacticHintLevel = 0;
@@ -6033,20 +6217,12 @@ function markSolved(id) {
     renderGrid();
 
     if (puzzleChallenge) {
-        puzzleChallenge.score++;
-        challengeStatus();
-        setTimeout(openNextChallengePuzzle, 180);
+        // Challenge mode already scores + auto-advances from selectTacticSquare.
         return;
     }
 
-    const completedPuzzle = PUZZLES.find(puzzle => puzzle.id === id);
     const preferred = activeTheme === 'all' ? PUZZLES : PUZZLES.filter(puzzle => puzzle.theme === activeTheme);
-    const startIndex = preferred.findIndex(puzzle => puzzle.id === id);
-    const orderedPreferred = startIndex < 0
-        ? preferred
-        : preferred.slice(startIndex + 1).concat(preferred.slice(0, startIndex));
-    const nextPuzzle = orderedPreferred.find(puzzle => !solved.includes(puzzle.id))
-        || PUZZLES.find(puzzle => !solved.includes(puzzle.id));
+    const nextPuzzle = pickNextPuzzle(preferred, id);
 
     if (!nextPuzzle) {
         document.getElementById('tactic-feedback').textContent = 'Parcours terminé : tous les puzzles ont été résolus.';
@@ -6196,11 +6372,9 @@ function startPuzzleChallenge(mode) {
     finishPuzzleChallenge(true);
     const cfg=CHALLENGE_MODES[mode];
     const challengePool=getFilteredPuzzles();
-    const order=(challengePool.length?challengePool:PUZZLES).map(p=>p.id);
-    for (let i=order.length-1;i>0;i--) {
-        const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]];
-    }
-    puzzleChallenge={mode:mode,score:0,mistakes:0,lives:cfg.lives,remaining:cfg.seconds,startedAt:Date.now(),endAt:cfg.seconds?Date.now()+cfg.seconds*1000:null,order:order,nextIndex:0};
+    const pool=challengePool.length?challengePool:PUZZLES;
+    const order=shuffleIdsAvoidingConsecutiveDupes(pool);
+    puzzleChallenge={mode:mode,score:0,mistakes:0,lives:cfg.lives,remaining:cfg.seconds,startedAt:Date.now(),endAt:cfg.seconds?Date.now()+cfg.seconds*1000:null,order:order,nextIndex:0,lastKey:'',lastFamily:''};
     challengeStatus();
     puzzleChallengeTimer=setInterval(tickPuzzleChallenge,1000);
     openNextChallengePuzzle();
@@ -6228,8 +6402,23 @@ function openNextChallengePuzzle() {
     if (!puzzleChallenge) return;
     if (puzzleChallenge.mode==='survival' && puzzleChallenge.lives<=0) { finishPuzzleChallenge(true); return; }
     if (puzzleChallenge.nextIndex>=puzzleChallenge.order.length) { finishPuzzleChallenge(true); return; }
-    const id=puzzleChallenge.order[puzzleChallenge.nextIndex++];
-    openPuzzle(id);
+    const remaining=puzzleChallenge.order.slice(puzzleChallenge.nextIndex)
+        .map(id=>PUZZLES.find(p=>p.id===id)).filter(Boolean);
+    const hasAltIdentity=remaining.some(p=>puzzleIdentity(p)!==puzzleChallenge.lastKey);
+    const hasAltFamily=remaining.some(p=>motifFamily(p)!==puzzleChallenge.lastFamily);
+    while (puzzleChallenge.nextIndex<puzzleChallenge.order.length) {
+        const id=puzzleChallenge.order[puzzleChallenge.nextIndex++];
+        const puzzle=PUZZLES.find(p=>p.id===id);
+        const key=puzzleIdentity(puzzle);
+        const fam=motifFamily(puzzle);
+        if (puzzleChallenge.lastKey && key && key===puzzleChallenge.lastKey && hasAltIdentity) continue;
+        if (puzzleChallenge.lastFamily && fam && fam===puzzleChallenge.lastFamily && hasAltFamily) continue;
+        puzzleChallenge.lastKey=key;
+        puzzleChallenge.lastFamily=fam;
+        openPuzzle(id);
+        return;
+    }
+    finishPuzzleChallenge(true);
 }
 function finishPuzzleChallenge(saveResult) {
     if (puzzleChallengeTimer) { clearInterval(puzzleChallengeTimer); puzzleChallengeTimer=null; }
@@ -6255,6 +6444,7 @@ function stopPuzzleChallenge() { finishPuzzleChallenge(true); }
 
 // Init
 syncTacticsMastery();
+initBoardThemeControls();
 const challengeNameInput=document.getElementById('challenge-player-name');
 function setChallengeAccountName(user) {
     const label=document.getElementById('challenge-player-label');

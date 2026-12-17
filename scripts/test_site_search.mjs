@@ -22,3 +22,12 @@ assert.ok(index.entries.some(entry => entry.title === 'Couper le roi avec la tou
 assert.ok(index.entries.some(entry => entry.title === 'Position Philidor' && entry.path.includes('endgame=philidor')));
 assert.ok(index.entries.some(entry => entry.title.includes('Fourchette de cavalier') && entry.path.includes('puzzle=knight-fork-A')));
 console.log('Site search index checks passed:', index.entries.length, 'searchable entries');
+
+const coaches = index.entries.filter(item => /coach/i.test(item.title));
+assert.deepEqual(coaches.map(item => item.repo+'/'+item.path),['supachess/index.html']);
+assert.ok(!index.entries.some(item => /backup|^test_/i.test(item.path)));
+for (const item of index.entries.filter(item => item.repo==='supachess-web' && item.type==='Page')) {
+  const [file,id] = item.path.split('#');
+  const html = fs.readFileSync(path.join(root,file),'utf8');
+  if (id) assert.ok(html.includes('id="'+id+'"'),item.path);
+}

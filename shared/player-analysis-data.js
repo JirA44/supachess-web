@@ -247,6 +247,10 @@
       headers && headers.SupaChessTrainingAidsUsed,
       headers && headers.TrainingAidsUsed,
     ];
+    const playerGrades = Array.from(grades.values()).filter(grade => grade && (!raw.userColor || grade.color === raw.userColor));
+    if (explicit.some(value => parseAidFlag(value) === true) || playerGrades.some(grade => grade.noTrainingAids === false)) {
+      return { value: true, source: "Aide avant le coup enregistrée" };
+    }
     for (const value of explicit) {
       const parsed = parseAidFlag(value);
       if (parsed !== null) return { value: parsed, source: "Indication explicite de la partie" };
@@ -262,11 +266,11 @@
     const aidInterventions = ["intercepts", "forced"].some((key) => Number(stats[key]) > 0);
     if (aidInterventions) return { value: true, source: "Intervention du coach enregistrée" };
 
-    const gradeList = Array.from(grades.values());
+    const gradeList = playerGrades;
     if (gradeList.some((grade) => grade && grade.noTrainingAids === false)) {
       return { value: true, source: "Aide détectée sur un demi-coup" };
     }
-    if (gradeList.length > 0 && gradeList.length === grades.size &&
+    if (gradeList.length > 0 &&
         gradeList.every((grade) => grade && grade.noTrainingAids === true)) {
       return { value: false, source: "Tous les demi-coups suivis sans aide" };
     }
@@ -275,6 +279,13 @@
 
   function resolveTrainingAidsUsed(raw, headers, grades) {
     return resolveTrainingAidsEvidence(raw, headers, grades).value;
+  }
+
+  function engineLabel(name, raw, headers) {
+    if (!/^stockfish(?: 19\b|$)/i.test(name)) return name;
+    const value = raw.stockfishSettingElo ?? headers.SupaChessEngineSetting;
+    if (value == null || !/^\d+$/.test(String(value))) return name;
+    return Number(value) === 0 ? "Stockfish 19 · pleine puissance" : "Stockfish 19 " + Number(value) + " Elo";
   }
 
   function normalizePlayedGame(raw, index, ChessClass) {
@@ -359,12 +370,13 @@
     const ratedMoves = color ? ratedMovesByColor[color] : [];
     const averageRating = color ? averageRatingByColor[color] : null;
     const opponentColor = color === "w" ? "b" : color === "b" ? "w" : null;
-    const opponent = raw.opponent || raw.engineName ||
+    const opponent = engineLabel(raw.opponent || raw.engineName || headers.SupaChessOpponent ||
       (opponentColor === "w" ? headers.White : opponentColor === "b" ? headers.Black : "") ||
-      "Partie locale";
+      "Partie locale", raw, headers);
     const playerNameForSide = (side) => {
       if (color === side) return "Moi";
       const headerName = side === "w" ? headers.White : headers.Black;
+      if (side === opponentColor && /^stockfish/i.test(opponent)) return opponent;
       if (headerName && !/^(?:joueur|player)$/i.test(headerName)) return headerName;
       if (opponentColor === side) return opponent;
       return headerName || "";
@@ -435,8 +447,8 @@
       };
     });
     const evidence = resolveTrainingAidsEvidence(raw, headers, grades);
-    const whitePlayer = String(raw.white || headers.White || "Blancs");
-    const blackPlayer = String(raw.black || headers.Black || "Noirs");
+    const whitePlayer = engineLabel(String(raw.white || headers.White || "Blancs"), raw, headers);
+    const blackPlayer = engineLabel(String(raw.black || headers.Black || "Noirs"), raw, headers);
     return {
       ...raw,
       id: String(raw.id || "reviewed-pgn-" + index),

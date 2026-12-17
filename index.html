@@ -544,113 +544,53 @@
             opacity: 0.6;
         }
     </style>
+    <link rel="stylesheet" href="shared/academy-nav.css">
+    <script defer src="js/academy-nav.js"></script>
 </head>
 <body>
     <a class="hub-skip" href="#hub-main">Aller au contenu principal</a>
 
     <div class="hub-search-bar" id="hub-search-bar" role="search" aria-label="Recherche globale dans le hub">
-        <label class="hub-search-label" for="hub-search-input">Recherche globale</label>
+        <label class="hub-search-label" for="hub-search-input">Catalogue</label>
         <div class="hub-search-field">
             <input id="hub-search-input" class="hub-search-input" type="search" role="combobox"
                 aria-expanded="false" aria-controls="hub-search-suggestions" aria-autocomplete="list"
                 aria-label="Rechercher un module du hub SupaChess"
                 autocomplete="off" spellcheck="false"
-                placeholder="Rechercher un module, un exercice, une partie… (/ ou Ctrl+K)">
+                placeholder="Filtrer les rubriques…">
             <span id="hub-search-count" class="hub-search-count" role="status" aria-live="polite">0 modules disponibles</span>
             <ul id="hub-search-suggestions" class="hub-search-suggestions" role="listbox" aria-label="Suggestions de recherche" hidden></ul>
         </div>
     </div>
 
     <div class="container" id="hub-main">
-        <div class="header">
+        <div class="header" id="accueil">
             <h1 data-i18n="header_title">SupaChess — Académie des erreurs</h1>
             <p class="subtitle" data-i18n="header_subtitle">Comprendre ses parties, apprendre de ses erreurs et savoir quoi travailler.</p>
             <nav class="hub-nav" aria-label="Entrées principales du hub">
-                <a href="#section-jouer">Jouer</a>
+                <a href="https://jira44.github.io/supachess/">Jouer avec le coach</a>
+                <a href="PLAYER_ANALYSIS.html">Mon analyse</a>
+                <a href="TRAINING_TACTICS.html">Tactique</a>
                 <a href="#section-academie">Apprendre</a>
                 <a href="#section-legendaires">Parties légendaires</a>
-                <a href="#section-laboratoire">Stats IA</a>
+                <a href="#section-laboratoire">Moteurs et statistiques</a>
             </nav>
         </div>
 
-        <section class="purpose-panel" aria-labelledby="purpose-title">
-            <h2 id="purpose-title" data-i18n="purpose_title">SupaChess : comprendre ses parties pour progresser</h2>
-            <p class="purpose-lead" data-i18n="purpose_lead">Une académie d’échecs qui transforme les erreurs et les bons coups en leçons concrètes.</p>
-            <div class="purpose-grid">
-                <article class="purpose-card">
-                    <h3 data-i18n="purpose_what_title">À quoi ça sert ?</h3>
-                    <p data-i18n="purpose_what_text">Revoir une partie, repérer les moments décisifs et comprendre ce qu’un demi-coup change dans la position.</p>
-                </article>
-                <article class="purpose-card">
-                    <h3 data-i18n="purpose_why_title">Pourquoi l’utiliser ?</h3>
-                    <p data-i18n="purpose_why_text">Connaître le meilleur coup ne suffit pas : il faut comprendre pourquoi un coup fonctionne, où l’on s’est trompé et quel thème travailler ensuite.</p>
-                </article>
-                <article class="purpose-card">
-                    <h3 data-i18n="purpose_example1_title">Exemple : étudier une partie</h3>
-                    <p data-i18n="purpose_example1_text">Suivre les demi-coups sur l’échiquier, s’arrêter à un moment critique et comparer les choix possibles.</p>
-                    <a href="kasparov_immortal_1999.html" data-i18n="purpose_example1_link">Ouvrir une partie commentée →</a>
-                </article>
-                <article class="purpose-card">
-                    <h3 data-i18n="purpose_example2_title">Exemple : cibler une difficulté</h3>
-                    <p data-i18n="purpose_example2_text">Revoir une position où une pièce était en prise ou une tactique a été manquée, puis travailler ce thème.</p>
-                    <a href="https://jira44.github.io/supachess/" data-i18n="purpose_example2_link">Ouvrir SupaChess Coach IA →</a>
-                </article>
-                <article class="purpose-card">
-                    <h3 data-i18n="purpose_example3_title">Exemple : apprendre un principe</h3>
-                    <p data-i18n="purpose_example3_text">Relier une erreur observée à une explication et à un exercice pour éviter de la répéter.</p>
-                    <a href="ENSEIGNEMENTS_ECHECS.html" data-i18n="purpose_example3_link">Voir les enseignements →</a>
-                </article>
-            </div>
-            <p class="purpose-note" data-i18n="purpose_note">Les évaluations automatiques dépendent du moteur et de la profondeur de recherche. Elles doivent être accompagnées d’une explication et ne constituent pas, seules, une preuve de niveau ou de progrès.</p>
-        </section>
-
-        <section class="hub-section" id="section-jouer" data-hub-section="Jouer & Analyser">
-            <details class="hub-folder" open data-hub-folder data-hub-category="Jouer & Analyser">
-                <summary>
-                    <span class="hub-folder-title">Jouer & Analyser</span>
-                    <span class="hub-folder-count" data-hub-folder-count>(5)</span>
-                    <span class="hub-folder-count" data-hub-section-count>5 modules</span>
+        <section class="hub-section" id="section-jouer" data-hub-section="Jouer et analyser">
+            <details class="hub-folder" open data-hub-folder data-hub-category="Jouer et analyser">
+                <summary><span class="hub-folder-title">Jouer et analyser</span>
+                    <span data-hub-folder-count hidden></span><span class="hub-folder-count" data-hub-section-count>3 modules</span>
                 </summary>
                 <div class="menu-grid">
-
-
-
-<a class="hub-card" href="SUPAENGINE.html" data-hub-module="supaengine" data-keywords="ia, moteur, stockfish, chessnova, moteur de jeu, analyse">
-                        <div class="menu-card" data-section="supaengine" style="border: 2px solid #37e0a1; box-shadow: 0 0 25px rgba(55, 224, 161, 0.3);">
-                            <span class="icon">&#x1F916;</span>
-                            <h3 data-i18n="action_supaengine">SupaEngine</h3>
-                            <p>Moteur d’échecs maison de la famille ChessNova : évaluation, variantes et analyse de tes coups.</p>
-                            <span class="badge" style="background: rgba(55, 224, 161, 0.3); border-color: rgba(55, 224, 161, 0.5);">&#x1F916; MOTEUR</span>
+                    <a class="hub-card" href="https://jira44.github.io/supachess/" data-hub-module="supachess-trainer" data-keywords="coach, supa trainer, chessmentor, chess coach, ai coach advanced, ia, entrainement, stockfish, pgn, analyse de partie">
+                        <div class="menu-card" data-section="supachess-trainer" style="border: 2px solid #4ade80; box-shadow: 0 0 25px rgba(74, 222, 128, 0.3);">
+                            <span class="icon">&#x1F9D9;</span>
+                            <h3 data-i18n="training_coach_title">SupaChess Coach IA - Entraineur d'echecs</h3>
+                            <p data-i18n="training_coach_desc">Jouez contre Stockfish avec un coach IA pedagogique : suggestions, interceptions, analyse PGN et statistiques.</p>
+                            <span class="badge new" style="background: rgba(74, 222, 128, 0.3); border-color: rgba(74, 222, 128, 0.5);">&#x1F525; <span data-i18n="training_coach_badge">COACH IA</span></span>
                         </div>
                     </a>
-
-                    <a class="hub-card" href="GENERATEUR_PARTIES_BRILLANTES.html" data-hub-module="generated-puzzle-lab" data-keywords="mat, tactique, puzzle, generateur, sacrifices, elo 2800, stockfish, exercice">
-                        <div class="menu-card" data-section="generated-puzzle-lab" style="background: linear-gradient(135deg, rgba(240, 147, 251, 0.15), rgba(139, 92, 246, 0.15));">
-                            <span class="icon">&#x1F9E9;</span>
-                            <h3 data-i18n="action_generate_puzzles">Générer puzzles & parties</h3>
-                            <p>Fabrique des parties à 2 800 Elo puis transforme les positions tactiques en puzzles solvable.</p>
-                            <span class="badge new" style="background: rgba(240, 147, 251, 0.3); border-color: rgba(240, 147, 251, 0.5);">&#x1F9E9; GÉNÉRATEUR</span>
-                        </div>
-                    </a>
-
-                    <a class="hub-card" href="PARTIES_BRILLANTES_ENTRAINEMENT.html" data-hub-module="generated-games-practice" data-keywords="puzzle, tactique, mat, exercices, parties brillantes, resolution">
-                        <div class="menu-card" data-section="generated-games-practice">
-                            <span class="icon">&#x1F3AF;</span>
-                            <h3 data-i18n="action_solve_generated">Résoudre les parties générées</h3>
-                            <p>Rejoue les parties calculées par le moteur et trouve la défense à chaque position.</p>
-                            <span class="badge" style="background: rgba(33, 150, 243, 0.3); border-color: rgba(33, 150, 243, 0.5);">&#x1F3AF; ENTRAÎNEMENT</span>
-                        </div>
-                    </a>
-
-                    <a class="hub-card" href="TACTICAL_PUZZLES_GENERATOR.html" data-hub-module="puzzles" data-keywords="puzzle, tactique, mat, position, exercice, fourchettes, clouages">
-                        <div class="menu-card" data-section="puzzles" style="border: 2px solid #f093fb;">
-                            <span class="icon">&#x1F9E9;</span>
-                            <h3 data-i18n="card_puzzles_title">Créer un puzzle depuis une position</h3>
-                            <p data-i18n="card_puzzles_desc">Prépare une position et transforme-la en exercice tactique personnalisé.</p>
-                            <span class="badge new" style="background: rgba(240, 147, 251, 0.3); border-color: rgba(240, 147, 251, 0.5);">&#x1F9E9; NOUVEAU!</span>
-                        </div>
-                    </a>
-
                     <a class="hub-card" href="PLAYER_ANALYSIS.html" data-hub-module="style-analysis" data-keywords="style, radar, joueur, preferences, analyse, profil">
                         <div class="menu-card" data-section="style-analysis" style="background: linear-gradient(135deg, rgba(255, 107, 107, 0.15), rgba(238, 90, 111, 0.15));">
                             <span class="icon">&#x1F4CA;</span>
@@ -659,67 +599,6 @@
                             <span class="badge new" style="background: rgba(255, 107, 107, 0.3); border-color: rgba(255, 107, 107, 0.5);">&#x1F4CA; ANALYSE</span>
                         </div>
                     </a>
-
-
-
-
-</div>
-            </details>
-        </section>
-
-        <section class="hub-section" id="section-academie" data-hub-section="Académie & Entraînement">
-            <details class="hub-folder" open data-hub-folder data-hub-category="Académie & Entraînement">
-                <summary>
-                    <span class="hub-folder-title">Académie & Entraînement</span>
-                    <span class="hub-folder-count" data-hub-folder-count>(11)</span>
-                    <span class="hub-folder-count" data-hub-section-count>11 modules</span>
-                </summary>
-                <div class="menu-grid">
-                    <a class="hub-card" href="https://jira44.github.io/supachess/" target="_blank" rel="noopener" data-hub-module="supachess-trainer" data-keywords="coach, ia, entrainement, stockfish, pgn, analyse de partie">
-                        <div class="menu-card" data-section="supachess-trainer" style="border: 2px solid #4ade80; box-shadow: 0 0 25px rgba(74, 222, 128, 0.3);">
-                            <span class="icon">&#x1F9D9;</span>
-                            <h3 data-i18n="training_coach_title">SupaChess Coach IA - Entraineur d'echecs</h3>
-                            <p data-i18n="training_coach_desc">Jouez contre Stockfish avec un coach IA pedagogique : suggestions, interceptions, analyse PGN et statistiques.</p>
-                            <span class="badge new" style="background: rgba(74, 222, 128, 0.3); border-color: rgba(74, 222, 128, 0.5);">&#x1F525; <span data-i18n="training_coach_badge">COACH IA</span></span>
-                        </div>
-                    </a>
-
-                    <a class="hub-card" href="TRAINING_OPENINGS.html" data-hub-module="training-openings" data-keywords="ouverture, debut, sicilienne, ruy lopez, gambit, preparation">
-                        <div class="menu-card" data-section="training-openings" style="border: 2px solid #4facfe; box-shadow: 0 0 20px rgba(79, 172, 254, 0.2);">
-                            <span class="icon">&#x1F4D6;</span>
-                            <h3 data-i18n="training_openings_title">Entrainement Ouvertures</h3>
-                            <p data-i18n="training_openings_desc">Apprenez 8 ouvertures essentielles coup par coup. Sicilienne, Ruy Lopez, Gambit Dame et plus!</p>
-                            <span class="badge new" style="background: rgba(79, 172, 254, 0.3); border-color: rgba(79, 172, 254, 0.5);">&#x1F4D6; <span data-i18n="training_openings_badge">INTERACTIF</span></span>
-                        </div>
-                    </a>
-
-                    <a class="hub-card" href="TRAINING_ENDGAMES.html" data-hub-module="training-endgames" data-keywords="finale, lucena, philidor, mat, pions, roque">
-                        <div class="menu-card" data-section="training-endgames" style="border: 2px solid #ffd700; box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);">
-                            <span class="icon">&#x265A;</span>
-                            <h3 data-i18n="training_endgames_title">Drills de Finales</h3>
-                            <p data-i18n="training_endgames_desc">10 positions essentielles: Lucena, Philidor, mat tour+roi, finales de pions et plus.</p>
-                            <span class="badge new" style="background: rgba(255, 215, 0, 0.3); border-color: rgba(255, 215, 0, 0.5);">&#x265A; <span data-i18n="training_endgames_badge">PRATIQUE</span></span>
-                        </div>
-                    </a>
-
-                    <a class="hub-card" href="TRAINING_TACTICS.html" data-hub-module="training-tactics" data-keywords="mat, tactique, puzzle, fourchette, clouage, enfilade, sacrifice, theme">
-                        <div class="menu-card" data-section="training-tactics" style="border: 2px solid #ef4444; box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);">
-                            <span class="icon">&#x1F3AF;</span>
-                            <h3 data-i18n="training_tactics_title">Patterns Tactiques</h3>
-                            <p data-i18n="training_tactics_desc">40 puzzles organises par theme: fourchettes, clouages, enfilades, sacrifices et plus!</p>
-                            <span class="badge new" style="background: rgba(239, 68, 68, 0.3); border-color: rgba(239, 68, 68, 0.5);">&#x1F3AF; <span data-i18n="training_tactics_badge">8 THEMES</span></span>
-                        </div>
-                    </a>
-
-                    <a class="hub-card" href="TACTICAL_DEFENSE.html" data-hub-module="training-tactical-defense" data-keywords="defense, tactique, exercices, mat, contre-attaque">
-                        <div class="menu-card" data-section="training-tactical-defense" style="border: 2px solid #a78bfa; box-shadow: 0 0 20px rgba(167, 139, 250, 0.25);">
-                            <span class="icon">&#x1F6E1;</span>
-                            <h3 data-i18n="training_defense_title">Défense tactique</h3>
-                            <p data-i18n="training_defense_desc">Repérez les menaces, trouvez une défense active et entraînez-vous avec des exercices interactifs.</p>
-                            <span class="badge new" style="background: rgba(167, 139, 250, 0.22); border-color: rgba(167, 139, 250, 0.5);"><span data-i18n="training_defense_badge">EXERCICES INTERACTIFS</span></span>
-                        </div>
-                    </a>
-
                     <a class="hub-card" href="DAILY_CHALLENGE.html" data-hub-module="daily-challenge" data-keywords="defi, quotidien, streak, puzzle, tactique, classement">
                         <div class="menu-card" data-section="daily-challenge" style="border: 2px solid #f97316; box-shadow: 0 0 20px rgba(249, 115, 22, 0.2);">
                             <span class="icon">&#x1F525;</span>
@@ -728,16 +607,34 @@
                             <span class="badge new" style="background: rgba(249, 115, 22, 0.3); border-color: rgba(249, 115, 22, 0.5); animation: pulse 1.5s infinite;">&#x1F525; <span data-i18n="training_daily_badge">QUOTIDIEN</span></span>
                         </div>
                     </a>
+                </div>
+            </details>
+        </section>
 
-                    <a class="hub-card" href="FISCHER_ACADEMY.html" data-hub-module="fischer-academy" data-keywords="fischer, academie, methodologie, principes, echecs, historique">
-                        <div class="menu-card" data-section="fischer-academy" style="border: 2px solid #f4c95d; box-shadow: 0 0 20px rgba(244, 201, 93, 0.25);">
-                            <span class="icon">&#x265F;</span>
-                            <h3 data-i18n="action_fischer">Méthode Fischer</h3>
-                            <p>La méthode d’entraînement de Bobby Fischer : mesurer, décider, puis configurer des séances courtes et intensives.</p>
-                            <span class="badge" style="background: rgba(244, 201, 93, 0.3); border-color: rgba(244, 201, 93, 0.5);">&#x265F; ACADÉMIE</span>
+        <section class="hub-section" id="section-academie" data-hub-section="Entraînement et cours">
+            <details class="hub-folder" open data-hub-folder data-hub-category="Entraînement et cours">
+                <summary><span class="hub-folder-title">Entraînement et cours</span>
+                    <span data-hub-folder-count hidden></span><span class="hub-folder-count" data-hub-section-count>12 modules</span>
+                </summary>
+            <details class="hub-folder" open data-hub-folder data-hub-category="Tactique et calcul">
+                <summary><span class="hub-folder-title">Tactique et calcul</span> <span class="hub-folder-count" data-hub-folder-count>(3)</span></summary>
+                <div class="menu-grid">
+                    <a class="hub-card" href="TRAINING_TACTICS.html" data-hub-module="training-tactics" data-keywords="mat, tactique, puzzle, fourchette, clouage, enfilade, sacrifice, theme">
+                        <div class="menu-card" data-section="training-tactics" style="border: 2px solid #ef4444; box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);">
+                            <span class="icon">&#x1F3AF;</span>
+                            <h3 data-i18n="training_tactics_title">Patterns Tactiques</h3>
+                            <p data-i18n="training_tactics_desc">40 puzzles organises par theme: fourchettes, clouages, enfilades, sacrifices et plus!</p>
+                            <span class="badge new" style="background: rgba(239, 68, 68, 0.3); border-color: rgba(239, 68, 68, 0.5);">&#x1F3AF; <span data-i18n="training_tactics_badge">8 THEMES</span></span>
                         </div>
                     </a>
-
+                    <a class="hub-card" href="TACTICAL_DEFENSE.html" data-hub-module="training-tactical-defense" data-keywords="defense, tactique, exercices, mat, contre-attaque">
+                        <div class="menu-card" data-section="training-tactical-defense" style="border: 2px solid #a78bfa; box-shadow: 0 0 20px rgba(167, 139, 250, 0.25);">
+                            <span class="icon">&#x1F6E1;</span>
+                            <h3 data-i18n="training_defense_title">Défense tactique</h3>
+                            <p data-i18n="training_defense_desc">Repérez les menaces, trouvez une défense active et entraînez-vous avec des exercices interactifs.</p>
+                            <span class="badge new" style="background: rgba(167, 139, 250, 0.22); border-color: rgba(167, 139, 250, 0.5);"><span data-i18n="training_defense_badge">EXERCICES INTERACTIFS</span></span>
+                        </div>
+                    </a>
                     <a class="hub-card" href="ENTRAINEMENT_VARIANTES_STRATEGIE.html" data-hub-module="variant-course" data-keywords="variantes, strategie, calcul, ouverture, finale, alternatives">
                         <div class="menu-card" data-section="variant-course" style="border: 2px solid #3c8f79; box-shadow: 0 0 20px rgba(60, 143, 121, 0.25);">
                             <span class="icon">&#x265F;</span>
@@ -746,16 +643,69 @@
                             <span class="badge" style="background: rgba(60, 143, 121, 0.3); border-color: rgba(60, 143, 121, 0.5);">&#x265F; VARIANTES</span>
                         </div>
                     </a>
-
-                    <a class="hub-card" href="HISTOIRE_REGLES_ECHECS.html" data-hub-module="chess-history" data-keywords="histoire, regles, notation, aveugle, blind, pieces, origine">
-                        <div class="menu-card" data-section="chess-history" style="border: 2px solid #9aa7bd; box-shadow: 0 0 20px rgba(154, 167, 189, 0.22);">
-                            <span class="icon">&#x265C;</span>
-                            <h3 data-i18n="action_chess_history">Histoire des règles</h3>
-                            <p>D’où viennent les règles, la notation et les pièces : l’histoire du jeu et ses règles actuelles.</p>
-                            <span class="badge" style="background: rgba(154, 167, 189, 0.25); border-color: rgba(154, 167, 189, 0.5);">&#x265C; HISTOIRE</span>
+                </div>
+            </details>
+            <details class="hub-folder" data-hub-folder data-hub-category="Ouvertures, finales et stratégie">
+                <summary><span class="hub-folder-title">Ouvertures, finales et stratégie</span> <span class="hub-folder-count" data-hub-folder-count>(3)</span></summary>
+                <div class="menu-grid">
+                    <a class="hub-card" href="TRAINING_OPENINGS.html" data-hub-module="training-openings" data-keywords="ouverture, debut, sicilienne, ruy lopez, gambit, preparation">
+                        <div class="menu-card" data-section="training-openings" style="border: 2px solid #4facfe; box-shadow: 0 0 20px rgba(79, 172, 254, 0.2);">
+                            <span class="icon">&#x1F4D6;</span>
+                            <h3 data-i18n="training_openings_title">Entrainement Ouvertures</h3>
+                            <p data-i18n="training_openings_desc">Apprenez 8 ouvertures essentielles coup par coup. Sicilienne, Ruy Lopez, Gambit Dame et plus!</p>
+                            <span class="badge new" style="background: rgba(79, 172, 254, 0.3); border-color: rgba(79, 172, 254, 0.5);">&#x1F4D6; <span data-i18n="training_openings_badge">INTERACTIF</span></span>
                         </div>
                     </a>
-
+                    <a class="hub-card" href="TRAINING_ENDGAMES.html" data-hub-module="training-endgames" data-keywords="finale, lucena, philidor, mat, pions, roque">
+                        <div class="menu-card" data-section="training-endgames" style="border: 2px solid #ffd700; box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);">
+                            <span class="icon">&#x265A;</span>
+                            <h3 data-i18n="training_endgames_title">Drills de Finales</h3>
+                            <p data-i18n="training_endgames_desc">10 positions essentielles: Lucena, Philidor, mat tour+roi, finales de pions et plus.</p>
+                            <span class="badge new" style="background: rgba(255, 215, 0, 0.3); border-color: rgba(255, 215, 0, 0.5);">&#x265A; <span data-i18n="training_endgames_badge">PRATIQUE</span></span>
+                        </div>
+                    </a>
+                    <a class="hub-card" href="FISCHER_ACADEMY.html" data-hub-module="fischer-academy" data-keywords="fischer, academie, methodologie, principes, echecs, historique">
+                        <div class="menu-card" data-section="fischer-academy" style="border: 2px solid #f4c95d; box-shadow: 0 0 20px rgba(244, 201, 93, 0.25);">
+                            <span class="icon">&#x265F;</span>
+                            <h3 data-i18n="action_fischer">Méthode Fischer</h3>
+                            <p>La méthode d’entraînement de Bobby Fischer : mesurer, décider, puis configurer des séances courtes et intensives.</p>
+                            <span class="badge" style="background: rgba(244, 201, 93, 0.3); border-color: rgba(244, 201, 93, 0.5);">&#x265F; ACADÉMIE</span>
+                        </div>
+                    </a>
+                </div>
+            </details>
+            <details class="hub-folder" data-hub-folder data-hub-category="Créer et résoudre des exercices">
+                <summary><span class="hub-folder-title">Créer et résoudre des exercices</span> <span class="hub-folder-count" data-hub-folder-count>(3)</span></summary>
+                <div class="menu-grid">
+                    <a class="hub-card" href="GENERATEUR_PARTIES_BRILLANTES.html" data-hub-module="generated-puzzle-lab" data-keywords="mat, tactique, puzzle, generateur, sacrifices, elo 2800, stockfish, exercice">
+                        <div class="menu-card" data-section="generated-puzzle-lab" style="background: linear-gradient(135deg, rgba(240, 147, 251, 0.15), rgba(139, 92, 246, 0.15));">
+                            <span class="icon">&#x1F9E9;</span>
+                            <h3 data-i18n="action_generate_puzzles">Générer puzzles & parties</h3>
+                            <p>Fabrique des parties à 2 800 Elo puis transforme les positions tactiques en puzzles solvable.</p>
+                            <span class="badge new" style="background: rgba(240, 147, 251, 0.3); border-color: rgba(240, 147, 251, 0.5);">&#x1F9E9; GÉNÉRATEUR</span>
+                        </div>
+                    </a>
+                    <a class="hub-card" href="PARTIES_BRILLANTES_ENTRAINEMENT.html" data-hub-module="generated-games-practice" data-keywords="puzzle, tactique, mat, exercices, parties brillantes, resolution">
+                        <div class="menu-card" data-section="generated-games-practice">
+                            <span class="icon">&#x1F3AF;</span>
+                            <h3 data-i18n="action_solve_generated">Résoudre les parties générées</h3>
+                            <p>Rejoue les parties calculées par le moteur et trouve la défense à chaque position.</p>
+                            <span class="badge" style="background: rgba(33, 150, 243, 0.3); border-color: rgba(33, 150, 243, 0.5);">&#x1F3AF; ENTRAÎNEMENT</span>
+                        </div>
+                    </a>
+                    <a class="hub-card" href="TACTICAL_PUZZLES_GENERATOR.html" data-hub-module="puzzles" data-keywords="puzzle, tactique, mat, position, exercice, fourchettes, clouages">
+                        <div class="menu-card" data-section="puzzles" style="border: 2px solid #f093fb;">
+                            <span class="icon">&#x1F9E9;</span>
+                            <h3 data-i18n="card_puzzles_title">Créer un puzzle depuis une position</h3>
+                            <p data-i18n="card_puzzles_desc">Prépare une position et transforme-la en exercice tactique personnalisé.</p>
+                            <span class="badge new" style="background: rgba(240, 147, 251, 0.3); border-color: rgba(240, 147, 251, 0.5);">&#x1F9E9; NOUVEAU!</span>
+                        </div>
+                    </a>
+                </div>
+            </details>
+            <details class="hub-folder" data-hub-folder data-hub-category="Cours et histoire">
+                <summary><span class="hub-folder-title">Cours et histoire</span> <span class="hub-folder-count" data-hub-folder-count>(3)</span></summary>
+                <div class="menu-grid">
                     <a class="hub-card" href="ENSEIGNEMENTS_V2.html" data-hub-module="lessons-v2" data-keywords="lecons, tactiques, parties, conseils, strategy, 131 parties">
                         <div class="menu-card" data-section="lessons-v2">
                             <span class="icon">&#x1F393;</span>
@@ -764,7 +714,14 @@
                             <span class="badge new">&#x2728; NOUVEAU</span>
                         </div>
                     </a>
-
+                    <a class="hub-card" href="HISTOIRE_REGLES_ECHECS.html" data-hub-module="chess-history" data-keywords="histoire, regles, notation, aveugle, blind, pieces, origine">
+                        <div class="menu-card" data-section="chess-history" style="border: 2px solid #9aa7bd; box-shadow: 0 0 20px rgba(154, 167, 189, 0.22);">
+                            <span class="icon">&#x265C;</span>
+                            <h3 data-i18n="action_chess_history">Histoire des règles</h3>
+                            <p>D’où viennent les règles, la notation et les pièces : l’histoire du jeu et ses règles actuelles.</p>
+                            <span class="badge" style="background: rgba(154, 167, 189, 0.25); border-color: rgba(154, 167, 189, 0.5);">&#x265C; HISTOIRE</span>
+                        </div>
+                    </a>
                     <a class="hub-card" href="ENSEIGNEMENTS_ECHECS.html" data-hub-module="lessons-v1" data-keywords="lecons, debuts, ouvertures, debutants, archives">
                         <div class="menu-card" data-section="lessons-v1">
                             <span class="icon">&#x1F4D6;</span>
@@ -774,6 +731,7 @@
                         </div>
                     </a>
                 </div>
+            </details>
             </details>
         </section>
 
@@ -785,10 +743,16 @@
                     <span class="hub-folder-count" data-hub-section-count>17 modules</span>
                 </summary>
                 <p style="text-align: center; margin-bottom: 24px; opacity: 0.9; max-width: 800px; margin-left: auto; margin-right: auto;" data-i18n="section_legendary_desc">
-                    Collection de parties historiques analysees et commentees avec echiquiers interactifs
+                    Rejoue chaque partie coup par coup sur un échiquier interactif.
                 </p>
 
-                <details class="hub-folder" open data-hub-folder data-hub-category="Champions humains">
+                <nav class="academy-links shortcuts" aria-label="Explorer les parties légendaires">
+                    <a href="#legendes-champions">Champions</a>
+                    <a href="#legendes-moteurs">Duels de moteurs</a>
+                    <a href="#legendes-creatives">Créations ChessNova</a>
+                    <a href="#accueil">↑ Accueil</a>
+                </nav>
+                <details class="hub-folder" open data-hub-folder id="legendes-champions" data-hub-category="Champions humains">
                     <summary>
                         <span class="hub-folder-title">Champions humains</span>
                         <span class="hub-folder-count" data-hub-folder-count>(5)</span>
@@ -841,7 +805,7 @@
                     </div>
                 </details>
 
-                <details class="hub-folder" open data-hub-folder data-hub-category="IA & moteurs historiques">
+                <details class="hub-folder" open data-hub-folder id="legendes-moteurs" data-hub-category="IA & moteurs historiques">
                     <summary>
                         <span class="hub-folder-title">IA & moteurs historiques</span>
                         <span class="hub-folder-count" data-hub-folder-count>(8)</span>
@@ -921,7 +885,7 @@
                     </div>
                 </details>
 
-                <details class="hub-folder" open data-hub-folder data-hub-category="Parties créatives ChessNova">
+                <details class="hub-folder" open data-hub-folder id="legendes-creatives" data-hub-category="Parties créatives ChessNova">
                     <summary>
                         <span class="hub-folder-title">Parties créatives ChessNova</span>
                         <span class="hub-folder-count" data-hub-folder-count>(3)</span>
@@ -967,15 +931,28 @@
             </details>
         </section>
 
-        <section class="hub-section" id="section-laboratoire" data-hub-section="Laboratoire IA & Dashboards">
-            <details class="hub-folder" open data-hub-folder data-hub-category="Laboratoire IA & Dashboards">
+        <section class="hub-section" id="section-laboratoire" data-hub-section="Moteurs, statistiques et archives">
+            <details class="hub-folder" data-hub-folder data-hub-category="Moteurs, statistiques et archives">
                 <summary>
-                    <span class="hub-folder-title">Laboratoire IA & Dashboards</span>
+                    <span class="hub-folder-title">Moteurs, statistiques et archives</span>
                     <span class="hub-folder-count" data-hub-folder-count>(17)</span>
                     <span class="hub-folder-count" data-hub-section-count>17 modules</span>
                 </summary>
 
-                <details class="hub-folder" open data-hub-folder data-hub-category="Suivi LIVE">
+            <details class="hub-folder" data-hub-folder data-hub-category="Moteur de jeu">
+                <summary><span class="hub-folder-title">Moteur de jeu</span> <span class="hub-folder-count" data-hub-folder-count>(1)</span></summary>
+                <div class="menu-grid">
+                    <a class="hub-card" href="SUPAENGINE.html" data-hub-module="supaengine" data-keywords="ia, moteur, stockfish, chessnova, moteur de jeu, analyse">
+                        <div class="menu-card" data-section="supaengine" style="border: 2px solid #37e0a1; box-shadow: 0 0 25px rgba(55, 224, 161, 0.3);">
+                            <span class="icon">&#x1F916;</span>
+                            <h3 data-i18n="action_supaengine">SupaEngine</h3>
+                            <p>Moteur d’échecs maison de la famille ChessNova : évaluation, variantes et analyse de tes coups.</p>
+                            <span class="badge" style="background: rgba(55, 224, 161, 0.3); border-color: rgba(55, 224, 161, 0.5);">&#x1F916; MOTEUR</span>
+                        </div>
+                    </a>
+                </div>
+            </details>
+                <details class="hub-folder" data-hub-folder data-hub-category="Suivi LIVE">
                     <summary>
                         <span class="hub-folder-title">Suivi LIVE</span>
                         <span class="hub-folder-count" data-hub-folder-count>(3)</span>
@@ -1010,7 +987,7 @@
                     </div>
                 </details>
 
-                <details class="hub-folder" open data-hub-folder data-hub-category="Courbes ELO & tournois">
+                <details class="hub-folder" data-hub-folder data-hub-category="Courbes ELO & tournois">
                     <summary>
                         <span class="hub-folder-title">Courbes ELO & tournois</span>
                         <span class="hub-folder-count" data-hub-folder-count>(7)</span>
@@ -1081,7 +1058,7 @@
                     </div>
                 </details>
 
-                <details class="hub-folder" open data-hub-folder data-hub-category="Architecture, style & archives">
+                <details class="hub-folder" data-hub-folder data-hub-category="Architecture, style & archives">
                     <summary>
                         <span class="hub-folder-title">Architecture, style & archives</span>
                         <span class="hub-folder-count" data-hub-folder-count>(7)</span>
@@ -1141,19 +1118,48 @@
                             </div>
                         </a>
 
-                        <div class="menu-card hub-card" data-hub-module="bientot" data-keywords="avenir, bientot, ouvertures, comparaison, export, integration" style="background: rgba(76, 175, 80, 0.15); cursor: default;">
-                            <span class="icon">&#x1F680;</span>
-                            <h3 data-i18n="card_coming_soon_title">A Venir Prochainement</h3>
-                            <p data-i18n="card_coming_soon_desc">Bibliotheque d'ouvertures, comparaison de parties, export & partage, integration IA.</p>
-                            <span class="badge">&#x1F52E; Futur</span>
-                        </div>
                     </div>
                 </details>
             </details>
         </section>
 
+        <details class="hub-folder academy-about">
+            <summary>Comment utiliser l’académie ?</summary>
+        <section class="purpose-panel" aria-labelledby="purpose-title">
+            <h2 id="purpose-title" data-i18n="purpose_title">SupaChess : comprendre ses parties pour progresser</h2>
+            <p class="purpose-lead" data-i18n="purpose_lead">Une académie d’échecs qui transforme les erreurs et les bons coups en leçons concrètes.</p>
+            <div class="purpose-grid">
+                <article class="purpose-card">
+                    <h3 data-i18n="purpose_what_title">À quoi ça sert ?</h3>
+                    <p data-i18n="purpose_what_text">Revoir une partie, repérer les moments décisifs et comprendre ce qu’un demi-coup change dans la position.</p>
+                </article>
+                <article class="purpose-card">
+                    <h3 data-i18n="purpose_why_title">Pourquoi l’utiliser ?</h3>
+                    <p data-i18n="purpose_why_text">Connaître le meilleur coup ne suffit pas : il faut comprendre pourquoi un coup fonctionne, où l’on s’est trompé et quel thème travailler ensuite.</p>
+                </article>
+                <article class="purpose-card">
+                    <h3 data-i18n="purpose_example1_title">Exemple : étudier une partie</h3>
+                    <p data-i18n="purpose_example1_text">Suivre les demi-coups sur l’échiquier, s’arrêter à un moment critique et comparer les choix possibles.</p>
+                    <a href="kasparov_immortal_1999.html" data-i18n="purpose_example1_link">Ouvrir une partie commentée →</a>
+                </article>
+                <article class="purpose-card">
+                    <h3 data-i18n="purpose_example2_title">Exemple : cibler une difficulté</h3>
+                    <p data-i18n="purpose_example2_text">Revoir une position où une pièce était en prise ou une tactique a été manquée, puis travailler ce thème.</p>
+                    <a href="https://jira44.github.io/supachess/" data-i18n="purpose_example2_link">Ouvrir SupaChess Coach IA →</a>
+                </article>
+                <article class="purpose-card">
+                    <h3 data-i18n="purpose_example3_title">Exemple : apprendre un principe</h3>
+                    <p data-i18n="purpose_example3_text">Relier une erreur observée à une explication et à un exercice pour éviter de la répéter.</p>
+                    <a href="ENSEIGNEMENTS_V2.html" data-i18n="purpose_example3_link">Voir les enseignements →</a>
+                </article>
+            </div>
+            <p class="purpose-note" data-i18n="purpose_note">Les évaluations automatiques dépendent du moteur et de la profondeur de recherche. Elles doivent être accompagnées d’une explication et ne constituent pas, seules, une preuve de niveau ou de progrès.</p>
+        </section>
+
+        </details>
         <footer class="footer">
             <p><strong data-i18n="footer_engine_name">SupaChess</strong> — <span data-i18n="footer_engine_desc">Académie des erreurs</span> · <span data-i18n="footer_tech">Parties commentées, entraînement et explications</span></p>
+            <nav class="academy-links" aria-label="Retour et archives"><a href="#accueil">↑ Accueil</a><a href="hub.html?archive=1">Ancien catalogue</a></nav>
             <nav class="footer-links" aria-label="Projets SupaChess liés">
                 <a href="https://jira44.github.io/supachess/" target="_blank" rel="noopener">SupaChess</a>
                 <a href="https://gematria-academy.pages.dev/" target="_blank" rel="noopener">Gematria Academy</a>
@@ -1173,7 +1179,7 @@
 <link rel="stylesheet" href="shared/community.css?v=supaengine-hub-i18n-fix-20261101-v2">
 <script src="shared/i18n.js?v=language-sync-20261110-defense-link"></script>
 <script src="shared/community-v1.13.14801.js?v=1.13.14801"></script>
-<script src="shared/profiles.js?v=global-site-search-20261031"></script>
+<script src="shared/profiles.js?v=academy-2"></script>
 <script>document.addEventListener('DOMContentLoaded', function(){ if(window.SupaProfiles) SupaProfiles.initSearchBar(); if(window.SupaProfiles&&typeof firebase!=='undefined'&&firebase){ var a=firebase.auth(), d=firebase.firestore(); SupaProfiles.init(a,d); SupaProfiles.initRankingSection(); a.onAuthStateChanged(function(u){ if(u) SupaProfiles.ensureUserProfile(u); }); if(new URLSearchParams(location.search).get('openProfile')==='1'){a.onAuthStateChanged(function(u){history.replaceState(null,'',location.pathname+location.hash);if(!u){var login=document.getElementById('cn-auth-bar-login');if(login)login.click();return;}SupaProfiles.getProfile(u.uid).then(function(profile){if(profile)SupaProfiles.renderProfileModal(profile);else SupaProfiles.renderOwnProfileFallback(u);}).catch(function(){SupaProfiles.renderOwnProfileFallback(u);});});} }});</script>
 <!-- /ChessNova Community -->
     <script src="supa-dots-widget-v1.13.138.js?v=1.13.138?v=20261025b"></script>

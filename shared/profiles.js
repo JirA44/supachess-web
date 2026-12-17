@@ -229,7 +229,7 @@ function loadSiteSearchIndex() {
   if (siteSearchIndex) return Promise.resolve(siteSearchIndex);
   if (siteSearchIndexPromise) return siteSearchIndexPromise;
   var script = document.querySelector('script[src*="shared/profiles.js"]');
-  var indexUrl = script ? new URL('../site-search-index.json?v=20261031', script.src).href : new URL('./site-search-index.json?v=20261031', location.href).href;
+  var indexUrl = script ? new URL('../site-search-index.json?v=academy-2', script.src).href : new URL('./site-search-index.json?v=academy-2', location.href).href;
   siteSearchIndexPromise = fetch(indexUrl).then(function(response) {
     if (!response.ok) throw new Error('Index de recherche indisponible');
     return response.json();
@@ -244,6 +244,9 @@ function loadSiteSearchIndex() {
 }
 function searchSiteContent(query, entries, limit) {
   var normalized = normalizeSiteSearch(query);
+  if (/^(?:chess coach|coach|coach ia|ai coach advanced|supa trainer|chessmentor)$/.test(normalized)) {
+    return entries.filter(function(entry){return entry.repo === 'supachess' && entry.path === 'index.html';});
+  }
   var tokens = normalized.split(/\s+/).filter(Boolean);
   if (!tokens.length) return [];
   return entries.map(function(entry) {

@@ -300,14 +300,22 @@
         }
 
 </style>
+    <link rel="stylesheet" href="shared/academy-nav.css">
 </head>
 <body data-page-back-url="https://jira44.github.io/supachess/">
 <div class="container">
-    <a class="back-btn" href="index.html">← Retour au Hub</a>
+    <nav class="academy-links" aria-label="Académie">
+        <a href="index.html">← Accueil</a><a href="PLAYER_ANALYSIS.html">Mon analyse</a>
+        <a href="index.html#section-legendaires">Parties légendaires</a>
+    </nav>
     <div class="header">
-        <h1>🎯 Patterns Tactiques</h1>
+        <h1>Entraînement tactique</h1>
         <p style="opacity:0.8; margin-top:8px;">Puzzles tactiques du niveau débutant au niveau maître, avec des parcours par difficulté et par motif</p>
     </div>
+    <nav class="academy-links shortcuts" aria-label="Accès rapide aux exercices">
+        <a href="#puzzles">Choisir un puzzle ↓</a><a href="#challenge-title">Défis</a>
+        <a href="#puzzle-elo-title">Classements Elo</a>
+    </nav>
 
     <div class="stats-row">
         <div class="stat-card">
@@ -373,7 +381,7 @@
         <span class="board-theme-swatch" id="board-theme-swatch" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span id="board-theme-hint" style="font-size:.85rem;color:var(--muted)">Même préférence que SupaChess (localStorage)</span>
     </div>
-    <div class="difficulty-filter"><label for="difficulty-filter">Niveau des puzzles</label> <select id="difficulty-filter" onchange="setDifficulty(this.value)"><option value="all">Tous les niveaux</option><option value="high">Haut · 1800–1999</option><option value="very-high">Très haut · 2000–2199</option><option value="very-very-high">Très très haut · 2200–2399</option><option value="elite">Élite · 2400–2599</option><option value="world-class">Maître mondial · 2600–2799</option><option value="legend">Légende · 2800+</option></select></div>
+    <div id="puzzles" class="difficulty-filter"><label for="difficulty-filter">Niveau des puzzles</label> <select id="difficulty-filter" onchange="setDifficulty(this.value)"><option value="all">Tous les niveaux</option><option value="high">Haut · 1800–1999</option><option value="very-high">Très haut · 2000–2199</option><option value="very-very-high">Très très haut · 2200–2399</option><option value="elite">Élite · 2400–2599</option><option value="world-class">Maître mondial · 2600–2799</option><option value="legend">Légende · 2800+</option></select></div>
     <div class="theme-tabs" id="theme-tabs"></div>
     <p id="generated-puzzles-status" class="muted" role="status" aria-live="polite" style="text-align:center;margin:0 0 8px"></p><p style="text-align:center;margin:0 0 14px"><a class="challenge-button" href="GENERATEUR_PARTIES_BRILLANTES.html">Créer des exercices personnalisés · Elo puzzle estimé · choisir la phase</a></p>
     <div class="puzzle-grid" id="puzzle-grid"></div>

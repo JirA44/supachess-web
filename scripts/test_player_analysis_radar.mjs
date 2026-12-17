@@ -61,3 +61,27 @@ assert.doesNotMatch(page, /moveIdx < 8/);
 assert.doesNotMatch(page, /Ensure minimum scores/);
 
 console.log('Player analysis radar phase and data-scope tests passed');
+
+const historicalOpponent = data.normalizePlayedGame({
+  id:'legacy', userColor:'w', pgn:'[Black "Stockfish 19"]\n[SupaChessEngineSetting "1600"]\n\n1. e4 e5 1-0',
+  engineName:'Stockfish 19', trainingAidsUsed:false, moveGrades:[{color:'w',ply:1,category:'best'}]
+},0,Chess);
+assert.equal(historicalOpponent.blackPlayer,'Stockfish 19 1600 Elo');
+assert.equal(historicalOpponent.trainingAidsUsed,false);
+const aided = data.normalizePlayedGame({
+  userColor:'b', trainingAidsUsed:false, moveGrades:[{ply:2,color:'b',noTrainingAids:false}]
+},0,Chess);
+assert.equal(aided.trainingAidsUsed,true);
+const diagnostic = page.slice(page.indexOf('function launchUnaidedLevelDiagnostic()'),page.indexOf('function selectAllProfileGames()'));
+const base = {pgnResult:'1-0',trainingAidsUsed:false,accountUid:'me',rated:true};
+const sample = Array.from({length:47},(_,i)=>({...base,id:String(i+1)}));
+sample.push({...base,id:'aided',trainingAidsUsed:true},{...base,id:'other',accountUid:'another'},
+  {...base,id:'pending',pgnResult:'*'},{...base,id:'unrated',rated:false});
+const context = {
+  allGames:sample,currentScopeGameIds:new Set(['2']),profileGameSelection:{'1':false},
+  playerAnalysisAuthUser:{uid:'me'},getProfileGamePlayerColor:()=> 'w',isProfileGameEligible:g=>g.rated,
+  document:{getElementById:()=>({})},resetProfileScopeToAll(){sample.forEach(g=>context.currentScopeGameIds.add(g.id));},
+  persistProfileGameSelection(){},refreshSelectedPlayerAnalysis(){},switchTab(){}
+};
+vm.runInNewContext(diagnostic+'\nlaunchUnaidedLevelDiagnostic();',context);
+assert.equal(Object.values(context.profileGameSelection).filter(Boolean).length,47);

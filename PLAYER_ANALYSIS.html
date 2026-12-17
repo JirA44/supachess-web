@@ -415,14 +415,17 @@
         .activity-calendar-legend { display:flex; align-items:center; justify-content:flex-end; gap:5px; margin-top:8px; color:#aab5c0; font-size:.78rem; }
         .activity-calendar-legend .activity-day { width:10px; height:10px; }
 </style>
+    <link rel="stylesheet" href="shared/academy-nav.css">
 </head>
 <body>
     <a class="skip-link" href="#tab-style">Aller au profil d’analyse</a>
     <div class="header">
         <h1><span>SupaChess</span> | Analyse du Joueur</h1>
         <nav class="header-nav" aria-label="Navigation principale">
-            <a href="CHESS_COACH.html" aria-label="Analyser une partie avec le Coach IA">Analyse de partie · Coach IA</a>
-            <a href="index.html">Hub</a>
+            <a href="https://jira44.github.io/supachess/" aria-label="Analyser une partie avec le Coach IA">Analyse de partie · Coach IA</a>
+            <a href="index.html">Accueil</a>
+            <a href="TRAINING_TACTICS.html">Tactique</a>
+            <a href="index.html#section-legendaires">Parties légendaires</a>
         </nav>
     </div>
 
@@ -809,7 +812,7 @@
                 <button type="button" onclick="resetProfileGameSelection()">Réinitialiser les choix</button>
             </div>
             <p id="selected-games-diagnostic-status" class="analysis-selection-summary" role="status" aria-live="polite">Aucune analyse de sélection lancée.</p>
-            <p id="level-diagnostic-selection-status" class="analysis-selection-summary" role="status" aria-live="polite">Pour lancer le diagnostic, sélectionne au moins une partie analysable confirmée sans aides. Les parties avec aides ou au statut indéterminé ne seront pas utilisées.</p>
+            <p id="level-diagnostic-selection-status" class="analysis-selection-summary" role="status" aria-live="polite">Le diagnostic parcourt tout ton historique, quels que soient les filtres et les cases cochées. Les notes après le coup sont autorisées.</p>
             <div class="filter-bar" aria-label="Filtrer les parties par aides utilisées">
                 <button class="aid-filter-btn active" data-aid-filter="all" onclick="filterGamesByAid('all')">Tous les statuts</button>
                 <button class="aid-filter-btn" data-aid-filter="false" onclick="filterGamesByAid('false')">Sans aides</button>
@@ -825,7 +828,7 @@
         </div>
     </div>
 
-<script src="shared/player-analysis-data.js?v=1.13.14901"></script>
+<script src="shared/player-analysis-data.js?v=history-elo-2"></script>
 <script>
 // ==========================================
 // DATA LOADING
@@ -1325,18 +1328,23 @@ function launchSelectedGamesDiagnostic() {
 }
 
 function launchUnaidedLevelDiagnostic() {
-    updateProfileScopeGameIds();
-    const selectedUnaided = allGames.filter(game =>
-        isProfileGameEligible(game) &&
-        currentScopeGameIds.has(String(game.id || '')) &&
-        isProfileGameIncluded(game) &&
-        game.trainingAidsUsed === false
+    const eligible = allGames.filter(game =>
+        getProfileGamePlayerColor(game) && game.trainingAidsUsed === false &&
+        (!game.accountUid || game.accountUid === playerAnalysisAuthUser?.uid) &&
+        !game.selfPlayMode && !game.stopped && ['1-0','0-1','1/2-1/2'].includes(game.pgnResult) &&
+        (!game.abandoned || game.history?.length || game.stats?.moves)
     );
+    const selectedUnaided = eligible.filter(isProfileGameEligible);
     const selectionStatus = document.getElementById('level-diagnostic-selection-status');
+    const summary = eligible.length + ' partie(s) terminée(s) sans aide avant le coup dans tout l’historique, dont ' +
+        selectedUnaided.length + ' avec des notes exploitables.';
+    if (selectionStatus) selectionStatus.textContent = summary;
     if (!selectedUnaided.length) {
-        if (selectionStatus) selectionStatus.textContent = 'Diagnostic non lancé : sélectionne au moins une partie analysable portant le statut « Sans aides ». Les parties aidées ou indéterminées ne comptent pas.';
+        const previous = document.getElementById('level-diagnostic-result');
+        if (previous) previous.hidden = true;
         return false;
     }
+    resetProfileScopeToAll();
     const includedIds = new Set(selectedUnaided.map(game => String(game.id)));
     allGames.filter(game => isProfileGameEligible(game) && currentScopeGameIds.has(String(game.id || ''))).forEach(game => {
         profileGameSelection[String(game.id)] = includedIds.has(String(game.id));
@@ -1346,9 +1354,8 @@ function launchUnaidedLevelDiagnostic() {
     const result = document.getElementById('level-diagnostic-result');
     if (result) {
         result.hidden = false;
-        result.textContent = 'Diagnostic lancé sur ' + selectedUnaided.length + ' partie(s) confirmée(s) sans aides. Les parties avec aides et indéterminées ont été exclues. Le résultat décrit cet échantillon; une seule partie donne une première indication, pas une mesure stable du niveau.';
+        result.textContent = summary + (eligible.length < 10 ? ' Premier repère. Bilan complet dès 10 parties.' : '');
     }
-    if (selectionStatus) selectionStatus.textContent = 'Diagnostic lancé : ' + selectedUnaided.length + ' partie(s) sans aides retenue(s).';
     switchTab('style');
     return true;
 }
@@ -3182,7 +3189,7 @@ function openProfileGameInCoach(index) {
     const game = allGames[index];
     if (!game || !(game.pgn || game.PGN)) return;
     sessionStorage.setItem('supachess_pending_pgn', game.pgn || game.PGN);
-    window.location.href = 'CHESS_COACH.html';
+    window.location.href = 'https://jira44.github.io/supachess/';
 }
 
 function renderGamesList(filter) {

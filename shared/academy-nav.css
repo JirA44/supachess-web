@@ -1,0 +1,65 @@
+.academy-links, .header .header-nav, .header .hub-nav {
+  display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center;
+}
+.academy-links { margin: 0 auto 22px; }
+.academy-links a, .header .header-nav a, .header .hub-nav a {
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+  padding:8px 16px; border:1px solid #536781; border-radius:12px;
+  color:#e7f2ff; background:#16283f; text-decoration:none; font-size:.96rem; font-weight:600;
+}
+.shortcuts a:first-child, .header .hub-nav a:first-child { background:#f6cb65; color:#172134; border-color:#ffd77c; }
+.academy-links a:hover, .header .header-nav a:hover, .header .hub-nav a:hover { background:#27476b; color:white; }
+:is(.academy-links,.header-nav,.hub-nav) a:focus-visible { outline:3px solid #74d7fd; outline-offset:3px; }
+:is(.hub-section,#accueil,#section-legendaires details,#puzzles,#challenge-title,#puzzle-elo-title) {
+  scroll-margin-top:var(--academy-offset,84px);
+}
+#section-legendaires .menu-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:16px; }
+#section-legendaires .hub-card { min-width:0; }
+#section-legendaires .menu-card {
+  display:flex; flex-direction:column; align-items:flex-start; text-align:left;
+  height:100%; padding:20px; border:1px solid #3b506b!important; background:#142138!important;
+}
+#section-legendaires .menu-card .icon { font-size:1.75rem; margin-bottom:12px; }
+#section-legendaires .menu-card h3 { font-size:1.18rem; line-height:1.35; color:#f8e4ae; }
+#section-legendaires .menu-card p { color:#d5e0ef; line-height:1.5; margin:8px 0 18px; }
+#section-legendaires .menu-card .badge { margin-top:auto; }
+#section-legendaires .hub-card:is(:hover,:focus-visible) .menu-card { border-color:#f6cb65!important; background:#1b3050!important; }
+#section-legendaires > details > summary [data-hub-folder-count] { display:none; }
+@media(max-width:640px) {
+  .academy-links a, .header .header-nav a, .header .hub-nav a { flex:1 1 40%; font-size:.88rem; padding:8px; text-align:center; }
+  .hub-section .hub-folder { padding:10px; }
+  #section-legendaires .hub-folder-title { font-size:1.1rem; }
+  #section-legendaires .menu-card { padding:15px; }
+}
+#accueil { padding:clamp(16px,3vw,34px); margin-bottom:22px; background:#101f36; }
+#accueil h1 { font-size:clamp(1.65rem,3.8vw,3rem); color:#f6f9ff; background:none; -webkit-text-fill-color:currentColor; text-shadow:none; line-height:1.16; }
+#accueil .subtitle { font-size:1.05rem; line-height:1.5; color:#c8d6ed; }
+.hub-section .menu-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr)); gap:16px; margin-bottom:18px; }
+.hub-section .hub-card { min-width:0; text-decoration:none; }
+.hub-section .menu-card {
+  height:100%; padding:20px; box-shadow:none!important; border:1px solid #3b506b!important;
+  background:#142138!important; display:flex; flex-direction:column; align-items:flex-start;
+}
+.hub-section .menu-card .icon { font-size:1.65rem; margin-bottom:12px; }
+.hub-section .menu-card h3 { font-size:1.17rem; margin-bottom:4px; color:#ffe2a1; }
+.hub-section .menu-card p { color:#d5e0ef; line-height:1.5; margin:4px 0 12px; }
+.hub-section .menu-card .badge { margin-top:auto; }
+.hub-section .hub-card:is(:hover,:focus-visible) .menu-card { transform:translateY(-2px); border-color:#f6cb65!important; background:#1b3050!important; }
+.hub-section > details > summary [data-hub-folder-count] { display:none; }
+#section-jouer [data-hub-module="supachess-trainer"] .menu-card { background:#103338!important; border-color:#51b8aa!important; }
+#section-jouer .badge, #section-academie .badge { display:none; }
+#generated-puzzles-status + p a { display:inline-block; line-height:1.5; }
+@media(max-width:640px) {
+  #theme-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  #theme-tabs .theme-tab { font-size:.86rem; padding:8px 4px; min-height:46px; border-radius:12px; }
+  #hub-search-bar { gap:6px; padding:10px 14px; }
+  #hub-search-bar .hub-search-field { flex-basis:100%; padding-right:96px; }
+  #hub-search-count { position:absolute; right:0; top:-23px; font-size:.76rem; }
+  #hub-search-input { padding:9px 10px; }
+  #hub-main .hub-folder-title { font-size:1.05rem; }
+  #hub-main .hub-folder > summary { gap:6px; }
+  #hub-main .menu-card { padding:16px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .hub-section .menu-card, .hub-section .menu-card::before { transition:none; transform:none!important; }
+}

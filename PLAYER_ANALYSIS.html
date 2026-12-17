@@ -13,49 +13,46 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3e 50%, #0d0d2b 100%);
-            color: #e0e0e0;
+            background: linear-gradient(145deg, #050814 0%, #0c1b3a 42%, #12285a 72%, #071428 100%);
+            color: #d7e8f5;
             min-height: 100vh;
         }
+        .skip-link {
+            position: absolute; left: -9999px; top: 8px; z-index: 1000;
+            padding: 10px 14px; border-radius: 8px; background: #0ea5e9; color: #041018;
+            font-weight: 700; text-decoration: none;
+        }
+        .skip-link:focus { left: 12px; outline: 2px solid #7dd3fc; outline-offset: 2px; }
         .header {
-            background: rgba(0,0,0,0.4);
-            border-bottom: 2px solid rgba(255,107,107,0.3);
+            background: linear-gradient(90deg, rgba(4,12,28,0.92), rgba(12,40,72,0.88));
+            border-bottom: 2px solid rgba(56,189,248,0.35);
             padding: 15px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 12px;
         }
         .header h1 { font-size: 1.4rem; }
-        .header h1 span { color: #ff6b6b; }
+        .header h1 span { color: #38bdf8; }
+        .header-nav { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
         .header a {
-            color: #00d9ff;
-            text-decoration: none;
-            font-size: 0.9rem;
+            color: #7dd3fc; text-decoration: none; font-size: 0.9rem; font-weight: 600;
         }
+        .header a:hover, .header a:focus-visible { color: #e0f2fe; text-decoration: underline; text-underline-offset: 3px; }
         .tabs {
-            display: flex;
-            gap: 0;
-            background: rgba(0,0,0,0.3);
-            border-bottom: 2px solid rgba(255,255,255,0.1);
+            display: flex; gap: 0;
+            background: rgba(4,16,32,0.55);
+            border-bottom: 2px solid rgba(56,189,248,0.2);
             overflow-x: auto;
         }
         .tab {
-            padding: 14px 24px;
-            cursor: pointer;
-            border: none;
-            background: none;
-            color: #888;
-            font-size: 0.95rem;
-            font-weight: 600;
-            transition: all 0.3s;
-            white-space: nowrap;
-            border-bottom: 3px solid transparent;
+            padding: 14px 24px; cursor: pointer; border: none; background: none;
+            color: #7ea3c0; font-size: 0.95rem; font-weight: 600;
+            transition: color 0.2s, background 0.2s, border-color 0.2s;
+            white-space: nowrap; border-bottom: 3px solid transparent;
         }
-        .tab:hover { color: #ccc; background: rgba(255,255,255,0.05); }
+        .tab:hover { color: #c5e4f7; background: rgba(14,165,233,0.08); }
+        .tab:focus-visible { outline: 2px solid #38bdf8; outline-offset: -2px; color: #e0f2fe; }
         .tab.active {
-            color: #ff6b6b;
-            border-bottom-color: #ff6b6b;
-            background: rgba(255,107,107,0.1);
+            color: #7dd3fc; border-bottom-color: #38bdf8; background: rgba(14,165,233,0.12);
         }
         .tab-content { display: none; padding: 20px; max-width: 1200px; margin: 0 auto; }
         .tab-content.active { display: block; }
@@ -102,7 +99,7 @@
         }
         .gm-card .gm-icon { font-size: 2.5rem; }
         .gm-card .gm-name { font-size: 1.1rem; font-weight: 700; color: #ffd700; }
-        .gm-card .gm-desc { font-size: 0.85rem; color: #ccc; margin-top: 4px; }
+        .gm-card .gm-desc { font-size: 0.85rem; color: #b8d4e8; margin-top: 4px; }
 
         .stat-box {
             text-align: center;
@@ -118,9 +115,36 @@
         }
         .stat-box .label {
             font-size: 0.8rem;
-            color: #888;
+            color: #8fb4ce;
             margin-top: 4px;
         }
+        .stat-box .value-missing { color: #7dd3fc; opacity: 0.85; }
+        .progress-hero {
+            max-width: 1200px; margin: 0 auto 20px;
+            border: 1px solid rgba(56,189,248,0.28);
+            background: linear-gradient(135deg, rgba(8,24,48,0.95), rgba(14,48,84,0.9));
+        }
+        .progress-hero-top { display:flex; justify-content:space-between; gap:18px; flex-wrap:wrap; align-items:flex-start; }
+        .progress-kicker { color:#38bdf8; font-size:0.78rem; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; margin-bottom:4px; }
+        .progress-hero h2 { font-size:1.35rem; color:#f0f9ff; margin:0 0 6px; }
+        .progress-hero-metric { text-align:right; min-width:140px; }
+        .progress-hero-metric .value { font-size:2rem; font-weight:800; color:#7dd3fc; }
+        .progress-hero-metric .label { font-size:0.78rem; color:#8fb4ce; }
+        .progress-track { margin:14px 0 10px; height:10px; border-radius:999px; background:rgba(14,165,233,0.15); overflow:hidden; }
+        .progress-fill { height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#0ea5e9,#34d399); transition:width .6s ease; }
+        .skill-tags { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 4px; }
+        .skill-tag { display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:999px; border:1px solid rgba(56,189,248,.35); background:rgba(8,30,52,.85); color:#d7eefb; font-size:.82rem; font-weight:700; }
+        .skill-tag[data-status="strong"] { border-color:rgba(52,211,153,.55); color:#bbf7d0; background:rgba(6,48,36,.7); }
+        .skill-tag[data-status="focus"] { border-color:rgba(251,146,60,.6); color:#fed7aa; background:rgba(67,32,8,.75); }
+        .skill-tag[data-status="unknown"] { border-color:rgba(125,211,252,.3); color:#9ec9e4; }
+        .last-game-line { margin-top:12px; padding:10px 12px; border-radius:10px; border:1px solid rgba(56,189,248,.25); background:rgba(4,20,36,.55); color:#c5e4f7; line-height:1.5; font-size:.92rem; }
+        .radar-key-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-top:14px; }
+        .radar-key-card { padding:12px; border-radius:10px; border:1px solid rgba(56,189,248,.22); background:rgba(4,18,34,.7); }
+        .radar-key-card .rk-label { font-size:.78rem; color:#8fb4ce; margin-bottom:4px; }
+        .radar-key-card .rk-value { font-size:1.25rem; font-weight:800; color:#7dd3fc; }
+        .radar-key-card .rk-meta { font-size:.75rem; color:#9ec9e4; margin-top:4px; line-height:1.35; }
+        .muted-text { color:#9ec9e4; line-height:1.55; }
+        .muted-text-strong { color:#c5e4f7; line-height:1.55; }
 
         /* Forces / Faiblesses */
         .strength-item, .weakness-item {
@@ -138,7 +162,7 @@
             border-left-color: #e74c3c;
         }
         .item-title { font-weight: 700; font-size: 1rem; margin-bottom: 5px; }
-        .item-detail { font-size: 0.85rem; color: #aaa; }
+        .item-detail { font-size: 0.85rem; color: #9ec9e4; }
         .item-score {
             float: right;
             font-size: 1.3rem;
@@ -255,7 +279,7 @@
         }
         .day-card .day-task {
             font-size: 0.8rem;
-            color: #bbb;
+            color: #9ec9e4;
         }
 
         .analysis-selection-summary { color:#c9d5e0; margin:0 0 10px; line-height:1.5; }
@@ -307,7 +331,7 @@
         }
         .game-info { flex: 1; }
         .game-info .opponent { font-weight: 700; font-size: 0.95rem; }
-        .game-info .meta { font-size: 0.8rem; color: #888; margin-top: 2px; }
+        .game-info .meta { font-size: 0.8rem; color: #8fb4ce; margin-top: 2px; }
         .game-rating {
             font-size: 1.1rem;
             font-weight: 700;
@@ -329,28 +353,29 @@
             border: 1px solid rgba(255,255,255,0.2);
             border-radius: 20px;
             background: none;
-            color: #aaa;
+            color: #9ec9e4;
             cursor: pointer;
             font-size: 0.85rem;
             transition: all 0.2s;
         }
-        .filter-btn:hover { border-color: #ff6b6b; color: #ff6b6b; }
-        .filter-btn.active { background: rgba(255,107,107,0.2); border-color: #ff6b6b; color: #ff6b6b; }
+        .filter-btn:hover { border-color: #38bdf8; color: #7dd3fc; }
+        .filter-btn.active { background: rgba(14,165,233,0.2); border-color: #38bdf8; color: #7dd3fc; }
+        .filter-btn:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
 
         .no-data {
             text-align: center;
             padding: 60px 20px;
-            color: #666;
+            color: #7ea3c0;
         }
         .no-data .icon { font-size: 4rem; margin-bottom: 15px; }
-        .no-data h3 { color: #888; margin-bottom: 10px; }
+        .no-data h3 { color: #b8d4e8; margin-bottom: 10px; }
         .no-data a { color: #00d9ff; }
 
         .mini-board { width: 280px; margin: 10px auto; }
 
         .trend-up { color: #2ecc71; }
         .trend-down { color: #e74c3c; }
-        .trend-flat { color: #888; }
+        .trend-flat { color: #8fb4ce; }
 
         @media (max-width: 768px) {
             .grid-2, .grid-3 { grid-template-columns: 1fr; }
@@ -359,6 +384,8 @@
             .training-card [style*="grid-template-columns:1fr 1fr"] {
                 grid-template-columns: 1fr !important;
             }
+            .progress-hero-metric { text-align: left; }
+            .header h1 { font-size: 1.15rem; }
         }
     
         .radar-note { margin-top:12px; color:#c6d0d9; font-size:.9rem; line-height:1.55; }
@@ -390,24 +417,27 @@
 </style>
 </head>
 <body>
+    <a class="skip-link" href="#tab-style">Aller au profil d’analyse</a>
     <div class="header">
         <h1><span>SupaChess</span> | Analyse du Joueur</h1>
-        <a href="CHESS_COACH.html" aria-label="Analyser une partie avec le Coach IA">Analyse de partie · Coach IA</a>
-        <a href="index.html">Hub</a>
+        <nav class="header-nav" aria-label="Navigation principale">
+            <a href="CHESS_COACH.html" aria-label="Analyser une partie avec le Coach IA">Analyse de partie · Coach IA</a>
+            <a href="index.html">Hub</a>
+        </nav>
     </div>
 
     <section id="player-profile-status" class="card" role="status" aria-live="polite" style="max-width:1200px;margin:16px auto 0;color:#cbd5e1">Chargement des parties du profil…</section>
 
-    <div class="tabs">
-        <button class="tab active" onclick="switchTab('style')">Profil de Style</button>
-        <button class="tab" onclick="switchTab('strengths')">Forces & Faiblesses</button>
-        <button class="tab" onclick="switchTab('training')">Programme</button>
-        <button class="tab" onclick="switchTab('thinking')">Reflexion</button>
-        <button class="tab" onclick="switchTab('history')">Historique</button>
+    <div class="tabs" role="tablist" aria-label="Sections d’analyse du joueur">
+        <button type="button" class="tab active" role="tab" id="tab-btn-style" data-tab="style" aria-controls="tab-style" aria-selected="true" tabindex="0" onclick="switchTab('style')">Profil</button>
+        <button type="button" class="tab" role="tab" id="tab-btn-strengths" data-tab="strengths" aria-controls="tab-strengths" aria-selected="false" tabindex="-1" onclick="switchTab('strengths')">Forces &amp; Faiblesses</button>
+        <button type="button" class="tab" role="tab" id="tab-btn-training" data-tab="training" aria-controls="tab-training" aria-selected="false" tabindex="-1" onclick="switchTab('training')">Programme</button>
+        <button type="button" class="tab" role="tab" id="tab-btn-thinking" data-tab="thinking" aria-controls="tab-thinking" aria-selected="false" tabindex="-1" onclick="switchTab('thinking')">Réflexion</button>
+        <button type="button" class="tab" role="tab" id="tab-btn-history" data-tab="history" aria-controls="tab-history" aria-selected="false" tabindex="-1" onclick="switchTab('history')">Historique</button>
     </div>
 
     <!-- TAB 1: PROFIL DE STYLE -->
-    <div class="tab-content active" id="tab-style">
+    <div class="tab-content active" id="tab-style" role="tabpanel" aria-labelledby="tab-btn-style">
         <p id="selected-games-diagnostic-result" hidden role="status" aria-live="polite" style="margin:0 0 14px;padding:12px 14px;border:1px solid #38bdf8;border-radius:10px;background:#082638;color:#e6f7ff;"></p>
         <p id="level-diagnostic-result" hidden role="status" aria-live="polite" style="margin:0 0 14px;padding:12px 14px;border:1px solid #38bdf8;border-radius:10px;background:#082638;color:#e6f7ff;"></p>
         <div class="card" id="profile-game-selection-card">
@@ -439,34 +469,53 @@
         </div>
 
         <div id="style-content">
+            <section id="progression-hero" class="progress-hero card" aria-labelledby="progression-hero-title" hidden>
+                <div class="progress-hero-top">
+                    <div>
+                        <p class="progress-kicker">Progression pédagogique</p>
+                        <h2 id="progression-hero-title">Niveau observé</h2>
+                        <p id="progression-hero-sub" class="muted-text"></p>
+                    </div>
+                    <div class="progress-hero-metric">
+                        <div class="value" id="progression-note">—</div>
+                        <div class="label">Note moyenne des coups classés</div>
+                    </div>
+                </div>
+                <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progression-bar"></div></div>
+                <p id="progression-next" class="muted-text"></p>
+                <div id="pedagogic-tags" class="skill-tags" aria-label="Repères pédagogiques issus des coups classés"></div>
+                <p id="last-game-progress" class="last-game-line" aria-live="polite"></p>
+            </section>
+
             <div class="grid-3" style="margin-bottom: 20px;">
                 <div class="stat-box">
                     <div class="value" id="stat-games">0</div>
-                    <div class="label">Parties analysees</div>
+                    <div class="label">Parties analysées</div>
                 </div>
                 <div class="stat-box">
-                    <div class="value" id="stat-elo">1200</div>
-                    <div class="label">ELO estime</div>
+                    <div class="value value-missing" id="stat-elo">—</div>
+                    <div class="label" id="stat-elo-label">ELO Coach (si enregistré)</div>
                 </div>
                 <div class="stat-box">
-                    <div class="value" id="stat-accuracy">0%</div>
-                    <div class="label">Precision moyenne</div>
+                    <div class="value" id="stat-accuracy">—</div>
+                    <div class="label">Précision moyenne (coups classés)</div>
                 </div>
             </div>
 
             <div class="grid-2">
                 <div class="card">
                     <h3>Radar de compétences</h3>
-                    <canvas id="radarChart" height="420" aria-label="Radar des compétences observées et compétences à mesurer"></canvas>
+                    <canvas id="radarChart" height="320" aria-label="Radar des compétences observées et compétences à mesurer"></canvas>
+                    <div id="radar-key-cards" class="radar-key-cards" aria-label="Indicateurs clés du radar"></div>
                     <p id="radar-data-summary" class="radar-note" aria-live="polite">Le radar se met à jour depuis les parties et les demi-coups classés retenus dans Historique.</p>
-                    <p class="radar-note">L’ouverture est estimée sur les 12 premiers coups complets; la finale est détectée prudemment par le matériel visible dans le PGN. Une phase non présente dans les données reste non mesurée. Tactique, plans, calcul et anticipation demandent des exercices dédiés.</p>
+                    <p class="radar-note">Cinq axes principaux : phases mesurées, précision, et part sans erreur/gaffe. Une phase absente des données reste non mesurée. Les cartes ci-dessous détaillent tactique, plans, calcul et anticipation à partir des seuls coups classés.</p>
                 </div>
                 <div class="card">
                     <h3>Votre Style</h3>
                     <div id="style-result">
                         <div id="style-badge-container"></div>
-                        <p id="style-description" style="margin-top: 12px; color: #ccc; line-height: 1.6;"></p>
-                        <p style="margin-top: 12px; color: #9daab5; line-height: 1.5;">Le profil donne une première tendance dès qu’une partie est analysée, puis l’affine avec les parties sans aides. Il décrit les coups observés et ne prétend pas connaître votre réflexion intérieure.</p>
+                        <p id="style-description" class="muted-text-strong" style="margin-top: 12px;"></p>
+                        <p class="muted-text" style="margin-top: 12px;">Le profil donne une première tendance dès qu’une partie est analysée, puis l’affine avec les parties sans aides. Il décrit les coups observés et ne prétend pas connaître votre réflexion intérieure.</p>
                         <div id="style-evolution" class="radar-note" aria-live="polite" style="margin-top:14px;"></div>
                     </div>
                     <div style="margin-top: 20px;">
@@ -495,7 +544,7 @@
     </div>
 
     <!-- TAB 2: FORCES & FAIBLESSES -->
-    <div class="tab-content" id="tab-strengths">
+    <div class="tab-content" id="tab-strengths" role="tabpanel" aria-labelledby="tab-btn-strengths">
         <div class="grid-2">
             <div class="card">
                 <h3 style="color: #2ecc71;">Forces</h3>
@@ -558,21 +607,21 @@
     </div>
 
     <!-- TAB 3: PROGRAMME D'ENTRAINEMENT -->
-    <div class="tab-content" id="tab-training">
+    <div class="tab-content" id="tab-training" role="tabpanel" aria-labelledby="tab-btn-training">
         <div class="card">
-            <h3>Programme Personnalise</h3>
-            <p style="color: #aaa; margin-bottom: 15px;">Base sur vos <span id="training-games-count">0</span> dernieres parties</p>
+            <h3>Programme personnalisé</h3>
+            <p class="muted-text" style="margin-bottom: 15px;">Basé sur vos <span id="training-games-count">0</span> dernières parties retenues</p>
             <div id="training-exercises"></div>
         </div>
 
         <div class="card">
-            <h3>Plan Hebdomadaire Suggere</h3>
+            <h3>Plan hebdomadaire suggéré</h3>
             <div class="weekly-plan" id="weekly-plan"></div>
         </div>
 
         <div class="card">
-            <h3>Position a Travailler</h3>
-            <p style="color: #aaa; margin-bottom: 10px;">Position extraite de vos erreurs recurrentes. Trouvez le meilleur coup!</p>
+            <h3>Position à travailler</h3>
+            <p class="muted-text" style="margin-bottom: 10px;">Position extraite de vos erreurs récurrentes classées. Trouvez le meilleur coup.</p>
             <div class="grid-2">
                 <div>
                     <div id="puzzleBoard" class="mini-board"></div>
@@ -583,7 +632,7 @@
                 </div>
                 <div>
                     <div id="puzzle-info" class="exercise-box">
-                        <p style="color: #888;">Selectionnez un exercice...</p>
+                        <p class="muted-text">Sélectionnez un exercice…</p>
                     </div>
                 </div>
             </div>
@@ -591,19 +640,19 @@
     </div>
 
     <!-- TAB 4: REFLEXION & METHODE -->
-    <div class="tab-content" id="tab-thinking">
+    <div class="tab-content" id="tab-thinking" role="tabpanel" aria-labelledby="tab-btn-thinking">
         <!-- METHODE POUR TROUVER LE MEILLEUR COUP -->
         <div class="card" style="border: 2px solid rgba(255,215,0,0.3); background: linear-gradient(135deg, rgba(255,215,0,0.05), rgba(255,152,0,0.05));">
             <h3 style="color: #ffd700; font-size: 1.3rem;">Méthode : trouver le meilleur coup et réfuter ses propres candidats</h3>
-            <p style="color: #aaa; margin-bottom: 15px;">Suivez ces étapes avant chaque coup : observez la position, comparez des candidats et cherchez activement la meilleure réfutation adverse.</p>
+            <p class="muted-text" style="margin-bottom: 15px;">Suivez ces étapes avant chaque coup : observez la position, comparez des candidats et cherchez activement la meilleure réfutation adverse.</p>
 
             <div id="method-steps">
                 <div style="display:flex; gap:15px; padding:15px; background:rgba(231,76,60,0.1); border-radius:10px; margin-bottom:12px; border-left:4px solid #e74c3c;">
                     <div style="font-size:2rem; font-weight:900; color:#e74c3c; min-width:40px;">1</div>
                     <div>
                         <div style="font-weight:700; color:#ff6b6b; font-size:1.05rem;">MENACES ADVERSES</div>
-                        <div style="color:#ccc; margin-top:4px;">Demandez-vous: <em>"Que menace le dernier coup adverse?"</em></div>
-                        <ul style="margin-top:8px; padding-left:18px; color:#aaa; font-size:0.9rem;">
+                        <div style="color:#c5e4f7; margin-top:4px;">Demandez-vous: <em>"Que menace le dernier coup adverse?"</em></div>
+                        <ul style="margin-top:8px; padding-left:18px; color:#9ec9e4; font-size:0.9rem;">
                             <li>Y a-t-il un echec possible?</li>
                             <li>Une de mes pieces est-elle attaquee?</li>
                             <li>Est-ce qu'il prepare quelque chose (double attaque, clouage)?</li>
@@ -618,23 +667,23 @@
                     <div style="font-size:2rem; font-weight:900; color:#f39c12; min-width:40px;">2</div>
                     <div>
                         <div style="font-weight:700; color:#f39c12; font-size:1.05rem;">COUPS CANDIDATS (CCT)</div>
-                        <div style="color:#ccc; margin-top:4px;">Listez 3-4 coups possibles en cherchant dans cet ordre:</div>
+                        <div style="color:#c5e4f7; margin-top:4px;">Listez 3-4 coups possibles en cherchant dans cet ordre:</div>
                         <div style="margin-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
                             <div style="padding:8px; background:rgba(255,255,255,0.05); border-radius:6px; text-align:center;">
                                 <div style="font-weight:700; color:#e74c3c;">C = Checks</div>
-                                <div style="font-size:0.8rem; color:#aaa;">Echecs possibles</div>
+                                <div style="font-size:0.8rem; color:#9ec9e4;">Echecs possibles</div>
                             </div>
                             <div style="padding:8px; background:rgba(255,255,255,0.05); border-radius:6px; text-align:center;">
                                 <div style="font-weight:700; color:#f39c12;">C = Captures</div>
-                                <div style="font-size:0.8rem; color:#aaa;">Prises possibles</div>
+                                <div style="font-size:0.8rem; color:#9ec9e4;">Prises possibles</div>
                             </div>
                             <div style="padding:8px; background:rgba(255,255,255,0.05); border-radius:6px; text-align:center;">
                                 <div style="font-weight:700; color:#3498db;">T = Threats</div>
-                                <div style="font-size:0.8rem; color:#aaa;">Menaces que JE cree</div>
+                                <div style="font-size:0.8rem; color:#9ec9e4;">Menaces que JE cree</div>
                             </div>
                             <div style="padding:8px; background:rgba(255,255,255,0.05); border-radius:6px; text-align:center;">
                                 <div style="font-weight:700; color:#2ecc71;">+ Plans</div>
-                                <div style="font-size:0.8rem; color:#aaa;">Coups strategiques</div>
+                                <div style="font-size:0.8rem; color:#9ec9e4;">Coups strategiques</div>
                             </div>
                         </div>
                     </div>
@@ -644,8 +693,8 @@
                     <div style="font-size:2rem; font-weight:900; color:#3498db; min-width:40px;">3</div>
                     <div>
                         <div style="font-weight:700; color:#3498db; font-size:1.05rem;">CALCULER CHAQUE CANDIDAT</div>
-                        <div style="color:#ccc; margin-top:4px;">Pour chaque coup candidat, visualisez mentalement:</div>
-                        <ul style="margin-top:8px; padding-left:18px; color:#aaa; font-size:0.9rem;">
+                        <div style="color:#c5e4f7; margin-top:4px;">Pour chaque coup candidat, visualisez mentalement:</div>
+                        <ul style="margin-top:8px; padding-left:18px; color:#9ec9e4; font-size:0.9rem;">
                             <li><strong>Mon candidat</strong> → <strong>sa meilleure réponse légale possible</strong> → <strong>ma meilleure réponse</strong> → <strong>sa suite la plus forte</strong>.</li>
                             <li>Pour l’adversaire, examinez échecs, captures, menaces, contre-attaques et coups intermédiaires; ne confondez pas sa meilleure réponse avec le coup réellement joué.</li>
                             <li>Après votre réponse, inversez encore les rôles : cherchez le meilleur coup adverse suivant et poursuivez la variante jusqu’à ce que la position se stabilise.</li>
@@ -659,8 +708,8 @@
                     <div style="font-size:2rem; font-weight:900; color:#2ecc71; min-width:40px;">4</div>
                     <div>
                         <div style="font-weight:700; color:#2ecc71; font-size:1.05rem;">COMPARER & CHOISIR</div>
-                        <div style="color:#ccc; margin-top:4px;">Comparez chaque candidat après la meilleure défense adverse, pas seulement après la réponse espérée:</div>
-                        <ul style="margin-top:8px; padding-left:18px; color:#aaa; font-size:0.9rem;">
+                        <div style="color:#c5e4f7; margin-top:4px;">Comparez chaque candidat après la meilleure défense adverse, pas seulement après la réponse espérée:</div>
+                        <ul style="margin-top:8px; padding-left:18px; color:#9ec9e4; font-size:0.9rem;">
                             <li>Lequel me donne la meilleure position finale?</li>
                             <li>Lequel cree le plus de problemes a l'adversaire?</li>
                             <li>Lequel est le plus sur (moins de risques)?</li>
@@ -672,7 +721,7 @@
                     <div style="font-size:2rem; font-weight:900; color:#9b59b6; min-width:40px;">5</div>
                     <div>
                         <div style="font-weight:700; color:#9b59b6; font-size:1.05rem;">VERIFICATION FINALE (BLUNDER CHECK)</div>
-                        <div style="color:#ccc; margin-top:4px;">Avant de jouer, réfutez votre propre idée une dernière fois : <strong>« Si j’étais l’adversaire, quel est le meilleur coup légal pour rendre mon candidat mauvais ? »</strong> Puis vérifiez :</div>
+                        <div style="color:#c5e4f7; margin-top:4px;">Avant de jouer, réfutez votre propre idée une dernière fois : <strong>« Si j’étais l’adversaire, quel est le meilleur coup légal pour rendre mon candidat mauvais ? »</strong> Puis vérifiez :</div>
                         <div style="margin-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
                             <div style="padding:8px; background:rgba(231,76,60,0.15); border-radius:6px;">
                                 <div style="color:#e74c3c; font-weight:600; font-size:0.85rem;">Mon coup laisse-t-il une piece en prise?</div>
@@ -695,13 +744,13 @@
         <!-- ERREURS DE REFLEXION DETECTEES -->
         <div class="card">
             <h3 style="color: #ff6b6b;">Vos Erreurs de Reflexion Detectees</h3>
-            <p style="color: #aaa; margin-bottom: 15px;">Analyse de VOS patterns de pensee bases sur vos parties</p>
+            <p style="color: #9ec9e4; margin-bottom: 15px;">Analyse de VOS patterns de pensee bases sur vos parties</p>
             <div id="thinking-errors-list"></div>
         </div>
 
         <!-- RADAR DES HABITUDES DE REFLEXION -->
         <div class="card">
-            <h3>Profil de réflexion</h3>\n                    <p style="color:#aaa;font-size:.85rem;margin:-4px 0 10px;">Fréquence des motifs détectés parmi les demi-coups analysés (échelle 0–100 %). Les axes peuvent se chevaucher.</p>
+            <h3>Profil de réflexion</h3>\n                    <p style="color:#9ec9e4;font-size:.85rem;margin:-4px 0 10px;">Fréquence des motifs détectés parmi les demi-coups analysés (échelle 0–100 %). Les axes peuvent se chevaucher.</p>
             <div class="grid-2">
                 <div>
                     <canvas id="thinkingRadarChart" height="280"></canvas>
@@ -714,13 +763,13 @@
         <!-- EXERCICE: SIMULER LA METHODE -->
         <div class="card" style="border: 1px solid rgba(0,217,255,0.3);">
             <h3 style="color: #00d9ff;">Exercice Mental</h3>
-            <p style="color:#aaa; margin-bottom:12px;">Prenez vos 3 pires erreurs ci-dessous et rejouez-les mentalement avec la methode en 5 etapes.</p>
+            <p style="color:#9ec9e4; margin-bottom:12px;">Prenez vos 3 pires erreurs ci-dessous et rejouez-les mentalement avec la methode en 5 etapes.</p>
             <div id="thinking-worst-moves"></div>
         </div>
     </div>
 
     <!-- TAB 5: HISTORIQUE -->
-    <div class="tab-content" id="tab-history">
+    <div class="tab-content" id="tab-history" role="tabpanel" aria-labelledby="tab-btn-history">
         <div class="card">
             <h3>Evolution de la Precision</h3>
             <canvas id="accuracyChart" height="200"></canvas>
@@ -1145,12 +1194,14 @@ function refreshSelectedPlayerAnalysis() {
     renderStyleTab(analysisResult);
     if (analysisResult) {
         const swAnalysis = analyzeStrengthsWeaknesses(playerMovesByGame, analysisResult);
+        renderProgressionHero(analysisResult, swAnalysis);
         renderStrengthsTab(swAnalysis, analysisResult);
         const trainingProgram = generateTrainingProgram(swAnalysis.weaknesses, playerMovesByGame);
         renderTrainingTab(trainingProgram, swAnalysis);
         renderThinkingTab(analyzeThinkingErrors(playerMovesByGame), playerMovesByGame);
     } else {
-        const emptyMessage = '<p style="color:#aab5c0;text-align:center;padding:18px;">Aucune partie sélectionnée avec des coups évalués pour ce joueur. Coche une partie admissible dans la liste.</p>';
+        renderProgressionHero(null, null);
+        const emptyMessage = '<p class="muted-text" style="text-align:center;padding:18px;">Aucune partie sélectionnée avec des coups évalués pour ce joueur. Coche une partie admissible dans la liste.</p>';
         ['strengths-list','weaknesses-list','training-exercises','weekly-plan','thinking-worst-moves'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.innerHTML = emptyMessage;
@@ -1164,6 +1215,8 @@ function refreshSelectedPlayerAnalysis() {
         if (errorDetails) errorDetails.innerHTML = emptyMessage;
         const thinkingSummary = document.getElementById('thinking-errors-list');
         if (thinkingSummary) thinkingSummary.innerHTML = emptyMessage;
+        const keyCards = document.getElementById('radar-key-cards');
+        if (keyCards) keyCards.innerHTML = '';
         renderThinkingTab(null, []);
     }
     renderHistoryTab(analysisResult);
@@ -1370,9 +1423,13 @@ function analyzeStyle(playerMovesByGame) {
         let gameSacrifices = 0;
         const gamePhaseCounts = { opening: 0, middle: 0, endgame: 0 };
 
+        const ratedMoves = [];
         for (let i = 0; i < moves.length; i++) {
             const m = moves[i];
-            const rating = m.rating || 5;
+            const rated = m && m.rated === true && Number.isFinite(Number(m.rating));
+            if (!rated) continue;
+            const rating = Number(m.rating);
+            ratedMoves.push(m);
             totalRating += rating;
             totalMoves++;
 
@@ -1419,18 +1476,21 @@ function analyzeStyle(playerMovesByGame) {
             }
         }
 
+        if (!ratedMoves.length) continue;
         Object.keys(gamePhaseCounts).forEach(phase => {
             if (gamePhaseCounts[phase] > 0) phaseGameCounts[phase]++;
         });
-        const moveCount = moves.length || 1;
+        const moveCount = ratedMoves.length;
         gameAnalyses.push({
             tacticalRate: gameTactical / moveCount,
             positionalRate: gamePositional / moveCount,
             recoveries: gameRecoveries,
             sacrifices: gameSacrifices,
-            avgRating: moves.reduce((a, m) => a + (m.rating || 5), 0) / moveCount
+            avgRating: ratedMoves.reduce((a, m) => a + Number(m.rating), 0) / moveCount
         });
     }
+    if (totalMoves === 0 || gameAnalyses.length === 0) return null;
+    totalGames = gameAnalyses.length;
 
     // Calculate scores (0-100)
     const avgTactical = gameAnalyses.reduce((a, g) => a + g.tacticalRate, 0) / totalGames;
@@ -1999,26 +2059,35 @@ function renderStyleTab(result) {
         }
         document.getElementById('no-data-style').style.display = 'block';
         document.getElementById('style-content').style.display = 'none';
+        renderProgressionHero(null, null);
         return;
     }
 
     document.getElementById('no-data-style').style.display = 'none';
     document.getElementById('style-content').style.display = 'block';
 
-    // Stats
+    // Stats — only show values backed by stored/classified data
     document.getElementById('stat-games').textContent = result.totalGames;
-    document.getElementById('stat-accuracy').textContent = Math.round(result.overallAccuracy) + '%';
+    document.getElementById('stat-accuracy').textContent = result.totalMoves
+        ? Math.round(result.overallAccuracy) + '%'
+        : '—';
 
-    // ELO from coach progress or calculated
-    let elo = 1200;
+    // ELO: never invent from accuracy. Show Coach estimate only when recorded.
+    let eloText = '—';
+    let eloLabel = 'ELO Coach (si enregistré)';
     try {
         const coach = JSON.parse(localStorage.getItem('chessnova_coach_progress'));
-        if (coach && coach.estimatedElo) elo = coach.estimatedElo;
-    } catch(e) {}
-    if (elo === 1200) {
-        elo = Math.round(800 + result.overallAccuracy * 1.4);
-    }
-    document.getElementById('stat-elo').textContent = elo;
+        const estimated = coach && Number(coach.estimatedElo);
+        if (Number.isFinite(estimated) && estimated > 0) {
+            eloText = String(Math.round(estimated));
+            eloLabel = 'ELO Coach enregistré';
+        }
+    } catch (e) {}
+    const eloEl = document.getElementById('stat-elo');
+    eloEl.textContent = eloText;
+    eloEl.classList.toggle('value-missing', eloText === '—');
+    const eloLabelEl = document.getElementById('stat-elo-label');
+    if (eloLabelEl) eloLabelEl.textContent = eloLabel;
 
     // Radar des compétences observées dans les parties.
     const ctx = document.getElementById('radarChart').getContext('2d');
@@ -2087,60 +2156,69 @@ function renderStyleTab(result) {
             method: 'Qualité des coups classés joués après les coups adverses; indicateur de réponse, sans prétendre connaître la réflexion interne.'
         }
     ];
+    // Keep grade-share helpers for evidence cards and unit tests (not all drawn on the radar).
+    const brilliantShare = totalMovesForRadar ? bestOrBrilliant * 100 / totalMovesForRadar : null;
+    const veryGoodShare = totalMovesForRadar ? veryGoodOrBetter * 100 / totalMovesForRadar : null;
+    const goodShare = totalMovesForRadar ? goodOrBetter * 100 / totalMovesForRadar : null;
+    const cleanShare = totalMovesForRadar ? noInaccuracy * 100 / totalMovesForRadar : null;
+    const safeShare = totalMovesForRadar ? noMajorError * 100 / totalMovesForRadar : null;
+
     const radarLabels = [
         'Ouverture', 'Milieu de partie', 'Finales détectées',
-        'Précision moyenne', 'Brillant ou meilleur', 'Très bon ou mieux',
-        'Bon ou mieux', 'Sans imprécision', 'Sans erreur ni gaffe',
-        ...competencyAxes.map(axis => axis.label + ' · ' + axis.samples.length)
+        'Précision moyenne', 'Sans erreur ni gaffe'
     ];
     const radarValues = [
         phaseValue('opening', result.phaseAccuracy.opening),
         phaseValue('middle', result.phaseAccuracy.middle),
         phaseValue('endgame', result.phaseAccuracy.endgame),
-        Math.max(0, Math.min(100, Number(result.overallAccuracy) || 0)),
-        totalMovesForRadar ? bestOrBrilliant * 100 / totalMovesForRadar : null,
-        totalMovesForRadar ? veryGoodOrBetter * 100 / totalMovesForRadar : null,
-        totalMovesForRadar ? goodOrBetter * 100 / totalMovesForRadar : null,
-        totalMovesForRadar ? noInaccuracy * 100 / totalMovesForRadar : null,
-        totalMovesForRadar ? noMajorError * 100 / totalMovesForRadar : null,
-        ...competencyAxes.map(axis => axis.score)
+        totalMovesForRadar ? Math.max(0, Math.min(100, Number(result.overallAccuracy) || 0)) : null,
+        safeShare
     ];
     const radarSamples = [
         result.phaseAccuracy.counts.opening,
         result.phaseAccuracy.counts.middle,
         result.phaseAccuracy.counts.endgame,
         totalMovesForRadar,
-        totalMovesForRadar, totalMovesForRadar, totalMovesForRadar,
-        totalMovesForRadar, totalMovesForRadar,
-        ...competencyAxes.map(axis => axis.samples.length)
+        totalMovesForRadar
     ];
     const radarGameSamples = [
         result.phaseAccuracy.gameCounts.opening,
         result.phaseAccuracy.gameCounts.middle,
         result.phaseAccuracy.gameCounts.endgame,
         result.totalGames,
-        result.totalGames, result.totalGames, result.totalGames,
-        result.totalGames, result.totalGames,
-        ...competencyAxes.map(axis => axisGameCount(axis.samples))
+        result.totalGames
     ];
     const radarMethods = [
         'Coups évalués dans l’ouverture.',
         'Coups évalués dans le milieu de partie.',
         'Coups classés dans les finales identifiées par les données.',
         'Précision moyenne calculée à partir des coups classés.',
-        'Part des coups brillants ou meilleurs.',
-        'Part des coups très bons ou meilleurs.',
-        'Part des coups bons ou meilleurs.',
-        'Part des coups sans imprécision, erreur ou gaffe.',
-        'Part des coups sans erreur ni gaffe.',
-        ...competencyAxes.map(axis => axis.method)
+        'Part des coups sans erreur ni gaffe.'
     ];
     const radarSummary = document.getElementById('radar-data-summary');
     if (radarSummary) {
         radarSummary.textContent = 'Échantillon retenu : ' + result.totalGames + ' partie(s), ' + totalMovesForRadar +
             ' demi-coups classés. Phases mesurées : ouverture ' + radarSamples[0] + ' demi-coups (' + radarGameSamples[0] +
             ' partie(s)), milieu ' + radarSamples[1] + ' (' + radarGameSamples[1] + '), finale détectée ' + radarSamples[2] +
-            ' (' + radarGameSamples[2] + ' partie(s)). Tactique, calcul, plans et anticipation ont aussi une première indication issue des coups classés; ces scores décrivent des résultats observés, pas le processus mental ni une maîtrise durable. Les exercices dédiés servent à confirmer les savoir-faire.';
+            ' (' + radarGameSamples[2] + ' partie(s)). Grades observés : brillant/meilleur ' +
+            (brilliantShare == null ? 'n/d' : brilliantShare.toFixed(0) + '%') +
+            ' · très bon+ ' + (veryGoodShare == null ? 'n/d' : veryGoodShare.toFixed(0) + '%') +
+            ' · bon+ ' + (goodShare == null ? 'n/d' : goodShare.toFixed(0) + '%') +
+            ' · sans imprécision ' + (cleanShare == null ? 'n/d' : cleanShare.toFixed(0) + '%') +
+            '. Les cartes ci-dessous décrivent des résultats observés, pas une maîtrise durable.';
+    }
+    const keyCards = document.getElementById('radar-key-cards');
+    if (keyCards) {
+        const formatScore = score => score == null ? 'Non mesuré' : Math.round(score) + '/100';
+        keyCards.innerHTML = competencyAxes.map(axis => {
+            const status = axis.score == null ? 'unknown' : (axis.score >= 70 ? 'strong' : axis.score < 50 ? 'focus' : 'mid');
+            const color = status === 'strong' ? '#34d399' : status === 'focus' ? '#fb923c' : '#7dd3fc';
+            return '<div class="radar-key-card" data-status="' + status + '">' +
+                '<div class="rk-label">' + escapePlayerText(axis.label) + '</div>' +
+                '<div class="rk-value" style="color:' + color + '">' + formatScore(axis.score) + '</div>' +
+                '<div class="rk-meta">' + axis.samples.length + ' coup(s) · ' +
+                axisGameCount(axis.samples) + ' partie(s)</div></div>';
+        }).join('');
     }
     radarChart = new Chart(ctx, {
         type: 'radar',
@@ -2149,11 +2227,11 @@ function renderStyleTab(result) {
             datasets: [{
                 label: 'Résultats des parties retenues',
                 data: radarValues,
-                backgroundColor: 'rgba(255, 107, 107, 0.2)',
-                borderColor: '#ff6b6b',
+                backgroundColor: 'rgba(56, 189, 248, 0.18)',
+                borderColor: '#38bdf8',
                 borderWidth: 2,
-                pointBackgroundColor: '#ff6b6b',
-                pointBorderColor: '#fff',
+                pointBackgroundColor: '#38bdf8',
+                pointBorderColor: '#e0f2fe',
                 pointBorderWidth: 1,
                 pointRadius: 4,
                 spanGaps: false
@@ -2165,14 +2243,14 @@ function renderStyleTab(result) {
                 r: {
                     beginAtZero: true,
                     max: 100,
-                    ticks: { stepSize: 20, color: '#a9b4bf', backdropColor: 'transparent' },
-                    grid: { color: 'rgba(255,255,255,0.14)' },
-                    angleLines: { color: 'rgba(255,255,255,0.14)' },
-                    pointLabels: { color: '#e1e7ed', font: { size: 12, weight: '600' } }
+                    ticks: { stepSize: 20, color: '#9ec9e4', backdropColor: 'transparent' },
+                    grid: { color: 'rgba(125,211,252,0.18)' },
+                    angleLines: { color: 'rgba(125,211,252,0.18)' },
+                    pointLabels: { color: '#e0f2fe', font: { size: 12, weight: '600' } }
                 }
             },
             plugins: {
-                legend: { display: true, labels: { color: '#e1e7ed' } },
+                legend: { display: true, labels: { color: '#d7e8f5' } },
                 tooltip: {
                     callbacks: {
                         label: context => {
@@ -2200,6 +2278,105 @@ function renderStyleTab(result) {
     renderMoveDistribution();
     renderAdvancedPlayerCharts(playerMovesByGame);
 
+}
+
+
+function pedagogicalBand(avgOn10) {
+    if (!Number.isFinite(avgOn10)) return null;
+    if (avgOn10 >= 8.5) return { title: 'Coups très précis (échantillon actuel)', next: 'Consolider les finales et les positions calmes sans perdre la précision observée.' };
+    if (avgOn10 >= 7.5) return { title: 'Bonne précision observée', next: 'Réduire les imprécisions répétées pour viser une note moyenne ≥ 8,5/10 sur les prochains coups classés.' };
+    if (avgOn10 >= 6.5) return { title: 'Précision intermédiaire observée', next: 'Priorité : baisser la part d’erreurs/gaffes et vérifier les menaces adverses avant chaque coup.' };
+    if (avgOn10 >= 5) return { title: 'Précision fragile sur l’échantillon', next: 'Travailler d’abord la sécurité des pièces et le blunder-check (étape 5 de la méthode).' };
+    return { title: 'Beaucoup de coups coûteux détectés', next: 'Rejouer les gaffes classées une par une avant d’ajouter du volume de parties.' };
+}
+
+function renderProgressionHero(result, swAnalysis) {
+    const hero = document.getElementById('progression-hero');
+    if (!hero) return;
+    if (!result || !result.totalMoves) {
+        hero.hidden = true;
+        return;
+    }
+    hero.hidden = false;
+    const avgOn10 = Number(result.overallAccuracy) / 10;
+    const band = pedagogicalBand(avgOn10);
+    const title = document.getElementById('progression-hero-title');
+    const sub = document.getElementById('progression-hero-sub');
+    const note = document.getElementById('progression-note');
+    const bar = document.getElementById('progression-bar');
+    const next = document.getElementById('progression-next');
+    const tags = document.getElementById('pedagogic-tags');
+    const lastLine = document.getElementById('last-game-progress');
+    if (title) title.textContent = band ? band.title : 'Progression observée';
+    if (sub) {
+        const dist = result.moveDistribution || {};
+        sub.textContent = result.totalGames + ' partie(s) · ' + result.totalMoves + ' coups classés · ' +
+            (Number(dist.blunder) || 0) + ' gaffe(s) · ' + (Number(dist.mistake) || 0) + ' erreur(s) · ' +
+            (Number(dist.inaccuracy) || 0) + ' imprécision(s). Aucune performance inventée : chiffres issus des analyses retenues.';
+    }
+    if (note) note.textContent = Number.isFinite(avgOn10) ? avgOn10.toFixed(1) + '/10' : '—';
+    if (bar) bar.style.width = Math.max(0, Math.min(100, Number(result.overallAccuracy) || 0)) + '%';
+    if (next) {
+        const topWeak = swAnalysis && Array.isArray(swAnalysis.weaknesses) && swAnalysis.weaknesses[0]
+            ? swAnalysis.weaknesses[0].category
+            : null;
+        next.textContent = (band ? band.next : '') +
+            (topWeak ? ' Prochaine étape pédagogique détectée : ' + topWeak + '.' : '');
+    }
+    if (tags) {
+        const phase = result.phaseAccuracy || {};
+        const tagDefs = [
+            { key: 'opening', label: 'Ouverture', score: phase.opening, count: phase.counts && phase.counts.opening },
+            { key: 'middle', label: 'Milieu', score: phase.middle, count: phase.counts && phase.counts.middle },
+            { key: 'endgame', label: 'Finale', score: phase.endgame, count: phase.counts && phase.counts.endgame },
+            { key: 'precision', label: 'Précision', score: Number.isFinite(avgOn10) ? avgOn10 : null, count: result.totalMoves },
+            { key: 'safety', label: 'Sans erreur/gaffe', score: null, count: result.totalMoves }
+        ];
+        const dist = result.moveDistribution || {};
+        const safeRate = result.totalMoves
+            ? ((result.totalMoves - (Number(dist.mistake) || 0) - (Number(dist.blunder) || 0)) * 10 / result.totalMoves)
+            : null;
+        tagDefs[4].score = safeRate;
+        tags.innerHTML = tagDefs.map(tag => {
+            const measured = Number.isFinite(Number(tag.score)) && Number(tag.count) > 0;
+            let status = 'unknown';
+            let text = tag.label + ' · non mesuré';
+            if (measured) {
+                const score = Number(tag.score);
+                status = score >= 7.5 ? 'strong' : score < 6 ? 'focus' : 'mid';
+                text = tag.label + ' · ' + score.toFixed(1) + '/10';
+            }
+            return '<span class="skill-tag" data-status="' + status + '">' + escapePlayerText(text) + '</span>';
+        }).join('');
+        if (swAnalysis && Array.isArray(swAnalysis.weaknesses)) {
+            tags.innerHTML += swAnalysis.weaknesses.slice(0, 2).map(w =>
+                '<span class="skill-tag" data-status="focus">' + escapePlayerText('Focus · ' + w.category) + '</span>'
+            ).join('');
+        }
+        if (swAnalysis && Array.isArray(swAnalysis.strengths)) {
+            tags.innerHTML += swAnalysis.strengths.slice(0, 2).map(s =>
+                '<span class="skill-tag" data-status="strong">' + escapePlayerText('Force · ' + s.category) + '</span>'
+            ).join('');
+        }
+    }
+    if (lastLine) {
+        const lastGroup = Array.isArray(playerMovesByGame) ? playerMovesByGame[playerMovesByGame.length - 1] : null;
+        const rated = Array.isArray(lastGroup)
+            ? lastGroup.filter(m => m && m.rated === true && Number.isFinite(Number(m.rating)))
+            : [];
+        if (!rated.length) {
+            lastLine.textContent = 'Dernière partie retenue : pas encore de coups classés exploitables pour un lien progression.';
+        } else {
+            const avg = rated.reduce((sum, m) => sum + Number(m.rating), 0) / rated.length;
+            const costly = rated.filter(m => ['inaccuracy', 'mistake', 'error', 'blunder'].includes(String(m.category || '').toLowerCase())).length;
+            const topWeak = swAnalysis && Array.isArray(swAnalysis.weaknesses) && swAnalysis.weaknesses[0]
+                ? swAnalysis.weaknesses[0].category
+                : 'revoir les coups classés à retravailler';
+            lastLine.textContent = 'Dernière partie retenue dans ce profil : note ' + avg.toFixed(1) +
+                '/10 sur ' + rated.length + ' coup(s) classé(s) · ' + costly +
+                ' coup(s) à retravailler → priorité pédagogique : ' + topWeak + '.';
+        }
+    }
 }
 
 const PROFILE_MOVE_TYPES = [
@@ -2788,7 +2965,7 @@ function renderTrainingTab(trainingProgram, swAnalysis) {
             <span class="priority-tag tag-${ex.priority}">
                 ${ex.priority === 'critical' ? 'CRITIQUE' : ex.priority === 'important' ? 'IMPORTANT' : 'AMELIORATION'}
             </span>
-            <div class="item-title">${ex.icon} ${ex.category} <span style="color:#888; font-weight:400;">(${ex.score}/100)</span></div>
+            <div class="item-title">${ex.icon} ${ex.category} <span style="color:#8fb4ce; font-weight:400;">(${ex.score}/100)</span></div>
             <div class="item-detail" style="margin-top:6px;">${ex.description}</div>
 
             <div class="exercise-box">
@@ -2810,7 +2987,7 @@ function renderTrainingTab(trainingProgram, swAnalysis) {
                         : null;
                     const content = '<span style="color:#e74c3c;">' + escapePlayerText(wm.quality || 'Erreur') + '</span>' +
                         ' - Coup ' + escapePlayerText(wm.moveNum) + ': <strong>' + escapePlayerText(wm.san) + '</strong>' +
-                        (wm.comment ? '<br><span style="color:#aaa;">' + escapePlayerText(wm.comment.substring(0, 100)) + '</span>' : '') +
+                        (wm.comment ? '<br><span style="color:#9ec9e4;">' + escapePlayerText(wm.comment.substring(0, 100)) + '</span>' : '') +
                         (correctionUrl
                             ? '<br><span style="display:inline-block;margin-top:6px;color:#9be6b1;font-weight:700;">Ouvrir la position dans SupaChess et chercher le meilleur coup →</span>'
                             : '<br><span style="color:#f0b35c;">Position source indisponible pour cet exemple.</span>');
@@ -2825,13 +3002,13 @@ function renderTrainingTab(trainingProgram, swAnalysis) {
                 <div style="background:rgba(46,204,113,0.1); border:1px solid rgba(46,204,113,0.3); border-radius:8px; padding:12px;">
                     <div style="font-weight:700; color:#2ecc71; margin-bottom:8px;">A FAIRE</div>
                     <ul style="list-style:none; padding:0;">
-                        ${ex.doAndDont.doList.map(d => `<li style="padding:3px 0; color:#ccc; font-size:0.85rem;">&#10003; ${d}</li>`).join('')}
+                        ${ex.doAndDont.doList.map(d => `<li style="padding:3px 0; color:#c5e4f7; font-size:0.85rem;">&#10003; ${d}</li>`).join('')}
                     </ul>
                 </div>
                 <div style="background:rgba(231,76,60,0.1); border:1px solid rgba(231,76,60,0.3); border-radius:8px; padding:12px;">
                     <div style="font-weight:700; color:#e74c3c; margin-bottom:8px;">A NE PLUS FAIRE</div>
                     <ul style="list-style:none; padding:0;">
-                        ${ex.doAndDont.dontList.map(d => `<li style="padding:3px 0; color:#ccc; font-size:0.85rem;">&#10007; ${d}</li>`).join('')}
+                        ${ex.doAndDont.dontList.map(d => `<li style="padding:3px 0; color:#c5e4f7; font-size:0.85rem;">&#10007; ${d}</li>`).join('')}
                     </ul>
                 </div>
             </div>
@@ -2900,8 +3077,8 @@ function showPuzzleInfo(idx) {
         <div class="exercise-title">Erreur #${idx + 1}/${puzzles.length}</div>
         <p style="margin-bottom:8px;"><strong>Coup ${p.moveNum}:</strong> ${p.san}</p>
         <p style="color: #e74c3c; margin-bottom:8px;">${p.quality}</p>
-        ${p.comment ? `<p style="color:#aaa; font-size:0.85rem;">${p.comment}</p>` : ''}
-        ${p.evalDiff ? `<p style="color:#888; font-size:0.85rem; margin-top:8px;">Perte: ${Math.abs(p.evalDiff).toFixed(0)} centipawns</p>` : ''}
+        ${p.comment ? `<p style="color:#9ec9e4; font-size:0.85rem;">${p.comment}</p>` : ''}
+        ${p.evalDiff ? `<p style="color:#8fb4ce; font-size:0.85rem; margin-top:8px;">Perte: ${Math.abs(p.evalDiff).toFixed(0)} centipawns</p>` : ''}
         <div class="tip-box" style="margin-top:10px;">
             <strong>Reflexion:</strong> Avant de jouer, demandez-vous: "Ce coup laisse-t-il des pieces en prise? Y a-t-il une tactique adverse?"
         </div>
@@ -2915,7 +3092,7 @@ function showPuzzleSolution() {
     infoDiv.innerHTML += `
         <div style="margin-top:12px; padding:10px; background:rgba(46,204,113,0.15); border-radius:8px; border:1px solid rgba(46,204,113,0.3);">
             <strong style="color:#2ecc71;">Analyse:</strong><br>
-            <p style="color:#ccc; margin-top:5px;">Le coup ${p.san} etait note ${p.rating}/10. ${p.comment || 'Cherchez une alternative plus precise.'}</p>
+            <p style="color:#c5e4f7; margin-top:5px;">Le coup ${p.san} etait note ${p.rating}/10. ${p.comment || 'Cherchez une alternative plus precise.'}</p>
         </div>
     `;
 }
@@ -2952,11 +3129,11 @@ function renderHistoryTab(result) {
             options: {
                 responsive: true,
                 scales: {
-                    x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#888' } },
+                    x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8fb4ce' } },
                     y: {
                         min: 0, max: 100,
                         grid: { color: 'rgba(255,255,255,0.05)' },
-                        ticks: { color: '#888' }
+                        ticks: { color: '#8fb4ce' }
                     }
                 },
                 plugins: {
@@ -3109,7 +3286,7 @@ function expandGame(index) {
         const result = game.result ? ' · Résultat : ' + game.result : '';
         detail.innerHTML = '<h3>Détail de la partie du profil</h3><p>' + escapePlayerText(game.opponent || 'Adversaire indisponible') + ' · ' +
             escapePlayerText(formatProfileGameDate(game.date)) + ' · ' + escapePlayerText(game.moves || '?') + ' coups' + escapePlayerText(result) +
-            '</p><p style="margin-top:8px;color:#aaa">Cette partie est enregistrée dans le profil, mais ses évaluations coup par coup ne sont pas disponibles dans cette page.</p>' +
+            '</p><p style="margin-top:8px;color:#9ec9e4">Cette partie est enregistrée dans le profil, mais ses évaluations coup par coup ne sont pas disponibles dans cette page.</p>' +
             ((game.pgn || game.PGN) ? '<button type="button" onclick="openProfileGameInCoach(' + index + ')">Analyser cette partie avec le Coach IA</button>' : '');
         const row = Array.from(document.querySelectorAll('#games-list .game-row')).find(el => el.getAttribute('onclick') === 'expandGame(' + index + ')');
         if (row) row.insertAdjacentElement('afterend', detail); else document.getElementById('games-list').appendChild(detail);
@@ -3146,11 +3323,11 @@ function expandGame(index) {
             ${playerMoves.map(m => {
                 const rated = m.rated === true || (m.rating !== null && m.rating !== undefined && m.rating !== "" && Number.isFinite(Number(m.rating)));
                 const r = rated ? Number(m.rating) : null;
-                const color = !rated ? '#888' : r >= 8 ? '#2ecc71' : r >= 6 ? '#3498db' : r >= 4 ? '#f39c12' : '#e74c3c';
+                const color = !rated ? '#8fb4ce' : r >= 8 ? '#2ecc71' : r >= 6 ? '#3498db' : r >= 4 ? '#f39c12' : '#e74c3c';
                 return `<div style="padding:4px 8px; border-bottom:1px solid rgba(255,255,255,0.05); font-size:0.85rem;">
                     <span style="color:${color}; font-weight:700;">${rated ? r + '/10' : 'Non évalué'}</span>
                     Coup ${m.moveNum}: <strong>${escapePlayerText(m.san)}</strong>
-                    <span style="color:#aaa;"> ${escapePlayerText(m.quality || '')}</span>
+                    <span style="color:#9ec9e4;"> ${escapePlayerText(m.quality || '')}</span>
                 </div>`;
             }).join('')}
         </div>
@@ -3185,15 +3362,42 @@ function filterGamesByAid(filter) {
 // TAB SWITCHING
 // ==========================================
 function switchTab(tabName) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-
-    const tabs = document.querySelectorAll('.tab');
-    const tabMap = { 'style': 0, 'strengths': 1, 'training': 2, 'thinking': 3, 'history': 4 };
-    if (tabMap[tabName] !== undefined) {
-        tabs[tabMap[tabName]].classList.add('active');
+    const tabs = Array.from(document.querySelectorAll('.tab[role="tab"]'));
+    tabs.forEach(tab => {
+        const active = tab.dataset.tab === tabName;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.tabIndex = active ? 0 : -1;
+    });
+    document.querySelectorAll('.tab-content').forEach(panel => {
+        const active = panel.id === 'tab-' + tabName;
+        panel.classList.toggle('active', active);
+    });
+    const activeTab = tabs.find(tab => tab.dataset.tab === tabName);
+    if (activeTab && document.activeElement && document.activeElement.classList.contains('tab')) {
+        activeTab.focus();
     }
-    document.getElementById('tab-' + tabName).classList.add('active');
+}
+
+function installProfileTabKeyboard() {
+    const tablist = document.querySelector('.tabs[role="tablist"]');
+    if (!tablist || tablist.dataset.keyboardReady === '1') return;
+    tablist.dataset.keyboardReady = '1';
+    tablist.addEventListener('keydown', event => {
+        const tabs = Array.from(tablist.querySelectorAll('.tab[role="tab"]'));
+        if (!tabs.length) return;
+        const currentIndex = tabs.findIndex(tab => tab === document.activeElement || tab.classList.contains('active'));
+        if (currentIndex < 0) return;
+        let nextIndex = currentIndex;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        switchTab(tabs[nextIndex].dataset.tab);
+        tabs[nextIndex].focus();
+    });
 }
 
 // ==========================================
@@ -3303,14 +3507,14 @@ function renderThinkingTab(thinkingAnalysis, playerMovesByGame) {
         if (radarCanvas) radarCanvas.style.display = 'none';
         const summary = document.getElementById('thinking-summary');
         if (summary) summary.innerHTML = !thinkingAnalysis
-            ? '<p style="color:#aaa;">Aucune partie sélectionnée : le diagnostic de réflexion n’est pas calculable.</p>'
-            : '<div><h3 style="color:#00d9ff;margin-bottom:10px;">Diagnostic</h3><p style="color:#aaa;">' +
+            ? '<p style="color:#9ec9e4;">Aucune partie sélectionnée : le diagnostic de réflexion n’est pas calculable.</p>'
+            : '<div><h3 style="color:#00d9ff;margin-bottom:10px;">Diagnostic</h3><p style="color:#9ec9e4;">' +
               thinkingAnalysis.totalPlayerMoves + ' demi-coups analysés · ' + thinkingAnalysis.totalErrors +
               ' erreur(s) détectée(s). Aucune priorité de réflexion n’est confirmée; l’absence de motif reconnu ne signifie pas une compétence maîtrisée.</p></div>';
         const worst = document.getElementById('thinking-worst-moves');
         if (worst) worst.innerHTML = !thinkingAnalysis
             ? '<p style="color:#666;text-align:center;padding:20px;">Sélectionne des parties analysables pour afficher les erreurs à retravailler.</p>'
-            : '<p style="color:#aaa;text-align:center;padding:20px;">Consulte la liste des erreurs de partie; les causes de réflexion ne sont pas encore classées.</p>';
+            : '<p style="color:#9ec9e4;text-align:center;padding:20px;">Consulte la liste des erreurs de partie; les causes de réflexion ne sont pas encore classées.</p>';
         return;
     }
     const radarCanvas = document.getElementById('thinkingRadarChart');
@@ -3331,18 +3535,18 @@ function renderThinkingTab(thinkingAnalysis, playerMovesByGame) {
                     <span style="color:${barColor}; font-size:0.8rem; margin-left:8px;">(${p.count}x - ${severityLabel})</span>
                 </div>
             </div>
-            <p style="color:#ccc; font-size:0.9rem; margin-bottom:8px;">${p.description}</p>
+            <p style="color:#c5e4f7; font-size:0.9rem; margin-bottom:8px;">${p.description}</p>
             <div style="height:6px; background:rgba(255,255,255,0.1); border-radius:3px; margin-bottom:10px;">
                 <div style="height:100%; width:${Math.min(100, p.severity * 2)}%; background:${barColor}; border-radius:3px;"></div>
             </div>
             <div style="padding:10px; background:rgba(46,204,113,0.1); border:1px solid rgba(46,204,113,0.3); border-radius:8px;">
                 <strong style="color:#2ecc71;">Comment corriger:</strong>
-                <p style="color:#ccc; margin-top:4px; font-size:0.9rem;">${p.fix}</p>
+                <p style="color:#c5e4f7; margin-top:4px; font-size:0.9rem;">${p.fix}</p>
             </div>
             <a class="thinking-drill-link" href="${escapePlayerText(getThinkingDrillHref(p.lessonId))}">Travailler cette faiblesse dans une leçon →</a>
             ${p.examples.length > 0 ? `
             <details style="margin-top:8px;">
-                <summary style="cursor:pointer; color:#888; font-size:0.85rem;">Voir les exemples (${p.examples.length})</summary>
+                <summary style="cursor:pointer; color:#8fb4ce; font-size:0.85rem;">Voir les exemples (${p.examples.length})</summary>
                 <div style="margin-top:8px;">
                     ${p.examples.map(ex => `
                         <div style="padding:6px 8px; background:rgba(0,0,0,0.2); border-radius:4px; margin-bottom:4px; font-size:0.85rem;">
@@ -3401,7 +3605,7 @@ function renderThinkingTab(thinkingAnalysis, playerMovesByGame) {
                     max: 100,
                     ticks: { stepSize: 20, color: '#666', backdropColor: 'transparent' },
                     grid: { color: 'rgba(255,255,255,0.1)' },
-                    pointLabels: { color: '#ccc', font: { size: 11, weight: '600' } }
+                    pointLabels: { color: '#c5e4f7', font: { size: 11, weight: '600' } }
                 }
             },
             plugins: { legend: { display: false } }
@@ -3423,8 +3627,8 @@ function renderThinkingTab(thinkingAnalysis, playerMovesByGame) {
     }).join('');
     summaryDiv.innerHTML = '<div style="margin-bottom:15px;">' +
         '<h3 style="color:#00d9ff;margin-bottom:10px;">Diagnostic</h3>' +
-        '<p style="color:#aaa;font-size:.9rem;margin-bottom:8px;">Sur ' + thinkingAnalysis.totalPlayerMoves + ' demi-coups analysés dans ' + thinkingAnalysis.gamesAnalyzed + ' partie(s) incluse(s), ' + thinkingAnalysis.totalErrors + ' coups classés à retravailler (' + (thinkingAnalysis.totalPlayerMoves > 0 ? Math.round(thinkingAnalysis.totalErrors / thinkingAnalysis.totalPlayerMoves * 100) : 0) + '%).</p>' +
-        '<p style="color:#aaa;font-size:.85rem;">' + classifiedOccurrences + ' occurrences documentées. Pertes mesurées : ≥30 cp ' + thinkingAnalysis.measuredLosses + ' · ≥60 cp ' + thinkingAnalysis.majorLosses + ' · ≥200 cp ' + thinkingAnalysis.blunders + '. Meilleures réponses adverses enregistrées : ' + thinkingAnalysis.opponentReplies + '. Ces chiffres décrivent les analyses moteur; ils ne prouvent pas une cause de réflexion.</p></div>' +
+        '<p style="color:#9ec9e4;font-size:.9rem;margin-bottom:8px;">Sur ' + thinkingAnalysis.totalPlayerMoves + ' demi-coups analysés dans ' + thinkingAnalysis.gamesAnalyzed + ' partie(s) incluse(s), ' + thinkingAnalysis.totalErrors + ' coups classés à retravailler (' + (thinkingAnalysis.totalPlayerMoves > 0 ? Math.round(thinkingAnalysis.totalErrors / thinkingAnalysis.totalPlayerMoves * 100) : 0) + '%).</p>' +
+        '<p style="color:#9ec9e4;font-size:.85rem;">' + classifiedOccurrences + ' occurrences documentées. Pertes mesurées : ≥30 cp ' + thinkingAnalysis.measuredLosses + ' · ≥60 cp ' + thinkingAnalysis.majorLosses + ' · ≥200 cp ' + thinkingAnalysis.blunders + '. Meilleures réponses adverses enregistrées : ' + thinkingAnalysis.opponentReplies + '. Ces chiffres décrivent les analyses moteur; ils ne prouvent pas une cause de réflexion.</p></div>' +
         (priorityHtml || '<div style="padding:12px;background:rgba(243,156,18,.1);border:1px solid rgba(243,156,18,.3);border-radius:8px;color:#f3c969;">Aucune priorité précise n’est confirmée par les détecteurs actuels. Les erreurs restent visibles dans la liste à retravailler.</div>');
     // Worst moves for mental exercise
     const worstDiv = document.getElementById('thinking-worst-moves');
@@ -3452,13 +3656,13 @@ function renderThinkingTab(thinkingAnalysis, playerMovesByGame) {
                     <strong>Erreur #${idx+1}: Coup ${err.moveNum} - ${err.san}</strong>
                     <span style="color:#e74c3c;">${err.quality || 'Gaffe'}</span>
                 </div>
-                ${err.lossCp !== null && err.lossCp !== undefined ? `<p style="color:#aaa; font-size:0.85rem; margin-top:4px;">Perte mesurée par Stockfish : ${Math.round(err.lossCp)} cp</p>` : ''}
-                ${err.opponentBestReplyUci ? `<p style="color:#87ceeb; font-size:0.85rem; margin-top:4px;">Meilleure réponse adverse après ce coup : <strong>${err.opponentBestReplyUci}</strong>${err.opponentBestReplyLine.length > 1 ? ' · ligne ' + err.opponentBestReplyLine.join(' ') : ''}</p>` : '<p style="color:#888;font-size:.82rem;margin-top:4px;">La meilleure réponse adverse n’est pas enregistrée pour cette analyse. Relance une analyse PGN pour la calculer.</p>'}
-                ${err.comment ? `<p style="color:#aaa; font-size:0.85rem; margin-top:4px;">${err.comment.substring(0, 120)}</p>` : ''}
+                ${err.lossCp !== null && err.lossCp !== undefined ? `<p style="color:#9ec9e4; font-size:0.85rem; margin-top:4px;">Perte mesurée par Stockfish : ${Math.round(err.lossCp)} cp</p>` : ''}
+                ${err.opponentBestReplyUci ? `<p style="color:#87ceeb; font-size:0.85rem; margin-top:4px;">Meilleure réponse adverse après ce coup : <strong>${err.opponentBestReplyUci}</strong>${err.opponentBestReplyLine.length > 1 ? ' · ligne ' + err.opponentBestReplyLine.join(' ') : ''}</p>` : '<p style="color:#8fb4ce;font-size:.82rem;margin-top:4px;">La meilleure réponse adverse n’est pas enregistrée pour cette analyse. Relance une analyse PGN pour la calculer.</p>'}
+                ${err.comment ? `<p style="color:#9ec9e4; font-size:0.85rem; margin-top:4px;">${err.comment.substring(0, 120)}</p>` : ''}
                 ${renderThinkingCorrectionLink(err)}
                 <div style="margin-top:8px; padding:8px; background:rgba(255,215,0,0.1); border-radius:6px; font-size:0.85rem;">
                     <strong style="color:#ffd700;">Rejouez mentalement:</strong>
-                    <ol style="margin:4px 0 0 16px; color:#ccc;">
+                    <ol style="margin:4px 0 0 16px; color:#c5e4f7;">
                         <li>Que menaçait l'adversaire avant ce coup?</li>
                         <li>Quels etaient les 3 coups candidats?</li>
                         <li>Qu'est-ce qui se passe apres ${err.san}? Quelle reponse adverse?</li>
@@ -3566,6 +3770,7 @@ function installReliableProfileSelectionEvents() {
 }
 
 document.addEventListener('DOMContentLoaded', async function() {
+    installProfileTabKeyboard();
     installProfileCorrectionLinks();
     const loadStatus = document.getElementById('player-profile-status');
     if (loadStatus) loadStatus.textContent = 'Lecture des parties locales, de l’historique ancien et des PGN analysés…';
@@ -3605,7 +3810,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
 });
 </script>
-<footer class="site-version-footer" style="text-align:center;padding:16px 12px;font-size:.9rem;opacity:.8" aria-label="Version de SupaChess">Version SupaChess : 1.13.14884</footer>
+<footer class="site-version-footer" style="text-align:center;padding:16px 12px;font-size:.9rem;opacity:.8" aria-label="Version de SupaChess">Version SupaChess : 1.13.14885 · PLAYER_ANALYSIS UX</footer>
 
 <!-- ChessNova Community -->
 <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>

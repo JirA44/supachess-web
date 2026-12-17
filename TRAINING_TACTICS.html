@@ -5760,8 +5760,47 @@ function syncTacticsMastery() {
         progress.completedCategories = completedCategories;
         progress.solvedPuzzleIds = validSolved;
         progress.totalPuzzles = PUZZLES.length;
+        if (activeTheme && activeTheme !== 'all') progress.lastTheme = activeTheme;
+        if (currentPuzzle && currentPuzzle.id) progress.lastPuzzleId = currentPuzzle.id;
+        progress.lastActivityAt = new Date().toISOString();
         localStorage.setItem(TACTICS_PROGRESS_KEY, JSON.stringify(progress));
+        writeSharedProgressionCheckpoint(progress);
     } catch(e) {}
+}
+
+function writeSharedProgressionCheckpoint(progress) {
+    try {
+        const theme = progress && progress.lastTheme ? String(progress.lastTheme) : (activeTheme !== 'all' ? activeTheme : '');
+        if (!theme) return;
+        const themeMeta = THEMES.find(item => item.id === theme);
+        const label = themeMeta && themeMeta.name ? themeMeta.name.replace(/^[^A-Za-zÀ-ÿ]+/, '').trim() : theme;
+        const params = new URLSearchParams();
+        params.set('theme', theme);
+        if (progress && progress.lastPuzzleId) params.set('puzzle', String(progress.lastPuzzleId));
+        const href = 'https://jira44.github.io/supachess-web/TRAINING_TACTICS.html?' + params.toString();
+        let identityKey = 'guest';
+        try {
+            const user = window.firebase && window.firebase.auth && window.firebase.auth().currentUser;
+            if (user && user.uid) identityKey = 'uid:' + user.uid;
+        } catch (_authErr) {}
+        const storeRaw = JSON.parse(localStorage.getItem('supachess-progression-checkpoint-v1') || '{}');
+        const store = storeRaw && typeof storeRaw === 'object' && !Array.isArray(storeRaw) ? storeRaw : {};
+        store[identityKey] = {
+            v: 1,
+            identityKey: identityKey,
+            kind: 'tactics',
+            id: 'tactics_resume',
+            title: 'Reprendre l’étude « ' + label + ' »',
+            evidence: 'Dernier thème tactique ouvert sur cet appareil'
+                + (progress && progress.lastPuzzleId ? ' · puzzle ' + progress.lastPuzzleId : '') + '.',
+            href: href,
+            cta: 'Reprendre le thème tactique',
+            detail: { theme: theme, puzzleId: progress && progress.lastPuzzleId ? String(progress.lastPuzzleId) : null },
+            updatedAt: new Date().toISOString(),
+            source: 'explicit'
+        };
+        localStorage.setItem('supachess-progression-checkpoint-v1', JSON.stringify(store));
+    } catch (_cpErr) {}
 }
 
 let solved = getSolved();
@@ -6002,6 +6041,14 @@ function renderTabs() {
 
 function setTheme(id) {
     activeTheme = id;
+    try {
+        const previous = JSON.parse(localStorage.getItem(TACTICS_PROGRESS_KEY) || '{}');
+        const progress = previous && typeof previous === 'object' && !Array.isArray(previous) ? previous : {};
+        if (id && id !== 'all') progress.lastTheme = id;
+        progress.lastActivityAt = new Date().toISOString();
+        localStorage.setItem(TACTICS_PROGRESS_KEY, JSON.stringify(progress));
+        writeSharedProgressionCheckpoint(progress);
+    } catch (_e) {}
     renderTabs();
     renderGrid();
 }
@@ -6037,6 +6084,15 @@ function openPuzzle(id) {
     currentPuzzle.session = { moveCorrect:false, conceptCorrect:false, selected:null, mistakes:0, solutionIndex:0, lastUserMove:null };
     tacticHintLevel = 0;
     tacticGame = new Chess(currentPuzzle.fen || (currentPuzzle.board + ' ' + currentPuzzle.turn + ' - - 0 1'));
+    try {
+        const previous = JSON.parse(localStorage.getItem(TACTICS_PROGRESS_KEY) || '{}');
+        const progress = previous && typeof previous === 'object' && !Array.isArray(previous) ? previous : {};
+        if (currentPuzzle.theme) progress.lastTheme = currentPuzzle.theme;
+        progress.lastPuzzleId = currentPuzzle.id;
+        progress.lastActivityAt = new Date().toISOString();
+        localStorage.setItem(TACTICS_PROGRESS_KEY, JSON.stringify(progress));
+        writeSharedProgressionCheckpoint(progress);
+    } catch (_e) {}
     const themeName = THEMES.find(t=>t.id===currentPuzzle.theme)?.name||'';
     document.getElementById('modal-inner').innerHTML = `
         <div id="challenge-live-status" class="challenge-live-status" role="timer" aria-live="off"></div>
@@ -6482,10 +6538,33 @@ challengeStatus();
 updateStats();
 const requestedTheme = new URLSearchParams(location.search).get('theme');
 if (THEMES.some(theme => theme.id === requestedTheme)) activeTheme = requestedTheme;
+else {
+    try {
+        const savedProgress = JSON.parse(localStorage.getItem(TACTICS_PROGRESS_KEY) || '{}');
+        if (savedProgress && THEMES.some(theme => theme.id === savedProgress.lastTheme)) activeTheme = savedProgress.lastTheme;
+    } catch (_e) {}
+}
 renderTabs();
 renderGrid();
 const requestedPuzzle = new URLSearchParams(location.search).get('puzzle');
 if (requestedPuzzle && PUZZLES.some(p => p.id === requestedPuzzle)) openPuzzle(requestedPuzzle);
+else if (!requestedPuzzle) {
+    try {
+        const savedProgress = JSON.parse(localStorage.getItem(TACTICS_PROGRESS_KEY) || '{}');
+        const resumePuzzle = savedProgress && savedProgress.lastPuzzleId;
+        if (resumePuzzle && PUZZLES.some(p => p.id === resumePuzzle) && new URLSearchParams(location.search).get('resume') === '1') {
+            openPuzzle(resumePuzzle);
+        }
+    } catch (_e) {}
+}
+window.addEventListener('pagehide', function () {
+    try { syncTacticsMastery(); } catch (_e) {}
+});
+document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') {
+        try { syncTacticsMastery(); } catch (_e) {}
+    }
+});
 </script>
 <script src="shared/i18n.js?v=tactics-community-i18n-20261030"></script>
 <script src="shared/community-v1.13.14801.js?v=1.13.14801"></script>

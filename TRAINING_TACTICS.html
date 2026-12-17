@@ -349,7 +349,8 @@
         <label class="challenge-player" id="challenge-player-label">Nom affiché dans le classement local
             <input id="challenge-player-name" type="text" maxlength="24" autocomplete="nickname" placeholder="Joueur">
         </label>
-        <div id="puzzle-challenge-status" class="challenge-status" role="status" aria-live="polite">Choisis un défi pour commencer.</div>
+        <div id="puzzle-challenge-status" class="challenge-status" role="status" aria-live="polite">Choisis un défi pour commencer. Les scores &gt; 0 sont classés sur cet appareil ; Firebase est optionnel.</div>
+        <p class="challenge-leaderboard-link" style="margin:8px 0 0;font-size:.92rem"><a href="https://jira44.github.io/supachess/leaderboards.html#puzzleSurvival">Voir les classements Survie / Bataille / Sprint (cet appareil)</a></p>
         <div id="puzzle-challenge-rankings" class="challenge-rankings" aria-label="Classements locaux"></div>
     </section>
     <section id="puzzle-elo-ranking" class="puzzle-challenge puzzle-elo-section" aria-labelledby="puzzle-elo-title">
@@ -6428,13 +6429,15 @@ function renderChallengeRankings() {
     const root=document.getElementById('puzzle-challenge-rankings');
     if (!root) return;
     const records=getChallengeRecords();
+    const boardType={sprint3:'puzzleSprint3m',sprint5:'puzzleSprint5m',survival:'puzzleSurvival',battle:'puzzleBattle'};
     root.innerHTML=Object.keys(CHALLENGE_MODES).map(mode=>{
         const rows=(Array.isArray(records[mode])?records[mode]:[]).filter(row=>Number(row&&row.score)>0);
         const title=CHALLENGE_MODES[mode].label;
+        const boardHref='https://jira44.github.io/supachess/leaderboards.html#'+(boardType[mode]||'puzzle');
         const body=rows.length
             ? '<ol>'+rows.slice(0,5).map(row=>'<li><strong>'+challengeEsc(row.name)+'</strong> · '+Number(row.score||0)+' pts · '+challengeEsc(row.date||'')+'</li>').join('')+'</ol>'
             : '<p class="empty">Aucun score enregistré.</p>';
-        return '<section class="challenge-ranking" id="challenge-ranking-'+challengeEsc(mode)+'"><h3><a href="#challenge-mode-'+challengeEsc(mode)+'">'+challengeEsc(title)+' · sur cet appareil</a></h3>'+body+'</section>';
+        return '<section class="challenge-ranking" id="challenge-ranking-'+challengeEsc(mode)+'"><h3><a href="#challenge-mode-'+challengeEsc(mode)+'">'+challengeEsc(title)+' · sur cet appareil</a></h3>'+body+'<p class="empty"><a href="'+boardHref+'">Ouvrir l’onglet classement</a></p></section>';
     }).join('');
 }
 function saveChallengeRecord(challenge) {
@@ -6728,7 +6731,8 @@ document.addEventListener('visibilitychange', function () {
         try { syncTacticsMastery(); } catch (_e) {}
     }
 });
-function applyChallengeHashDeepLink() {
+function applyChallengeHashDeepLink(options) {
+    const opts = options || {};
     const raw = String(location.hash || '').replace(/^#/, '');
     const match = raw.match(/^challenge-mode-(sprint3|sprint5|survival|battle)$/);
     if (!match) {
@@ -6740,24 +6744,29 @@ function applyChallengeHashDeepLink() {
     }
     const mode = match[1];
     const button = document.getElementById('challenge-mode-' + mode);
-    if (button && typeof button.scrollIntoView === 'function') button.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    try { button && button.focus && button.focus(); } catch (_e) {}
+    if (!opts.skipScroll && button && typeof button.scrollIntoView === 'function') button.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!opts.skipScroll) { try { button && button.focus && button.focus(); } catch (_e) {} }
     // Never clobber an in-progress challenge HUD / timer status, nor the end/retry summary.
     if (puzzleChallenge) return;
     const status = document.getElementById('puzzle-challenge-status');
     if (status && status.querySelector('[data-challenge-retry]')) return;
-    if (status) status.textContent = challengeReadyMessage(mode);
+    if (status) {
+        const next = challengeReadyMessage(mode);
+        // Avoid aria-live flicker: rewrite only when the ready text actually changes.
+        if (status.textContent !== next) status.textContent = next;
+    }
 }
 applyChallengeHashDeepLink();
-window.addEventListener('hashchange', applyChallengeHashDeepLink);
-window.addEventListener('load', function(){ setTimeout(applyChallengeHashDeepLink, 0); setTimeout(applyChallengeHashDeepLink, 400); setTimeout(applyChallengeHashDeepLink, 1200); });
+window.addEventListener('hashchange', function(){ applyChallengeHashDeepLink(); });
+// Cold-load: one deferred pass for late layout/i18n — no triple rewrite of status.
+window.addEventListener('load', function(){ setTimeout(function(){ applyChallengeHashDeepLink({ skipScroll: true }); }, 50); });
 document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && puzzleChallenge) tickPuzzleChallenge();
 });
 </script>
 <script src="shared/i18n.js?v=tactics-community-i18n-20261030"></script>
 <script src="shared/community-v1.13.14801.js?v=1.13.14801"></script>
-<script defer src="shared/puzzle-elo-ranking.js?v=offline-first-20261217-v1&challenge-sync-harden-20261217-v3"></script>
+<script defer src="shared/puzzle-elo-ranking.js?v=offline-closure-20261217-v2&challenge-sync-harden-20261217-v3"></script>
 
 <script defer src="shared/site-global-v1.13.14801.js?v=1.13.14801"></script>
 </body>

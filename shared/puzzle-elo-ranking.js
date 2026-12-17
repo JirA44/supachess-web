@@ -259,17 +259,53 @@
   function init() {
     if (!section()) return;
     renderDiscoveredPuzzles();
-    renderLocalPlayerFallback();
+    // Single honest first paint (avoid empty → local flicker).
+    renderLocalPlayerFallback("Classement local d’abord · cloud Firebase optionnel.");
     const firebase = root.firebase;
+    const refreshLocal = () => {
+      renderDiscoveredPuzzles();
+      renderLocalPlayerFallback("Classement local (sur cet appareil). Cloud optionnel.");
+    };
+    root.addEventListener("supa:puzzle-solved", async (event) => {
+      renderDiscoveredPuzzles();
+      const user = firebase && firebase.auth ? firebase.auth().currentUser : null;
+      if (!user || !firebase || !firebase.firestore) {
+        refreshLocal();
+        return;
+      }
+      const puzzle = event && event.detail ? event.detail : {};
+      recordAccountPuzzle(user.uid, puzzle);
+      try {
+        const db = firebase.firestore();
+        try { await syncCurrentPlayer(db, user); } catch (_) {}
+        try { await loadPlayers(db); } catch (_) { refreshLocal(); }
+      } catch (_) {
+        refreshLocal();
+      }
+    });
+    const nameInput = document.getElementById("challenge-player-name");
+    if (nameInput) nameInput.addEventListener("change", async () => {
+      const user = firebase && firebase.auth ? firebase.auth().currentUser : null;
+      if (!user || !firebase || !firebase.firestore) {
+        refreshLocal();
+        return;
+      }
+      try {
+        const db = firebase.firestore();
+        try { await syncCurrentPlayer(db, user); } catch (_) {}
+        try { await loadPlayers(db); } catch (_) { refreshLocal(); }
+      } catch (_) {
+        refreshLocal();
+      }
+    });
     if (!firebase || !firebase.auth || !firebase.firestore) {
-      renderLocalPlayerFallback("Classement local affiché. Cloud Firebase non chargé (optionnel).");
       return;
     }
     try {
       const db = firebase.firestore();
       firebase.auth().onAuthStateChanged(async (user) => {
         if (!user) {
-          renderLocalPlayerFallback("Classement local (sur cet appareil). Compte optionnel pour le cloud.");
+          refreshLocal();
           return;
         }
         try { await syncCurrentPlayer(db, user); } catch (_) {}
@@ -278,28 +314,6 @@
         } catch (_) {
           renderLocalPlayerFallback("Cloud indisponible — classement local affiché.");
         }
-      });
-      root.addEventListener("supa:puzzle-solved", async (event) => {
-        renderDiscoveredPuzzles();
-        const user = firebase.auth().currentUser;
-        if (!user) {
-          renderLocalPlayerFallback();
-          return;
-        }
-        const puzzle = event && event.detail ? event.detail : {};
-        recordAccountPuzzle(user.uid, puzzle);
-        try { await syncCurrentPlayer(db, user); } catch (_) {}
-        try { await loadPlayers(db); } catch (_) { renderLocalPlayerFallback(); }
-      });
-      const nameInput = document.getElementById("challenge-player-name");
-      if (nameInput) nameInput.addEventListener("change", async () => {
-        const user = firebase.auth().currentUser;
-        if (!user) {
-          renderLocalPlayerFallback();
-          return;
-        }
-        try { await syncCurrentPlayer(db, user); } catch (_) {}
-        try { await loadPlayers(db); } catch (_) { renderLocalPlayerFallback(); }
       });
     } catch (_) {
       renderLocalPlayerFallback("Classement local affiché. Cloud Firebase indisponible.");

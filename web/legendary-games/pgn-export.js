@@ -10,7 +10,7 @@
     'tal_masterpiece.html': { white: 'Mikhail Tal', black: 'Vasily Smyslov', date: '1959.??.??' },
     'fischer_game_of_century_interactive_v2.html': { white: 'Donald Byrne', black: 'Robert James Fischer', date: '1956.10.17', event: 'Third Rosenwald Trophy, Round 8', result: '0-1' },
     'kasparov_immortal_1999.html': { white: 'Garry Kasparov', black: 'Veselin Topalov', date: '1999.01.20', event: 'Hoogovens, Wijk aan Zee, Round 4', result: '1-0' },
-    'tal_masterpiece_1958.html': { white: 'Mikhail Tal', black: 'Vasily Vasiukov', date: '1958.??.??', event: 'USSR Championship' },
+    'tal_masterpiece_1958.html': { white: 'Mikhail Tal', black: 'Alexander Tolush', date: '1958.01.13', event: 'URS-ch25 Final, Round 1', site: 'Riga', result: '1-0' },
     'karpov_positional_1978.html': { white: 'Anatoly Karpov', black: 'Viktor Korchnoi', date: '1978.??.??', event: 'World Championship Match' },
     'carlsen_brilliancy_2013.html': { white: 'Magnus Carlsen', black: 'Viswanathan Anand', date: '2013.??.??', event: 'World Chess Championship' },
     'alphazero_vs_stockfish.html': { white: 'AlphaZero', black: 'Stockfish 8', date: '2017.??.??', event: 'AlphaZero vs Stockfish, Game 10' },

@@ -6653,6 +6653,7 @@ function applyChallengeHashDeepLink() {
 }
 applyChallengeHashDeepLink();
 window.addEventListener('hashchange', applyChallengeHashDeepLink);
+window.addEventListener('load', function(){ setTimeout(applyChallengeHashDeepLink, 0); setTimeout(applyChallengeHashDeepLink, 400); });
 </script>
 <script src="shared/i18n.js?v=tactics-community-i18n-20261030"></script>
 <script src="shared/community-v1.13.14801.js?v=1.13.14801"></script>

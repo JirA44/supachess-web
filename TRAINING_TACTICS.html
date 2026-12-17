@@ -140,10 +140,16 @@
 
         /* Big board in modal */
         .big-board-wrap { display: flex; justify-content: center; margin: 15px 0; }
+        /* Aligné sur SupaChess Apparence : défaut large (~640px modal, plafond CSS). */
+        :root { --sc-board-max: 640px; }
+        :root[data-board-size="compact"] { --sc-board-max: 440px; }
+        :root[data-board-size="normal"] { --sc-board-max: 520px; }
+        :root[data-board-size="large"] { --sc-board-max: 640px; }
+        :root[data-board-size="max"] { --sc-board-max: 720px; }
         .big-board {
             display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
             grid-template-rows: repeat(8, minmax(0, 1fr));
-            width: min(100%, 512px); aspect-ratio: 1;
+            width: min(100%, var(--sc-board-max, 640px)); aspect-ratio: 1;
             border: 3px solid #3a4060; border-radius: 8px; overflow: hidden;
             box-shadow: 0 12px 40px rgba(0,0,0,.45);
             container-type: inline-size;
@@ -6014,6 +6020,16 @@ function applySharedBoardTheme(themeId) {
     if (select && select.value !== id) select.value = id;
     return id;
 }
+function applySharedBoardSize() {
+    const allowed = { compact: 1, normal: 1, large: 1, max: 1 };
+    let size = 'large';
+    try {
+        const saved = JSON.parse(localStorage.getItem('supachess-board-appearance-v1') || '{}');
+        if (saved && allowed[saved.boardSize]) size = saved.boardSize;
+    } catch (_e) {}
+    document.documentElement.dataset.boardSize = size;
+    return size;
+}
 function initBoardThemeControls() {
     const api = window.SupaChessBoardThemes;
     const select = document.getElementById('board-theme-select');
@@ -6035,6 +6051,7 @@ function initBoardThemeControls() {
         }
     });
     applySharedBoardTheme(current);
+    applySharedBoardSize();
 }
 
 function updateStats() {

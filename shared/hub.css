@@ -117,3 +117,5 @@ body.club { --ink:#15372f; --paper:#f5f4ed; --line:#d6dcd2; --muted:#52675f; --g
 .ready #hub-main .hub-section>details>summary{display:none}
 #hub-main .hub-folder>summary{cursor:pointer;list-style:none}
 #hub-main .hub-folder>summary::-webkit-details-marker{display:none}
+
+#hub-main [data-hub-module="registre"]{grid-column:1/-1}

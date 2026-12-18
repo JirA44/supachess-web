@@ -544,39 +544,31 @@
             opacity: 0.6;
         }
     </style>
-    <link rel="stylesheet" href="shared/academy-nav.css">
-    <script defer src="js/academy-nav.js"></script>
+    <link rel="stylesheet" href="shared/academy-tools.css">
+    <link rel="stylesheet" href="shared/hub.css?v=club1">
+    <script defer src="js/academy-tools.js"></script>
+    <script defer src="js/academy-nav.js?v=club1"></script>
 </head>
-<body>
+<body class="club">
     <a class="hub-skip" href="#hub-main">Aller au contenu principal</a>
 
-    <div class="hub-search-bar" id="hub-search-bar" role="search" aria-label="Recherche globale dans le hub">
-        <label class="hub-search-label" for="hub-search-input">Catalogue</label>
-        <div class="hub-search-field">
-            <input id="hub-search-input" class="hub-search-input" type="search" role="combobox"
-                aria-expanded="false" aria-controls="hub-search-suggestions" aria-autocomplete="list"
-                aria-label="Rechercher un module du hub SupaChess"
-                autocomplete="off" spellcheck="false"
-                placeholder="Filtrer les rubriques…">
-            <span id="hub-search-count" class="hub-search-count" role="status" aria-live="polite">0 modules disponibles</span>
-            <ul id="hub-search-suggestions" class="hub-search-suggestions" role="listbox" aria-label="Suggestions de recherche" hidden></ul>
-        </div>
-    </div>
-
-    <div class="container" id="hub-main">
-        <div class="header" id="accueil">
-            <h1 data-i18n="header_title">SupaChess — Académie des erreurs</h1>
-            <p class="subtitle" data-i18n="header_subtitle">Comprendre ses parties, apprendre de ses erreurs et savoir quoi travailler.</p>
-            <nav class="hub-nav" aria-label="Entrées principales du hub">
-                <a href="https://jira44.github.io/supachess/">Jouer avec le coach</a>
-                <a href="PLAYER_ANALYSIS.html">Mon analyse</a>
-                <a href="TRAINING_TACTICS.html">Tactique</a>
-                <a href="#section-academie">Apprendre</a>
-                <a href="#section-legendaires">Parties légendaires</a>
-                <a href="#section-laboratoire">Moteurs et statistiques</a>
-            </nav>
-        </div>
-
+    <header id="accueil"><div class="mast">
+      <h1><a href="#accueil"><img src="assets/chess-pieces/wN.svg" alt="" width="42" height="42">SupaChess</a></h1>
+      <nav aria-label="Navigation principale">
+        <a href="#section-academie">Entraînement</a>
+        <a href="#section-legendaires">Parties légendaires</a>
+        <a href="#section-laboratoire">Laboratoire</a>
+      </nav>
+      <div class="tools">
+        <button id="find-all" aria-label="Rechercher sur tout le site et parmi les joueurs" title="Recherche sur tout le site"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
+        <details id="settings"><summary aria-label="Réglages et langue" title="Réglages et langue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></summary></details>
+        <div id="account-slot"></div>
+      </div>
+    </div></header>
+    <dialog id="site-finder" aria-labelledby="finder-title"><form method="dialog"><button aria-label="Fermer">×</button></form>
+      <h2 id="finder-title">Recherche sur tout le site</h2><div class="header"></div>
+    </dialog>
+    <main class="container" id="hub-main">
         <section class="hub-section" id="section-jouer" data-hub-section="Jouer et analyser">
             <details class="hub-folder" open data-hub-folder data-hub-category="Jouer et analyser">
                 <summary><span class="hub-folder-title">Jouer et analyser</span>
@@ -584,33 +576,46 @@
                 </summary>
                 <div class="menu-grid">
                     <a class="hub-card" href="https://jira44.github.io/supachess/" data-hub-module="supachess-trainer" data-keywords="coach, supa trainer, chessmentor, chess coach, ai coach advanced, ia, entrainement, stockfish, pgn, analyse de partie">
-                        <div class="menu-card" data-section="supachess-trainer" style="border: 2px solid #4ade80; box-shadow: 0 0 25px rgba(74, 222, 128, 0.3);">
-                            <span class="icon">&#x1F9D9;</span>
-                            <h3 data-i18n="training_coach_title">SupaChess Coach IA - Entraineur d'echecs</h3>
-                            <p data-i18n="training_coach_desc">Jouez contre Stockfish avec un coach IA pedagogique : suggestions, interceptions, analyse PGN et statistiques.</p>
-                            <span class="badge new" style="background: rgba(74, 222, 128, 0.3); border-color: rgba(74, 222, 128, 0.5);">&#x1F525; <span data-i18n="training_coach_badge">COACH IA</span></span>
-                        </div>
-                    </a>
+                    <div class="menu-card" data-section="supachess-trainer">
+                        <span class="kicker">SupaChess  /  Coach IA</span>
+                        <h3>À toi de jouer.</h3>
+                        <p>Choisis ton niveau, affronte Stockfish et revois les moments clés de ta partie.</p>
+                        <span class="play">Jouer avec le coach <b>→</b></span>
+                        <div class="opening" aria-hidden="true"></div>
+                    </div>
+                </a>
                     <a class="hub-card" href="PLAYER_ANALYSIS.html" data-hub-module="style-analysis" data-keywords="style, radar, joueur, preferences, analyse, profil">
-                        <div class="menu-card" data-section="style-analysis" style="background: linear-gradient(135deg, rgba(255, 107, 107, 0.15), rgba(238, 90, 111, 0.15));">
-                            <span class="icon">&#x1F4CA;</span>
-                            <h3 data-i18n="action_style_analysis">Profil joueur · style</h3>
-                            <p>Radars et statistiques sur ton jeu : risques, thèmes faibles et points de progression.</p>
-                            <span class="badge new" style="background: rgba(255, 107, 107, 0.3); border-color: rgba(255, 107, 107, 0.5);">&#x1F4CA; ANALYSE</span>
-                        </div>
-                    </a>
+                    <div class="menu-card" data-section="style-analysis"><svg viewBox="0 0 32 32"><path d="M4 4v24h24M9 21l6-8 5 4 8-11m-7 0h7v7"/></svg><h3>Mon analyse</h3><p>Identifie tes erreurs et suis tes progrès.</p></div>
+                </a>
                     <a class="hub-card" href="DAILY_CHALLENGE.html" data-hub-module="daily-challenge" data-keywords="defi, quotidien, streak, puzzle, tactique, classement">
-                        <div class="menu-card" data-section="daily-challenge" style="border: 2px solid #f97316; box-shadow: 0 0 20px rgba(249, 115, 22, 0.2);">
-                            <span class="icon">&#x1F525;</span>
-                            <h3 data-i18n="training_daily_title">Defi du Jour</h3>
-                            <p data-i18n="training_daily_desc">Un nouveau defi chaque jour! Maintenez votre streak et grimpez les niveaux.</p>
-                            <span class="badge new" style="background: rgba(249, 115, 22, 0.3); border-color: rgba(249, 115, 22, 0.5); animation: pulse 1.5s infinite;">&#x1F525; <span data-i18n="training_daily_badge">QUOTIDIEN</span></span>
-                        </div>
-                    </a>
+                    <div class="menu-card" data-section="daily-challenge"><svg viewBox="0 0 32 32"><circle cx="15" cy="17" r="12"/><circle cx="15" cy="17" r="6"/><path d="M15 17L29 3m-6 0v6h6"/></svg><h3>Défi du jour</h3><p>Résous le problème du jour.</p></div>
+                </a>
                 </div>
             </details>
         </section>
 
+        <div class="directory">
+          <h2>Explorer l’académie</h2>
+    <div class="hub-search-bar" id="hub-search-bar" role="search" aria-label="Recherche globale dans le hub">
+        <label class="hub-search-label" for="hub-search-input">Rechercher</label>
+        <div class="hub-search-field">
+            <input id="hub-search-input" class="hub-search-input" type="search" role="combobox"
+                aria-expanded="false" aria-controls="hub-search-suggestions" aria-autocomplete="list"
+                aria-label="Rechercher un module du hub SupaChess"
+                autocomplete="off" spellcheck="false"
+                placeholder="Rechercher un exercice, une partie…">
+            <span id="hub-search-count" class="hub-search-count" role="status" aria-live="polite">0 modules disponibles</span>
+            <ul id="hub-search-suggestions" class="hub-search-suggestions" role="listbox" aria-label="Suggestions de recherche" hidden></ul>
+        </div>
+    </div>
+
+        </div>
+        <nav class="shelf" aria-label="Rubriques du catalogue">
+          <a href="#section-academie">Entraînement</a>
+          <a href="#section-legendaires">Parties légendaires</a>
+          <a href="#section-laboratoire">Laboratoire</a>
+        </nav>
+        <p id="no-results" hidden>Aucun résultat. Essaie un joueur, une ouverture ou un thème tactique.</p>
         <section class="hub-section" id="section-academie" data-hub-section="Entraînement et cours">
             <details class="hub-folder" open data-hub-folder data-hub-category="Entraînement et cours">
                 <summary><span class="hub-folder-title">Entraînement et cours</span>
@@ -623,7 +628,7 @@
                         <div class="menu-card" data-section="training-tactics" style="border: 2px solid #ef4444; box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);">
                             <span class="icon">&#x1F3AF;</span>
                             <h3 data-i18n="training_tactics_title">Patterns Tactiques</h3>
-                            <p data-i18n="training_tactics_desc">40 puzzles organises par theme: fourchettes, clouages, enfilades, sacrifices et plus!</p>
+                            <p>Choisis un thème et un niveau pour travailler les fourchettes, les clouages ou les mats.</p>
                             <span class="badge new" style="background: rgba(239, 68, 68, 0.3); border-color: rgba(239, 68, 68, 0.5);">&#x1F3AF; <span data-i18n="training_tactics_badge">8 THEMES</span></span>
                         </div>
                     </a>
@@ -645,7 +650,7 @@
                     </a>
                 </div>
             </details>
-            <details class="hub-folder" data-hub-folder data-hub-category="Ouvertures, finales et stratégie">
+            <details class="hub-folder" data-hub-folder open data-hub-category="Ouvertures, finales et stratégie">
                 <summary><span class="hub-folder-title">Ouvertures, finales et stratégie</span> <span class="hub-folder-count" data-hub-folder-count>(3)</span></summary>
                 <div class="menu-grid">
                     <a class="hub-card" href="TRAINING_OPENINGS.html" data-hub-module="training-openings" data-keywords="ouverture, debut, sicilienne, ruy lopez, gambit, preparation">
@@ -932,15 +937,15 @@
         </section>
 
         <section class="hub-section" id="section-laboratoire" data-hub-section="Moteurs, statistiques et archives">
-            <details class="hub-folder" data-hub-folder data-hub-category="Moteurs, statistiques et archives">
+            <details class="hub-folder" data-hub-folder open data-hub-category="Moteurs, statistiques et archives">
                 <summary>
                     <span class="hub-folder-title">Moteurs, statistiques et archives</span>
                     <span class="hub-folder-count" data-hub-folder-count>(17)</span>
                     <span class="hub-folder-count" data-hub-section-count>17 modules</span>
                 </summary>
 
-            <details class="hub-folder" data-hub-folder data-hub-category="Moteur de jeu">
-                <summary><span class="hub-folder-title">Moteur de jeu</span> <span class="hub-folder-count" data-hub-folder-count>(1)</span></summary>
+            <details class="hub-folder" data-hub-folder open data-hub-category="Moteur de jeu">
+                <summary><span class="hub-folder-title">Jouer contre un moteur</span> <span class="hub-folder-count" data-hub-folder-count>(1)</span></summary>
                 <div class="menu-grid">
                     <a class="hub-card" href="SUPAENGINE.html" data-hub-module="supaengine" data-keywords="ia, moteur, stockfish, chessnova, moteur de jeu, analyse">
                         <div class="menu-card" data-section="supaengine" style="border: 2px solid #37e0a1; box-shadow: 0 0 25px rgba(55, 224, 161, 0.3);">
@@ -954,7 +959,7 @@
             </details>
                 <details class="hub-folder" data-hub-folder data-hub-category="Suivi LIVE">
                     <summary>
-                        <span class="hub-folder-title">Suivi LIVE</span>
+                        <span class="hub-folder-title">Suivi en direct</span>
                         <span class="hub-folder-count" data-hub-folder-count>(3)</span>
                     </summary>
                     <div class="menu-grid">
@@ -989,7 +994,7 @@
 
                 <details class="hub-folder" data-hub-folder data-hub-category="Courbes ELO & tournois">
                     <summary>
-                        <span class="hub-folder-title">Courbes ELO & tournois</span>
+                        <span class="hub-folder-title">Classements et tournois</span>
                         <span class="hub-folder-count" data-hub-folder-count>(7)</span>
                     </summary>
                     <div class="menu-grid">
@@ -1060,7 +1065,7 @@
 
                 <details class="hub-folder" data-hub-folder data-hub-category="Architecture, style & archives">
                     <summary>
-                        <span class="hub-folder-title">Architecture, style & archives</span>
+                        <span class="hub-folder-title">Études et archives</span>
                         <span class="hub-folder-count" data-hub-folder-count>(7)</span>
                     </summary>
                     <div class="menu-grid">
@@ -1164,13 +1169,10 @@
                 <a href="https://jira44.github.io/supachess/" target="_blank" rel="noopener">SupaChess</a>
                 <a href="https://gematria-academy.pages.dev/" target="_blank" rel="noopener">Gematria Academy</a>
             </nav>
-            <p class="footer-meta"><span data-i18n="footer_last_update">Derniere mise a jour :</span> <span id="lastUpdate"></span></p>
-        </footer>
-    </div>
 
-    <script>
-        document.getElementById('lastUpdate').textContent = new Date().toLocaleString('fr-FR');
-    </script>
+        </footer>
+    </main>
+
 
 <!-- ChessNova Community -->
 <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>

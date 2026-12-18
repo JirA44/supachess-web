@@ -1,0 +1,119 @@
+/* SupaChess · academy */
+body.club { --ink:#15372f; --paper:#f5f4ed; --line:#d6dcd2; --muted:#52675f; --gold:#ffd47d;
+  margin:0;padding:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Segoe UI",sans-serif; }
+.club :is(button,input){font-family:inherit}
+.club a{color:inherit;text-decoration:none}
+.club :focus-visible{outline:3px solid #d68722;outline-offset:3px}
+.club [hidden],.club .supachess-page-back,.club .icon,.club .badge,.club .menu-card:before,.club .hub-folder>summary:before{display:none!important}
+#hub-main{width:min(1160px,92%);margin:auto}
+.directory,.shelf,.academy-links{display:flex;align-items:center}
+#site-finder{margin:auto;min-height:min(480px,85vh);width:min(650px,95vw);padding:26px;border:0;border-radius:18px;background:#102e28;color:white}
+#site-finder::backdrop{background:#071d19aa}
+#site-finder button{float:right;color:white;background:none;border:0;font-size:27px;cursor:pointer}
+#site-finder .header{padding:0;background:none;box-shadow:none;border:0}
+#hub-main{padding:32px 0 56px}
+#hub-main .hub-section{margin:0}
+#hub-main .hub-section>details{background:none;border:0;padding:0;margin:0}
+#hub-main .hub-section>details>summary{display:none}
+#hub-main .menu-grid{display:grid;margin:0;gap:0;grid-template-columns:1fr}
+#hub-main .menu-card{margin:0;display:block;position:relative;text-align:left;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;backdrop-filter:none;padding:17px 48px 17px 20px;transform:none}
+#hub-main .menu-card h3{margin:0 0 4px;color:var(--ink);font:600 17px/1.3 "Segoe UI",sans-serif}
+#hub-main .menu-card p{color:var(--muted);font:15px/1.45 "Segoe UI",sans-serif;margin:0;opacity:1}
+#hub-main .menu-card:after{content:"↗";position:absolute;top:calc(50% - 14px);right:21px;font-size:19px;color:#427a67}
+#hub-main .hub-card:hover .menu-card,#hub-main .menu-card.hub-card:hover{background:#e8f0e7!important}
+#hub-main #section-jouer .menu-grid{grid-template-columns:2.2fr 1fr;gap:16px}
+#section-jouer .hub-card{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fffef9;display:grid;transition:box-shadow .2s}
+#section-jouer .hub-card:hover{box-shadow:0 8px 26px #18352d18}
+#section-jouer .hub-card:first-child{grid-row:span 2;background:radial-gradient(ellipse at 75% 90%,#326652,transparent 58%),#113d33;border:0}
+#hub-main #section-jouer .menu-card{display:flex;flex-direction:column;justify-content:center;padding:24px 28px}
+#hub-main #section-jouer h3{font:700 25px/1.2 Georgia,serif;letter-spacing:-.7px}
+#section-jouer svg{width:30px;height:30px;fill:none;stroke:#27775d;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:12px}
+#section-jouer .hub-card:last-child svg{stroke:#b56224}
+#hub-main #section-jouer .hub-card:first-child .menu-card{padding:40px 5%;min-height:320px;background:none!important;align-items:flex-start;color:white}
+#hub-main #section-jouer .hub-card:first-child h3{font:normal clamp(40px,4.2vw,64px)/1.08 Georgia,serif;color:#fffdf1;letter-spacing:-2px;margin:16px 0}
+#hub-main #section-jouer .hub-card:first-child p{color:#d5e7db;width:46%;font-size:16px}
+#hub-main #section-jouer .hub-card:first-child .menu-card:after{display:none}
+.kicker{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#b3dacc;font-weight:700}
+.play{display:flex;align-items:center;gap:22px;border-radius:10px;background:var(--gold);color:#18362c;font-weight:700;padding:12px 20px;margin-top:26px}
+.play b{font-size:22px;line-height:1}
+.hub-card:hover .play{background:#ffe5a7}
+.opening{position:absolute;right:-3%;width:48%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);transform:rotate(-10deg);border:7px solid #e8dfbf;box-shadow:0 12px 0 #857c60,0 30px 60px #06191177;border-radius:6px;transition:transform .35s}
+.opening span{background:#f9ebce center/93% no-repeat}
+.opening .dark{background-color:#86ab89}
+.opening .last{background-color:#edc65d}
+#section-jouer a:hover .opening{transform:rotate(-7deg) translateX(-6px)}
+.directory{margin:36px 0 14px;gap:18px;justify-content:space-between;scroll-margin-top:16px}
+.directory h2{font:normal 34px Georgia,serif;letter-spacing:-1px}
+#hub-search-bar{position:relative;inset:auto;margin:0;background:none;border:0;padding:0;backdrop-filter:none;box-shadow:none;width:min(410px,44%)}
+#hub-search-bar .hub-search-field{width:100%;flex:1}
+#hub-search-bar label,.club:not(.filtering) #hub-search-count{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#hub-search-input{width:100%;background:#fffef9;color:#16382d;border:1px solid #bdc9bc;font-size:15px;border-radius:12px}
+#hub-search-count{position:absolute;right:0;top:55px;color:var(--muted)}
+#hub-search-suggestions{color:white}
+.shelf,.academy-links{gap:26px;flex-wrap:wrap}
+.shelf{border-bottom:1px solid #c8d1c7;margin-bottom:20px}
+.shelf a{padding:12px 0;border-bottom:3px solid transparent;font-weight:600;color:var(--muted)}
+.shelf a[aria-current],.shelf a:hover{color:#136248;border-color:#136248}
+.ready:not(.filtering) #hub-main .hub-section:not(#section-jouer,.current){display:none}
+#hub-main .hub-section>details>details,.academy-about{padding:0;background:#fffef9;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:12px 0}
+#hub-main .hub-folder>summary{padding:16px 20px;margin:0;color:var(--ink);font-size:18px;letter-spacing:-.2px;gap:10px}
+#hub-main summary:after{content:"+";margin-left:auto;font:23px Georgia}
+#hub-main details[open]>summary:after{content:"−"}
+#hub-main .hub-folder-count{background:#e5eee5;color:#365849;border:0;padding:3px 8px;font-size:13px}
+#hub-main .hub-section:not(#section-jouer) .menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#hub-main .hub-section:not(#section-jouer) .hub-card{border-top:1px solid var(--line);border-right:1px solid var(--line)}
+#hub-main .hub-section:not(#section-jouer) .menu-card{height:100%}
+#hub-main #section-legendaires .menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#hub-main #section-legendaires .menu-card.hub-card{height:auto}
+#section-legendaires .academy-links{justify-content:center;color:#235e48;font-weight:600}
+#hub-main .footer,#hub-main .footer a,#hub-main .footer strong{background:none;color:var(--muted);border:0}
+.footer .academy-links{justify-content:center;margin:15px}
+.academy-about .purpose-panel{background:#123a33;color:white;margin:0}
+#hub-main .academy-about{margin-top:30px}
+.filtering .shelf{visibility:hidden}
+.filtering #hub-main #section-jouer .menu-grid{grid-template-columns:1fr}
+.filtering #section-jouer .hub-card:first-child{grid-row:auto}
+.filtering .opening{display:none}
+.filtering #hub-main #section-jouer .hub-card:first-child p{width:100%}
+@media(max-width:980px){
+  .mast nav{display:none}
+  #hub-main #section-jouer .menu-grid{grid-template-columns:1fr 1fr}
+  #section-jouer .hub-card:first-child{grid-column:span 2}
+  #hub-main .hub-section:not(#section-jouer) .menu-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:680px){
+  #hub-main{padding:16px 0}
+  #hub-main #section-jouer .menu-grid{gap:10px}
+  #hub-main #section-jouer .hub-card:first-child .menu-card{min-height:258px;padding:24px 18px}
+  #hub-main #section-jouer .hub-card:first-child h3{font-size:clamp(30px,7vw,39px);letter-spacing:-1px;margin:12px 0}
+  #hub-main #section-jouer .hub-card:first-child p{font-size:14px;width:62%}
+  .kicker{font-size:10px}
+  .play{font-size:14px;padding:11px 13px;gap:10px;margin-top:18px}
+  .opening{width:64%;right:-30%;border-width:4px}
+  #hub-main #section-jouer .menu-card{padding:16px;justify-content:flex-start}
+  #hub-main #section-jouer h3{font-size:20px}
+  #hub-main #section-jouer .menu-card p{font-size:14px}
+  #section-jouer .hub-card{border-radius:14px}
+  #hub-main #section-jouer .menu-card:after{top:12px;right:13px}
+  .directory{display:block;margin-top:25px}
+  .directory h2{font-size:27px;margin-bottom:12px}
+  #hub-search-bar{width:100%}
+  .shelf{gap:0;justify-content:space-between;font-size:clamp(11px,3.55vw,15px);margin-bottom:13px}
+  .shelf a{padding:8px 0}
+  #hub-main .hub-section:not(#section-jouer) .menu-grid,#hub-main #section-legendaires .menu-grid{grid-template-columns:1fr}
+  #hub-main .hub-folder>summary{font-size:16px;padding:13px 15px}
+  #hub-main .menu-card{padding:14px 40px 14px 15px}
+  .academy-links{gap:12px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.opening{transition:none!important}}
+
+@media(max-width:365px){
+  .opening{right:-35%}
+  #hub-main #section-jouer .hub-card:first-child h3{font-size:26px}
+  #hub-main #section-jouer .hub-card:first-child p{width:63%}
+  .play{font-size:13px;padding:10px}
+}
+#hub-main .hub-section>details>summary{display:flex}
+.ready #hub-main .hub-section>details>summary{display:none}
+#hub-main .hub-folder>summary{cursor:pointer;list-style:none}
+#hub-main .hub-folder>summary::-webkit-details-marker{display:none}

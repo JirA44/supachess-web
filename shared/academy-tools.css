@@ -1,0 +1,28 @@
+#accueil{background:#fffef9;border-bottom:1px solid var(--line)}
+.mast{width:min(1160px,92%);margin:auto;padding:0}
+.mast,.mast :is(h1,.brand) a,.mast nav,.tools,.directory,.shelf,.academy-links{display:flex;align-items:center}
+.mast{height:80px;gap:4vw}
+.mast :is(h1,.brand) a{gap:6px;font:700 29px Georgia,serif;letter-spacing:-1.3px}
+.mast :is(h1,.brand) img{background:#154f40;padding:4px;border-radius:12px}
+.mast nav{gap:25px;font-weight:600;font-size:15px}
+.mast nav a:hover,.academy-links a:hover{text-decoration:underline}
+.tools{margin-left:auto;gap:5px}
+#find-all,#settings summary{display:grid;place-items:center;cursor:pointer;width:40px;height:40px;border:none;background:none;color:var(--ink);border-radius:50%}
+#find-all:hover,#settings summary:hover{background:#e2eee4}
+#settings{position:relative}
+#settings .supachess-global-settings{position:absolute!important;inset:48px 0 auto auto!important;z-index:2000;min-width:215px;margin:0!important;padding:14px!important;background:#143a33;border-radius:14px;box-shadow:0 12px 40px #09262030}
+#account-slot .cn-auth-bar{position:static!important;margin:0 0 0 6px!important;padding:0!important;border:none;background:none;box-shadow:none}
+#account-slot .cn-auth-bar button{background:#e5eee5;color:#164537;border:0;padding:10px 15px;border-radius:9px;font-size:14px}
+.mast{--ink:#15372f;--line:#d6dcd2;color:var(--ink);font:16px/1.45 "Segoe UI",sans-serif}
+.mast a{color:inherit;text-decoration:none}
+#accueil{border-color:#d6dcd2}
+body .supachess-page-back{display:none!important}
+@media(max-width:980px){.mast nav{display:none}}
+@media(max-width:680px){
+  .mast{height:64px;gap:0}
+  .mast :is(h1,.brand) a{font-size:23px}
+  .mast :is(h1,.brand) img{width:32px;height:32px}
+  #account-slot .cn-auth-bar button{padding:9px;font-size:12px}
+  .tools{gap:0}
+  #settings .supachess-global-settings{right:-55px!important}
+}

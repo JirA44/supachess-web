@@ -415,20 +415,29 @@
         .activity-calendar-legend { display:flex; align-items:center; justify-content:flex-end; gap:5px; margin-top:8px; color:#aab5c0; font-size:.78rem; }
         .activity-calendar-legend .activity-day { width:10px; height:10px; }
 </style>
-    <link rel="stylesheet" href="shared/academy-nav.css">
+    <link rel="stylesheet" href="shared/academy-tools.css">
+    <link rel="stylesheet" href="shared/academy-nav.css?v=club1">
+    <script defer src="js/academy-tools.js"></script>
 </head>
-<body>
+<body class="analysis-page">
     <a class="skip-link" href="#tab-style">Aller au profil d’analyse</a>
+    <header id="accueil"><div class="academy-top"><div class="mast">
+      <div class="brand"><a href="index.html"><img src="assets/chess-pieces/wN.svg" alt="" width="42" height="42">SupaChess</a></div>
+      <nav aria-label="Navigation principale">
+        <a href="https://jira44.github.io/supachess/">Jouer</a>
+        <a href="PLAYER_ANALYSIS.html">Mon analyse</a>
+        <a href="TRAINING_TACTICS.html">Tactique</a>
+        <a href="index.html#section-legendaires">Parties légendaires</a>
+      </nav>
+      <div class="tools">
+        <details id="settings"><summary aria-label="Réglages et langue" title="Réglages et langue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></summary></details>
+        <div id="account-slot"></div>
+      </div>
+    </div></div></header>
     <div class="header">
-        <h1><span>SupaChess</span> | Analyse du Joueur</h1>
-        <nav class="header-nav" aria-label="Navigation principale">
-            <a href="https://jira44.github.io/supachess/" aria-label="Analyser une partie avec le Coach IA">Analyse de partie · Coach IA</a>
-            <a href="index.html">Accueil</a>
-            <a href="TRAINING_TACTICS.html">Tactique</a>
-            <a href="index.html#section-legendaires">Parties légendaires</a>
-        </nav>
+        <h1>Mon analyse</h1>
+        <p>Retrouve tes parties, évalue ton jeu et choisis les points à travailler.</p>
     </div>
-
     <section id="player-profile-status" class="card" role="status" aria-live="polite" style="max-width:1200px;margin:16px auto 0;color:#cbd5e1">Chargement des parties du profil…</section>
 
     <div class="tabs" role="tablist" aria-label="Sections d’analyse du joueur">
@@ -443,8 +452,9 @@
     <div class="tab-content active" id="tab-style" role="tabpanel" aria-labelledby="tab-btn-style">
         <p id="selected-games-diagnostic-result" hidden role="status" aria-live="polite" style="margin:0 0 14px;padding:12px 14px;border:1px solid #38bdf8;border-radius:10px;background:#082638;color:#e6f7ff;"></p>
         <p id="level-diagnostic-result" hidden role="status" aria-live="polite" style="margin:0 0 14px;padding:12px 14px;border:1px solid #38bdf8;border-radius:10px;background:#082638;color:#e6f7ff;"></p>
-        <div class="card" id="profile-game-selection-card">
-            <h3>Parties prises en compte dans ton profil</h3>
+        <div class="report-actions"><button type="button" class="profile-diagnostic-button" onclick="launchUnaidedLevelDiagnostic()">Diagnostic sans aide</button><a href="https://jira44.github.io/supachess/">Jouer une partie →</a></div>
+        <details class="card" id="profile-game-selection-card">
+            <summary>Choisir les parties du profil</summary>
             <p id="profile-selection-summary" class="analysis-selection-summary" aria-live="polite">Chargement des parties analysables…</p>
             <div id="profile-games-selection-list" class="profile-games-selection-list" aria-label="Choisir les parties du profil"></div>
             <div class="analysis-selection-actions">
@@ -459,7 +469,7 @@
                 <p id="profile-batch-analysis-status" role="status" aria-live="polite" style="margin:8px 0 0;color:#cbd5e1;"></p>
             </div>
             <p style="margin:10px 0 0;color:#aab5c0;font-size:.82rem;">Par défaut, seules les parties confirmées sans aides alimentent le profil. Les choix manuels restent enregistrés. La période « Tout l’historique » et la limite « 0 = toutes » incluent toutes les parties analysables du joueur.</p>
-        </div>
+        </details>
         <div id="no-data-style" class="no-data" style="display:none;">
             <div class="icon">♟</div>
             <h3 id="no-data-style-title">Pas encore de coups classés pour établir le profil</h3>
@@ -1341,7 +1351,10 @@ function launchUnaidedLevelDiagnostic() {
     if (selectionStatus) selectionStatus.textContent = summary;
     if (!selectedUnaided.length) {
         const previous = document.getElementById('level-diagnostic-result');
-        if (previous) previous.hidden = true;
+        if (previous) {
+            previous.hidden = false;
+            previous.textContent = summary + ' Ouvre la sélection pour analyser tes parties enregistrées.';
+        }
         return false;
     }
     resetProfileScopeToAll();
@@ -3180,10 +3193,17 @@ function updateProfileStatus(data) {
         (Number(sources.legacy) || 0) + ' entrées d’historique ancien, plus ' +
         (Number(sources.reviewed) || importedCount) + ' entrées PGN analysées';
     const rejected = (Number(sources.rejectedPlayed) || 0) + (Number(sources.rejectedReviewed) || 0);
-    status.textContent = name + connection + ' · Sur cet appareil : ' + playedCount + ' partie(s) jouée(s), ' +
-        gradedCount + ' avec des coups classés, ' + importedCount + ' PGN analysé(s). Sources fusionnées : ' +
-        sourceSummary + (rejected ? ' · ' + rejected + ' entrée(s) illisible(s) ignorée(s)' : '') +
-        '. Les parties locales restent disponibles sans connexion.';
+    const session = user ? name + connection : 'Sur cet appareil';
+    status.textContent = session + ' · ' + playedCount + (playedCount === 1 ? ' partie' : ' parties') +
+        ' · ' + gradedCount + ' avec notes · ' + importedCount + ' PGN';
+    if (rejected) status.append(' · ' + rejected + ' entrée(s) illisible(s) ignorée(s)');
+    if (playedCount || importedCount || rejected) {
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = 'Détail des sources';
+        details.append(summary, sourceSummary + '. Les parties locales restent disponibles sans connexion.');
+        status.append(details);
+    }
 }
 function openProfileGameInCoach(index) {
     const game = allGames[index];

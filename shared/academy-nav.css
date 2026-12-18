@@ -1,65 +1,81 @@
-.academy-links, .header .header-nav, .header .hub-nav {
-  display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center;
+body.practice-page,body.analysis-page{background:#f5f4ed;color:#173c33;margin:0;padding:0;font:16px/1.45 "Segoe UI",sans-serif}
+body [hidden]{display:none!important}
+body .container,.analysis-page :where(.header,.tabs,#player-profile-status,.tab-content){width:min(1160px,92%);max-width:1160px!important;margin:auto;padding:0}
+body .header{display:block;background:none;padding:30px 0 22px;text-align:left;box-shadow:none;border:0;margin:0 auto}
+body .header h1{font:normal clamp(32px,4vw,48px)/1.14 Georgia,serif;letter-spacing:-1px;margin:0 0 8px;color:#15372f}
+body .header p{font-size:16px;color:#536960}
+body .tabs,.shortcuts{display:flex;align-items:center;gap:24px;overflow-x:auto;background:none;border-bottom:1px solid #c8d1c7;margin:0 auto 20px;scroll-margin-top:12px}
+body .tabs .tab,.shortcuts a{display:block;text-decoration:none;padding:12px 0;white-space:nowrap;color:#52675f;border:0;border-bottom:3px solid transparent;font:600 16px "Segoe UI",sans-serif;background:none}
+body .tabs .tab.active,.shortcuts a[aria-current],.shortcuts a:hover,body .tabs .tab:hover{color:#136248;border-color:#136248}
+body .stats-row{display:grid;grid-template-columns:repeat(4,1fr);background:#123d33;color:white;border:0;border-radius:16px;padding:16px 0;gap:0;margin-bottom:10px}
+.stats-row .stat-card{padding:0 8px;background:none;border:none;border-radius:0;text-align:center;border-right:1px solid #ffffff36}
+.stats-row .stat-card:last-child{border:0}
+body .stats-row .num{font:bold 30px Georgia,serif;color:#ffdc91!important}
+body .stat-card .lbl{font-size:14px;opacity:1;color:#dfede6}
+body .progress-bar-bg{background:#d7dfd7;height:5px}
+body .progress-bar-fill{background:#307659}
+#practice .board-theme-bar,#practice .difficulty-filter{display:inline-flex;flex-wrap:wrap;width:auto;gap:10px;justify-content:start;padding:0;margin:0 22px 14px 0;align-items:center;background:none;border:none;color:#18362c}
+#practice select{background:#fffef9;color:#16382d;border:1px solid #bbc9bc;border-radius:9px;padding:10px;font:inherit;max-width:100%}
+#practice select option{background:white;color:#173c33}
+#practice label{color:#173c33}
+#board-theme-hint{display:none}
+#theme-tabs{justify-content:start;gap:8px;margin-bottom:16px}
+#theme-tabs .theme-tab{display:flex;gap:5px;align-items:center;justify-content:center;min-height:44px;background:#fffef9;color:#274638;border:1px solid #ced8cd;border-radius:10px;font-size:15px;padding:8px 13px}
+#theme-tabs .theme-tab.active,#theme-tabs .theme-tab:hover{background:#15523f;color:white;border-color:#15523f}
+#generated-puzzles-status{color:#52675f;text-align:left!important;font-size:14px}
+#generated-puzzles-status+p{text-align:left!important}
+#generated-puzzles-status+p a{display:inline-block;background:none;color:#145740;border:0;padding:0;font-size:15px}
+#puzzle-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,295px),1fr))}
+#puzzle-grid .pz-card{background:#fffef9;border:1px solid #cdd7cb;color:#173b33;box-shadow:none}
+#puzzle-grid .pz-card:hover,#puzzle-grid .pz-card.solved{border-color:#258062;background:#edf6ed}
+#puzzle-grid .pz-title{color:#173b33;font-size:18px}
+#puzzle-grid .pz-rating{background:#f5e8ca;color:#694310}
+#puzzle-grid .pz-theme-badge{background:#e5f0e5;color:#204e38;border:0}
+body .puzzle-challenge,.analysis-page .tab-content{background:#102e2a;color:#f5faf5;border-radius:16px;border:0;padding:24px;margin-bottom:30px}
+.analysis-page #player-profile-status{background:#e5ede1;color:#274638!important;border:0;padding:12px 16px;margin:0 auto 14px!important;font-size:14px}
+.analysis-page .tab-content .card{background:#173932;border:1px solid #345951;box-shadow:none}
+.analysis-page .tab-content .card h3{color:#f9f4e3}
+.report-actions{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin-bottom:18px}
+.report-actions a{color:#fff;text-decoration:none}
+.report-actions .profile-diagnostic-button{background:#ffd47d;color:#19392f;border:none;border-radius:10px;padding:12px 18px;font:600 16px "Segoe UI",sans-serif;cursor:pointer}
+#profile-game-selection-card summary{cursor:pointer;font-weight:600}
+#profile-game-selection-card[open] summary{margin-bottom:15px}
+.analysis-page .tab-content .no-data{padding:32px 16px;color:#d0e7dc}
+.analysis-page .tab-content .analysis-selection-actions button{background:#214d42;color:white;border:1px solid #60897b}
+body :focus-visible{outline:3px solid #e6ad50;outline-offset:2px}
+@media(max-width:980px){
+  .academy-top .mast{flex-wrap:wrap;height:auto;padding:12px 0;gap:8px}
+  .academy-top .mast nav{display:flex;order:3;flex-basis:100%;gap:15px;overflow:auto;white-space:nowrap;font-size:14px;padding-top:6px}
 }
-.academy-links { margin: 0 auto 22px; }
-.academy-links a, .header .header-nav a, .header .hub-nav a {
-  display:inline-flex; align-items:center; justify-content:center; min-height:44px;
-  padding:8px 16px; border:1px solid #536781; border-radius:12px;
-  color:#e7f2ff; background:#16283f; text-decoration:none; font-size:.96rem; font-weight:600;
+@media(max-width:650px){
+  .academy-top .mast nav{font-size:13px;gap:11px;justify-content:space-between}
+  .academy-top .mast nav a:last-child{white-space:normal;text-align:center}
+  body .header{padding:20px 0 14px}
+  .analysis-page .header{padding-top:20px;padding-bottom:14px}
+  body .header p{font-size:14px}
+  body .tabs,.shortcuts{gap:16px}
+  body .tabs .tab,.shortcuts a{font-size:14px}
+  .stats-row .stat-card{padding:0 2px;min-width:0}
+  body .stats-row .num{font-size:22px}
+  body .stat-card .lbl{font-size:12px}
+  #theme-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #theme-tabs .theme-tab{font-size:13px;padding:6px 3px}
+  #practice .board-theme-bar,#practice .difficulty-filter{margin-right:0;font-size:14px}
+  body .puzzle-challenge,.analysis-page .tab-content{padding:14px}
+  .analysis-page .grid-2,.analysis-page .grid-3{grid-template-columns:1fr}
 }
-.shortcuts a:first-child, .header .hub-nav a:first-child { background:#f6cb65; color:#172134; border-color:#ffd77c; }
-.academy-links a:hover, .header .header-nav a:hover, .header .hub-nav a:hover { background:#27476b; color:white; }
-:is(.academy-links,.header-nav,.hub-nav) a:focus-visible { outline:3px solid #74d7fd; outline-offset:3px; }
-:is(.hub-section,#accueil,#section-legendaires details,#puzzles,#challenge-title,#puzzle-elo-title) {
-  scroll-margin-top:var(--academy-offset,84px);
-}
-#section-legendaires .menu-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:16px; }
-#section-legendaires .hub-card { min-width:0; }
-#section-legendaires .menu-card {
-  display:flex; flex-direction:column; align-items:flex-start; text-align:left;
-  height:100%; padding:20px; border:1px solid #3b506b!important; background:#142138!important;
-}
-#section-legendaires .menu-card .icon { font-size:1.75rem; margin-bottom:12px; }
-#section-legendaires .menu-card h3 { font-size:1.18rem; line-height:1.35; color:#f8e4ae; }
-#section-legendaires .menu-card p { color:#d5e0ef; line-height:1.5; margin:8px 0 18px; }
-#section-legendaires .menu-card .badge { margin-top:auto; }
-#section-legendaires .hub-card:is(:hover,:focus-visible) .menu-card { border-color:#f6cb65!important; background:#1b3050!important; }
-#section-legendaires > details > summary [data-hub-folder-count] { display:none; }
-@media(max-width:640px) {
-  .academy-links a, .header .header-nav a, .header .hub-nav a { flex:1 1 40%; font-size:.88rem; padding:8px; text-align:center; }
-  .hub-section .hub-folder { padding:10px; }
-  #section-legendaires .hub-folder-title { font-size:1.1rem; }
-  #section-legendaires .menu-card { padding:15px; }
-}
-#accueil { padding:clamp(16px,3vw,34px); margin-bottom:22px; background:#101f36; }
-#accueil h1 { font-size:clamp(1.65rem,3.8vw,3rem); color:#f6f9ff; background:none; -webkit-text-fill-color:currentColor; text-shadow:none; line-height:1.16; }
-#accueil .subtitle { font-size:1.05rem; line-height:1.5; color:#c8d6ed; }
-.hub-section .menu-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr)); gap:16px; margin-bottom:18px; }
-.hub-section .hub-card { min-width:0; text-decoration:none; }
-.hub-section .menu-card {
-  height:100%; padding:20px; box-shadow:none!important; border:1px solid #3b506b!important;
-  background:#142138!important; display:flex; flex-direction:column; align-items:flex-start;
-}
-.hub-section .menu-card .icon { font-size:1.65rem; margin-bottom:12px; }
-.hub-section .menu-card h3 { font-size:1.17rem; margin-bottom:4px; color:#ffe2a1; }
-.hub-section .menu-card p { color:#d5e0ef; line-height:1.5; margin:4px 0 12px; }
-.hub-section .menu-card .badge { margin-top:auto; }
-.hub-section .hub-card:is(:hover,:focus-visible) .menu-card { transform:translateY(-2px); border-color:#f6cb65!important; background:#1b3050!important; }
-.hub-section > details > summary [data-hub-folder-count] { display:none; }
-#section-jouer [data-hub-module="supachess-trainer"] .menu-card { background:#103338!important; border-color:#51b8aa!important; }
-#section-jouer .badge, #section-academie .badge { display:none; }
-#generated-puzzles-status + p a { display:inline-block; line-height:1.5; }
-@media(max-width:640px) {
-  #theme-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
-  #theme-tabs .theme-tab { font-size:.86rem; padding:8px 4px; min-height:46px; border-radius:12px; }
-  #hub-search-bar { gap:6px; padding:10px 14px; }
-  #hub-search-bar .hub-search-field { flex-basis:100%; padding-right:96px; }
-  #hub-search-count { position:absolute; right:0; top:-23px; font-size:.76rem; }
-  #hub-search-input { padding:9px 10px; }
-  #hub-main .hub-folder-title { font-size:1.05rem; }
-  #hub-main .hub-folder > summary { gap:6px; }
-  #hub-main .menu-card { padding:16px; }
-}
-@media(prefers-reduced-motion:reduce) {
-  .hub-section .menu-card, .hub-section .menu-card::before { transition:none; transform:none!important; }
+
+.analysis-page .header{margin:0 auto}
+.analysis-page .tab-content{margin:0 auto 30px}
+.analysis-page .tabs{margin:0 auto 16px}
+#player-profile-status summary{cursor:pointer;text-decoration:underline}
+.analysis-page #profile-game-selection-card{padding:14px 18px}
+.analysis-page .tab-content .no-data .icon{font-size:38px;margin-bottom:8px}
+@media(max-width:680px){
+  .analysis-page .tabs{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center}
+  .analysis-page .tabs .tab{padding:9px 0}
+  .analysis-page .tab-content{padding:14px}
+  .analysis-page .report-actions{gap:12px;font-size:14px}
+  .report-actions .profile-diagnostic-button{font-size:14px;padding:12px}
+  .analysis-page .header{padding:18px 0 12px}
 }

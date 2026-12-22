@@ -137,10 +137,17 @@ a{color:#b9d5ff}.page{max-width:1200px;margin:auto;padding:20px}.back{display:in
 </div>
 <strong>Thèmes</strong><p class="muted">Laisse tout désactivé pour inclure tous les thèmes présents dans les exercices chargés. Chaque pastille affiche le nombre d’exercices correspondants ; clique pour activer ou désactiver un filtre.</p>
 <div id="custom-theme-options" class="chips chips-scroll"></div><strong>Phases de jeu</strong><p class="muted">Les phases suivent l’ordre ouverture → milieu de partie → finale. Active une phase pour filtrer les exercices personnalisés.</p><div id="custom-phase-options" class="chips"></div>
-<div class="actions"><button id="start-custom-problem" class="btn">C’est parti !</button></div>
+<div class="actions"><button id="start-custom-problem" class="btn">C’est parti !</button><button id="reset-custom-filters" class="btn secondary" type="button">Réinitialiser les filtres</button><span id="custom-match-count" class="badge" role="status">0 exercice correspondant</span></div>
 <div class="bank-loading" id="custom-bank-loading"><span class="spinner" aria-hidden="true"></span><span class="skeleton" style="width:150px" aria-hidden="true"></span><span class="skeleton" style="width:96px" aria-hidden="true"></span><span class="muted">Chargement de la banque de puzzles tactiques…</span></div>
 <div class="bank-error" id="custom-bank-error" hidden><strong>Chargement impossible.</strong> <span id="custom-bank-error-message">La banque de puzzles tactiques n’a pas pu être chargée.</span><div class="actions"><button type="button" class="btn secondary" id="custom-bank-retry">Réessayer</button></div></div>
 <p id="custom-problem-status" class="status" role="status" aria-live="polite"></p></div>
+<div class="custom-problems" id="comptes-panel" style="border-color:rgba(125,184,255,.35);background:rgba(125,184,255,.045)"><h3>Comptes inscrits</h3>
+<p class="muted">Liste des comptes enregistrés sur SupaChess (classement et recherche communautaires). La liste nécessite une connexion : la règle Firestore n’autorise la lecture des profils qu’aux comptes connectés. Aucune donnée n’est modifiée : lecture seule.</p>
+<div id="comptes-state" class="status" role="status" aria-live="polite">Chargement de l’authentification…</div>
+<div class="actions" id="comptes-actions"><button id="comptes-login" class="btn" type="button" hidden>Se connecter avec Google</button><button id="comptes-refresh" class="btn secondary" type="button" hidden>Actualiser la liste</button></div>
+<div id="comptes-count" class="muted" style="margin-top:8px"></div>
+<div id="comptes-list" class="results" style="margin-top:8px"></div>
+</div>
 <div id="defense-play" class="study-grid hidden"><div><h3 id="defense-title" class="hidden"></h3><div id="defense-board" class="board" role="grid" aria-label="Échiquier du puzzle de défense"></div><div class="move-controls"><button id="defense-reset" class="btn secondary">Recommencer ce puzzle</button><button id="defense-next" class="btn">Puzzle suivant →</button></div></div><div><p id="defense-prompt" class="summary"></p><p id="defense-feedback" class="status" aria-live="polite"></p><div id="defense-moves" class="moves"></div></div></div>
 </section>
 </div>
@@ -377,7 +384,9 @@ function renderCustomProblemOptions(){
  const order=["opening","middlegame","endgame"],labels={opening:"Ouverture",middlegame:"Milieu de partie",endgame:"Finale"};
  phaseRoot.innerHTML=order.filter(phase=>phaseCounts.has(phase)).map(phase=>'<button type="button" class="chip" data-value="'+phase+'" aria-pressed="'+(customPhaseSelection.has(phase)?"true":"false")+'">'+labels[phase]+' <span class="chip-count">'+phaseCounts.get(phase)+'</span></button>').join("")||"<em>Aucune phase disponible.</em>";
 }
-function filterCustomProblems(){const min=document.getElementById("custom-elo-min"),max=document.getElementById("custom-elo-max");customBankVisibleCount=12;if(min&&max&&Number(min.value)>Number(max.value)){document.getElementById("custom-problem-status").textContent="La cote minimum doit être inférieure ou égale à la cote maximum.";renderDefensePuzzleList();return;}renderCustomProblemOptions();renderDefensePuzzleList();const count=defensePuzzles.filter(p=>p.source==="training"&&customPuzzleMatches(p)).length,generated=defensePuzzles.filter(p=>p.source!=="training"&&customPuzzleThemeMatches(p)).length,ratings=tacticalTrainingPuzzles.map(p=>Number(p.rating)).filter(Number.isFinite),high=ratings.length?Math.max(...ratings):null;document.getElementById("custom-problem-status").textContent=count+" puzzle(s) de la banque correspondent aux filtres · "+generated+" puzzle(s) Stockfish généré(s) affichés séparément sans Elo de difficulté étalonné."+(high!==null?" Cote maximale enregistrée dans la banque : "+high+"; les cotes sont indicatives, pas un Elo FIDE.":"");}
+function filterCustomProblems(){const min=document.getElementById("custom-elo-min"),max=document.getElementById("custom-elo-max");customBankVisibleCount=12;if(min&&max&&Number(min.value)>Number(max.value)){document.getElementById("custom-problem-status").textContent="La cote minimum doit être inférieure ou égale à la cote maximum.";updateCustomMatchCount(0,0);renderDefensePuzzleList();return;}renderCustomProblemOptions();renderDefensePuzzleList();const count=defensePuzzles.filter(p=>p.source==="training"&&customPuzzleMatches(p)).length,generated=defensePuzzles.filter(p=>p.source!=="training"&&customPuzzleThemeMatches(p)).length,ratings=tacticalTrainingPuzzles.map(p=>Number(p.rating)).filter(Number.isFinite),high=ratings.length?Math.max(...ratings):null;updateCustomMatchCount(count,generated);document.getElementById("custom-problem-status").textContent=count+" puzzle(s) de la banque correspondent aux filtres · "+generated+" puzzle(s) Stockfish généré(s) affichés séparément sans Elo de difficulté étalonné."+(high!==null?" Cote maximale enregistrée dans la banque : "+high+"; les cotes sont indicatives, pas un Elo FIDE.":"");}
+function updateCustomMatchCount(bank,generated){const el=document.getElementById("custom-match-count");if(!el)return;const total=bank+generated;el.textContent=total+" exercice"+(total>1?"s":"")+" correspond"+(total>1?"ants":"ant");}
+function resetCustomFilters(){document.getElementById("custom-elo-min").value=400;document.getElementById("custom-elo-max").value=3000;customThemeSelection.clear();customPhaseSelection.clear();renderCustomProblemOptions();filterCustomProblems();}
 function customPhaseRank(phase){return ({opening:0,middlegame:1,endgame:2})[phase]??3;}
 function getOrderedCustomMatches(){return defensePuzzles.map((p,i)=>({p,i})).filter(x=>customPuzzleMatches(x.p)).sort((a,b)=>customPhaseRank(a.p.phase)-customPhaseRank(b.p.phase)||Number(a.p.rating)-Number(b.p.rating)||String(a.p.id).localeCompare(String(b.p.id)));}
 function showCustomPuzzle(chosen,prefix,scroll=true){const phase=window.SupaPuzzleRating.phaseLabel(chosen.p.phase);selectDefensePuzzle(chosen.i);document.getElementById("custom-problem-status").textContent=prefix+" · "+phase+" · Elo puzzle estimé "+chosen.p.rating+" (provisoire) · "+chosen.p.themes.map(tag=>TACTICAL_THEME_LABELS[tag]||tag).join(" / ")+". Entraînement libre, classement inchangé.";if(scroll)document.getElementById("defense-play").scrollIntoView({behavior:"smooth",block:"center"});}
@@ -499,6 +508,7 @@ document.getElementById("custom-theme-options").addEventListener("click",event=>
 document.getElementById("custom-phase-options").addEventListener("click",event=>{const chip=event.target.closest(".chip");if(!chip)return;const value=chip.dataset.value;if(customPhaseSelection.has(value))customPhaseSelection.delete(value);else customPhaseSelection.add(value);filterCustomProblems();});
 document.getElementById("custom-bank-retry").addEventListener("click",()=>{loadTacticalPuzzleBank();});
 document.getElementById("start-custom-problem").addEventListener("click",startCustomProblem);
+document.getElementById("reset-custom-filters").addEventListener("click",resetCustomFilters);
 restoreGeneratedGames();
 restoreDefensePuzzles();
 loadTacticalPuzzleBank();
@@ -601,6 +611,76 @@ async function downloadEngineAsset(url){
  document.getElementById("engine-auto-init").addEventListener("click",autoInitDefaultEngine);
  if(new URLSearchParams(location.search).get("autoengine")==="1")setTimeout(autoInitDefaultEngine,400);
  for(const id of ["engine-js","engine-wasm","engine-nnue"])document.getElementById(id).addEventListener("change",()=>{resetEngineForSelection();const js=document.getElementById("engine-js").files[0],wasm=document.getElementById("engine-wasm").files[0];if(!js||!wasm){status("Sélectionne les fichiers JS et WASM "+selectedEngineBuild().label+".");return;}try{const {build}=validateEngineFiles();status(STOCKFISH_RELEASES[selectedEngineVersion()]?"Fichiers officiels Stockfish "+selectedEngineVersion()+" "+build.label+" vérifiés par taille. Tu peux générer.":"Fichiers Stockfish "+selectedEngineVersion()+" sélectionnés; l’identifiant UCI sera contrôlé au démarrage.");}catch(error){status(error.message);}});
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+"use strict";
+var FIREBASE_CONFIG={apiKey:"AIzaSyA8duVGo5Vgzn7VXyDTJcdkvThVElYmTss",authDomain:"chessnova.firebaseapp.com",projectId:"chessnova",messagingSenderId:"260734552934",appId:"1:260734552934:web:c2bf0995c1dd72d87896a7"};
+var db=null,auth=null;
+var stateEl=document.getElementById("comptes-state"),actionsEl=document.getElementById("comptes-actions"),loginBtn=document.getElementById("comptes-login"),refreshBtn=document.getElementById("comptes-refresh"),countEl=document.getElementById("comptes-count"),listEl=document.getElementById("comptes-list");
+function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function fmtDate(v){try{if(v&&typeof v.toDate==="function")return v.toDate().toISOString().slice(0,10);}catch(_e){}return "—";}
+function setState(text){if(stateEl)stateEl.textContent=text;}
+function setBusy(busy){loginBtn.hidden=busy||!!auth&&!!auth.currentUser;refreshBtn.hidden=busy||!auth||!auth.currentUser;}
+function afficherComptes(users,total){
+  countEl.textContent=total!=null?("Comptes inscrits (compteur global) : "+total+" — "+users.length+" profil(s) affiché(s) (100 max)."):"";
+  if(!users.length){listEl.innerHTML='<p class="muted">Aucun profil trouvé.</p>';return;}
+  listEl.innerHTML=users.map(function(u){
+    var stats=u.stats||{},puz=stats.puzzle||{};
+    return '<div class="candidate"><strong>'+esc(u.displayName||("Joueur "+u.uid.slice(0,6)))+'</strong>'+
+      '<small>Inscrit : '+fmtDate(u.createdAt)+" · Parties : "+esc(u.totalGames!=null?u.totalGames:0)+" · Puzzle : "+esc(puz.rating!=null?puz.rating:"—")+" Elo</small></div>";
+  }).join("");
+}
+function chargerComptes(){
+  if(!db){setState("Firestore indisponible : la liste des comptes ne peut pas être chargée.");return;}
+  setState("Chargement des comptes inscrits…");
+  var total=null;
+  db.collection("site_stats").doc("counters").get().then(function(doc){if(doc.exists)total=doc.data().registered_users;}).catch(function(){});
+  db.collection("users").orderBy("createdAt","desc").limit(100).get().then(function(snap){
+    var users=[];
+    snap.forEach(function(doc){var d=doc.data();d.uid=d.uid||doc.id;users.push(d);});
+    setTimeout(function(){afficherComptes(users,total);},300);
+    setState(users.length+" compte(s) affiché(s).");
+    setBusy(false);
+  }).catch(function(err){
+    setState("Liste indisponible ("+(err&&err.code?err.code:"erreur")+") : il faut être connecté et la règle Firestore autorise la lecture aux comptes connectés seulement.");
+    setBusy(false);
+  });
+}
+function initComptes(){
+  if(typeof firebase==="undefined"){setState("SDK Firebase non chargé : liste des comptes indisponible hors ligne.");return;}
+  try{
+    try{firebase.app();}catch(_e){firebase.initializeApp(FIREBASE_CONFIG);}
+    auth=firebase.auth();
+    if(firebase.firestore){try{db=firebase.firestore();}catch(e){db=null;}}
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
+    auth.onAuthStateChanged(function(user){
+      setBusy(false);
+      if(user){
+        setState("Connecté : "+(user.displayName||user.email||user.uid)+".");
+        chargerComptes();
+      } else {
+        setState("Non connecté : la liste des comptes inscrits nécessite une connexion (lecture protégée).");
+      }
+    });
+    loginBtn.addEventListener("click",function(){
+      var provider=new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider).catch(function(err){
+        if(err&&err.code==="auth/popup-blocked")auth.signInWithRedirect(provider);
+        else setState("Connexion impossible : "+(err&&err.message?err.message:"erreur"));
+      });
+    });
+    refreshBtn.addEventListener("click",chargerComptes);
+    setBusy(false);
+  }catch(e){
+    setState("Initialisation impossible : "+e.message);
+  }
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initComptes);else initComptes();
+})();
 </script>
 <script defer src="shared/site-global-v1.13.14801.js?v=1.13.14801"></script>
 </body></html>

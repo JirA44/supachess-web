@@ -40,6 +40,24 @@ test('moins de 8 coups dans un domaine = pas d’Elo inventé', () => {
   assert.equal(report.totals.moves, 1);
 });
 
+test('le nom moteur déjà suffixé Elo n’est pas dupliqué', () => {
+  const storage = memoryStorage({
+    supachess_games: JSON.stringify([{
+      id: 'g3',
+      date: '2026-12-23',
+      userColor: 'w',
+      engineName: 'Stockfish 19 1320 Elo',
+      stockfishSettingElo: 1320,
+      stockfishRatingEstimate: 1290,
+      moveGrades: [
+        { color: 'w', ply: 1, san: 'e4', category: 'best', fenBefore: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', lossCp: 0 }
+      ]
+    }])
+  });
+  const report = api.overview(storage);
+  assert.equal(report.collected.rows[0].opponent, 'Stockfish 19 1320 Elo');
+});
+
 test('8 coups d’ouverture + estimation enregistrée = Elo de domaine réel', () => {
   const grades = [];
   for (let i = 1; i <= 8; i++) {

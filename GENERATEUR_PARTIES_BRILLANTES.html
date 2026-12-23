@@ -638,7 +638,7 @@ function mergeNamed(target, uid, name, extra){
   if(!nick&&!allowUnnamed)return;
   var key=uid||(nick?nick.toLocaleLowerCase():"");
   if(!key)return;
-  var label=nick||("Sans pseudo public · "+String(uid||"").slice(0,6));
+  var label=nick||("Sans pseudo public · "+String(uid||"").slice(0,10));
   if(!target[key])target[key]={uid:uid||"",displayName:label,unnamed:!nick,createdAt:extra&&extra.createdAt,totalGames:extra&&extra.totalGames,puzzle:extra&&extra.puzzle,source:extra&&extra.source||"profil"};
   else if(nick&&target[key].unnamed){target[key].displayName=nick;target[key].unnamed=false;target[key].source=extra&&extra.source||target[key].source;}
 }

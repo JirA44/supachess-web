@@ -15,8 +15,9 @@ html[data-site-theme="dark"] body.club {
   background: radial-gradient(circle at 18% 8%, #0d1d59 0%, #071433 42%, #020106 100%) !important;
   color: #f5f7fb !important;
 }
+html[data-site-theme="dark"] header#accueil,
 html[data-site-theme="dark"] .mast {
-  background: linear-gradient(90deg, #020106 0%, #0d1d59 55%, #12306e 100%);
+  background: linear-gradient(90deg, #020106 0%, #0d1d59 55%, #12306e 100%) !important;
   color: #f5f7fb;
   border-bottom: 1px solid rgba(56, 189, 248, 0.35);
 }
@@ -60,8 +61,9 @@ html[data-site-theme="light"] body.club {
   background: radial-gradient(circle at 12% 0%, #7dd3fc 0%, #38bdf8 28%, #fde68a 72%, #fb923c 100%) !important;
   color: #12324a !important;
 }
+html[data-site-theme="light"] header#accueil,
 html[data-site-theme="light"] .mast {
-  background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 45%, #fbbf24 100%);
+  background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 45%, #fbbf24 100%) !important;
   color: #082f49;
 }
 html[data-site-theme="light"] #section-jouer .hub-card,

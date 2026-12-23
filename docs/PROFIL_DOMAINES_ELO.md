@@ -22,6 +22,10 @@ Aucun Elo n’est recalculé à partir d’une note /10. Moins de 8 coups notés
 - Hub connecté : le même aperçu s’affiche en tête de la fenêtre profil
 - Radar : inchangé, dans le panneau Profil
 
+## Affichage de l’évolution
+
+Sur `PROFIL_JOUEUR.html`, chaque colonne de répartition a une hauteur fixe (190 px). Sans cette hauteur, les barres en % s’écrasaient à 0 et le graphique paraissait vide alors que les totaux restaient justes.
+
 ## Limites
 
 - Les grades enregistrés n’ont souvent ni `phase` ni `tactical` : la phase est déduite de la FEN, la tactique des prises / échecs / mats / promotions réellement joués.

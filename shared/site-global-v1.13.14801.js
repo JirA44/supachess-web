@@ -2,7 +2,7 @@
   'use strict';
   var script = document.currentScript;
   var root = script && script.src ? new URL('../', script.src) : new URL('./', location.href);
-  var SITE_VERSION = '1.13.14807';
+  var SITE_VERSION = '1.13.14808';
   document.documentElement.setAttribute('data-supachess-version', SITE_VERSION);
   var style = document.createElement('style');
   style.id = 'supachess-global-ux';
@@ -216,10 +216,16 @@ function injecterStyleThemeSite() {
   style.textContent =
     '.supachess-site-theme-toggle{position:fixed;right:14px;bottom:16px;z-index:10060;min-width:46px;min-height:46px;border-radius:999px;border:1px solid rgba(125,184,255,.65);background:#0d1d30;color:#dbeafe;font-size:1.2rem;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)}' +
     '.supachess-site-theme-toggle:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}' +
+    'html[data-site-theme="light"]{--bg:#eef3fa;--panel:#ffffff;--panel2:#f4f7fb;--text:#1c2740;--muted:#3d4d66;--line:rgba(20,40,80,.18);color-scheme:light}' +
     'html[data-site-theme="light"] body{background:#eef3fa !important;color:#1c2740 !important}' +
     'html[data-site-theme="light"] body *{color:#1c2740}' +
     'html[data-site-theme="light"] a{color:#0b57d0 !important}' +
-    'html[data-site-theme="light"] .menu-card,html[data-site-theme="light"] .panel,html[data-site-theme="light"] .hero,html[data-site-theme="light"] .custom-problems,html[data-site-theme="light"] .candidate,html[data-site-theme="light"] .status,html[data-site-theme="light"] .moves,html[data-site-theme="light"] .card,html[data-site-theme="light"] .trend-card,html[data-site-theme="light"] .elo-card,html[data-site-theme="light"] .hub-search-bar,html[data-site-theme="light"] .hub-search-field,html[data-site-theme="light"] .cn-auth-bar,html[data-site-theme="light"] dialog{background:#ffffff !important;color:#1c2740 !important;border-color:rgba(20,40,80,.18) !important}' +
+    'html[data-site-theme="light"] .menu-card,html[data-site-theme="light"] .panel,html[data-site-theme="light"] .hero,html[data-site-theme="light"] .custom-problems,html[data-site-theme="light"] .candidate,html[data-site-theme="light"] .status,html[data-site-theme="light"] .moves,html[data-site-theme="light"] .card,html[data-site-theme="light"] .trend-card,html[data-site-theme="light"] .elo-card,html[data-site-theme="light"] .hub-search-bar,html[data-site-theme="light"] .hub-search-field,html[data-site-theme="light"] .cn-auth-bar,html[data-site-theme="light"] dialog,html[data-site-theme="light"] .kpi,html[data-site-theme="light"] .tabs{background:#ffffff !important;color:#1c2740 !important;border-color:rgba(20,40,80,.18) !important}' +
+    'html[data-site-theme="light"] .tabs{background:#e8eef6 !important}' +
+    'html[data-site-theme="light"] .tab{color:#1c2740 !important;border-color:rgba(20,40,80,.22) !important;background:#ffffff !important}' +
+    'html[data-site-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(90deg,#74561b,#a67c1f) !important;color:#ffffff !important;border-color:#a67c1f !important}' +
+    'html[data-site-theme="light"] .notice{color:#5c4810 !important;background:#fff6d8 !important}' +
+    'html[data-site-theme="light"] .muted,html[data-site-theme="light"] .evo-legend,html[data-site-theme="light"] th{color:#3d4d66 !important}' +
     'html[data-site-theme="light"] input,html[data-site-theme="light"] select,html[data-site-theme="light"] textarea{background:#ffffff !important;color:#1c2740 !important;border-color:#9db2cc !important}' +
     'html[data-site-theme="light"] .supachess-site-theme-toggle{background:#ffffff;color:#1c2740;border-color:#9db2cc}';
   document.head.appendChild(style);

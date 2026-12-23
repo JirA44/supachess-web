@@ -150,7 +150,8 @@ test('puzzle discovery rankings sort solved puzzles by rating and players by hig
   const expectedSolved = puzzles.filter(puzzle => solvedIds.includes(puzzle.id));
   assert.equal(stats.puzzlesSolved, expectedSolved.length);
   assert.equal(stats.puzzleElo, Math.max(...expectedSolved.filter(puzzle => !puzzle.generated).map(puzzle => Number(puzzle.rating))));
-  assert.match(html, /Top ranking · puzzles découverts par Elo/);
+  assert.match(html, /Classements par Elo/);
+  assert.match(html, /Tes puzzles découverts/);
   assert.match(html, /Cote = difficulté du puzzle, pas Elo FIDE/);
   assert.ok(window.document.getElementById('puzzle-discovered-ranking'));
   assert.ok(window.document.getElementById('puzzle-player-ranking'));

@@ -62,6 +62,7 @@ The sticky search bar at the top of the hub searches every module in place:
 | [`GENERATEUR_PARTIES_BRILLANTES.html`](./GENERATEUR_PARTIES_BRILLANTES.html) | Generate 2800+ Elo candidate games with Stockfish, then convert positions into puzzles |
 | [`TACTICAL_DEFENSE.html`](./TACTICAL_DEFENSE.html) | Defence puzzle trainer with engine-computed lines |
 | [`TRAINING_TACTICS.html`](./TRAINING_TACTICS.html) | Tactics curriculum |
+| [`PROFIL_JOUEUR.html`](./PROFIL_JOUEUR.html) | Player profile: domain Elo proxies and move-type trends |
 | [`TRAINING_OPENINGS.html`](./TRAINING_OPENINGS.html) | Opening repertoire trainer |
 | [`TRAINING_ENDGAMES.html`](./TRAINING_ENDGAMES.html) | Endgame technique trainer |
 | [`DAILY_CHALLENGE.html`](./DAILY_CHALLENGE.html) | Daily puzzle set |
@@ -81,7 +82,8 @@ The sticky search bar at the top of the hub searches every module in place:
 | Engine | [Stockfish.js](https://github.com/nmrugg/stockfish.js) `16`–`19` | Runs in a Web Worker |
 | **WebAssembly** | Stockfish `.wasm` build | The engine ships a **WebAssembly** core next to the JavaScript glue: the `.js` loader and the `.wasm` binary must come from the **same build** (Lite or Full). The generator verifies both file names and byte sizes before starting, and confirms the version from the engine's own `uci` answer |
 | Board | Custom SVG renderer + shared board protocol | Same board contract across the legendary-game pages |
-| Persistence | `localStorage` | Progress, ratings, generated libraries, search history |
+| Persistence | `localStorage` | Progress, ratings, generated libraries, search history, site day/night theme |
+| Day/night theme | Floating toggle + `shared/site-global-v1.13.14801.js` | Light mode keeps profile tabs readable; see [`THEME_JOUR_NUIT.md`](./THEME_JOUR_NUIT.md) |
 | Optional services | Firebase (compat SDK) | Community features only — every training page works without it |
 | i18n | `shared/i18n.js` + `shared/translations/` | French and English strings |
 | Tests | Playwright (e2e), `node --test` (unit), custom static checks | See `npm run` below |
@@ -161,6 +163,8 @@ Connaître une bonne réponse ne suffit pas toujours pour progresser. Il faut po
 - **Travailler une faiblesse** : après plusieurs parties, choisir un thème récurrent — par exemple les pièces en prise ou les tactiques manquées — puis refaire des exercices sur ce thème.
 
 Les évaluations automatiques sont des aides à l’analyse. Elles dépendent du moteur, de sa profondeur et de la position ; elles ne remplacent pas une explication compréhensible ni une revue humaine.
+
+Le bouton jour/nuit (en bas à droite) change le fond du site. En thème clair, les onglets du profil restent lisibles. Détail : [`THEME_JOUR_NUIT.md`](./THEME_JOUR_NUIT.md).
 
 
 ## 🚀 Améliorations Version 2.0

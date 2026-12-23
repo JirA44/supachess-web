@@ -142,13 +142,13 @@ function testInternalLinks() {
 // ── Test 4 : une version globale exacte sur chaque page ───────────────────────
 function testSiteVersionReferences() {
     console.log('\n🏷️ Test 4 — Version globale cohérente sur chaque page');
-    const expectedVersion = '1.13.14807';
+    const expectedVersion = '1.13.14808';
     const globalScript = readFile(path.join(DIR, 'shared', 'site-global-v1.13.14801.js'));
     if (!globalScript) {
         fail('shared/site-global-v1.13.14801.js manquant');
         return;
     }
-    if (!/var SITE_VERSION = ['"]1\.13\.14807['"]/.test(globalScript)) {
+    if (!/var SITE_VERSION = ['"]1\.13\.14808['"]/.test(globalScript)) {
         fail('Le script global ne déclare pas la version ' + expectedVersion);
     }
     for (const page of getAllHtml(true)) {

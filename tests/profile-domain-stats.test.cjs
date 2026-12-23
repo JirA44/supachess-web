@@ -85,3 +85,17 @@ test('8 coups d’ouverture + estimation enregistrée = Elo de domaine réel', (
   assert.equal(report.domains.tactique.moveCount >= 1, true);
   assert.equal(report.domains.brillants.insufficient, true);
 });
+
+test('le HTML d’aperçu contient les 5 sections et l’évolution, sans Elo inventé', () => {
+  const html = api.renderProfileSectionsHtml(api.overview({
+    getItem() { return null; }
+  }));
+  assert.match(html, /Ouvertures/);
+  assert.match(html, /Tactique/);
+  assert.match(html, /Stratégie/);
+  assert.match(html, /Finales/);
+  assert.match(html, /Coups brillants/);
+  assert.match(html, /Évolution des répartitions % de types de coups/);
+  assert.match(html, /données insuffisantes/);
+  assert.doesNotMatch(html, /Elo des parties notées : <strong>[0-9]/);
+});

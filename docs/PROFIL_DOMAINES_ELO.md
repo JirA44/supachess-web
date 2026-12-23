@@ -18,7 +18,9 @@ Aucun Elo n’est recalculé à partir d’une note /10. Moins de 8 coups notés
 ## Où ça s’affiche
 
 - Hub : [PROFIL_JOUEUR.html](https://jira44.github.io/supachess-web/PROFIL_JOUEUR.html)
-- Coach : bouton **Profil** (le radar reste dans ce panneau, pas sous l’échiquier)
+- Coach : bouton **Profil** — l’aperçu (5 domaines + évolution des %) est en tête du panneau, pas en bas
+- Hub connecté : le même aperçu s’affiche en tête de la fenêtre profil
+- Radar : inchangé, dans le panneau Profil
 
 ## Limites
 

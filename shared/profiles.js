@@ -215,6 +215,12 @@ function renderProfileModal(data){
   html+='</div>';
   if(auth&&auth.currentUser&&auth.currentUser.uid===data.uid)html+=renderLocalLearningPanel(data);
   box.innerHTML=html;
+  if(auth&&auth.currentUser&&auth.currentUser.uid===data.uid&&window.SupaProfileDomainStats&&typeof window.SupaProfileDomainStats.mountProfileSections==="function"){
+    var domainHost=document.createElement("div");
+    domainHost.id="profile-domain-host";
+    window.SupaProfileDomainStats.mountProfileSections(domainHost);
+    box.insertBefore(domainHost, box.firstChild);
+  }
 }
 function renderOwnProfileFallback(user){
   if(!user||!user.uid)return;

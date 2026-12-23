@@ -130,7 +130,7 @@ a{color:#b9d5ff}.page{max-width:1200px;margin:auto;padding:20px}.back{display:in
 <p id="defense-status" class="status" role="status" aria-live="polite">Génère d’abord au moins une partie contenant un sacrifice tactique candidat.</p>
 <div id="defense-results" class="results"></div>
 <div class="custom-problems" id="custom-problems"><h3>Problèmes personnalisés</h3>
-<p class="muted">Choisis une plage de cote d’exercice de 400 à 4 000 et les thèmes. Les cotes de la banque sont indicatives, pas un Elo FIDE. La banque tactique SupaChess et les puzzles défensifs créés avec Stockfish sont disponibles ici. Entraînement libre : ton classement ne bouge pas.</p>
+<p class="muted">Choisis une plage de cote d’exercice de 400 à 4 000 et les thèmes. Les cotes de la banque sont indicatives, pas un Elo FIDE. La banque tactique SupaChess et les puzzles défensifs créés avec Stockfish sont disponibles ici. Entraînement libre : ton classement ne bouge pas. Les comptes inscrits sont listés juste en dessous des filtres.</p>
 <div class="fields">
 <div class="field"><label for="custom-elo-min">Elo minimum</label><input id="custom-elo-min" type="number" min="400" max="4000" step="50" value="400"></div>
 <div class="field"><label for="custom-elo-max">Elo maximum</label><input id="custom-elo-max" type="number" min="400" max="4000" step="50" value="3000"></div>
@@ -140,13 +140,14 @@ a{color:#b9d5ff}.page{max-width:1200px;margin:auto;padding:20px}.back{display:in
 <div class="actions"><button id="start-custom-problem" class="btn">C’est parti !</button><button id="reset-custom-filters" class="btn secondary" type="button">Réinitialiser les filtres</button><span id="custom-match-count" class="badge" role="status">0 exercice correspondant</span></div>
 <div class="bank-loading" id="custom-bank-loading"><span class="spinner" aria-hidden="true"></span><span class="skeleton" style="width:150px" aria-hidden="true"></span><span class="skeleton" style="width:96px" aria-hidden="true"></span><span class="muted">Chargement de la banque de puzzles tactiques…</span></div>
 <div class="bank-error" id="custom-bank-error" hidden><strong>Chargement impossible.</strong> <span id="custom-bank-error-message">La banque de puzzles tactiques n’a pas pu être chargée.</span><div class="actions"><button type="button" class="btn secondary" id="custom-bank-retry">Réessayer</button></div></div>
-<p id="custom-problem-status" class="status" role="status" aria-live="polite"></p></div>
-<div class="custom-problems" id="comptes-panel" style="border-color:rgba(125,184,255,.35);background:rgba(125,184,255,.045)"><h3>Comptes inscrits</h3>
-<p class="muted">Pseudos publics déjà visibles dans les classements. Le compteur « Comptes inscrits » vient de la même source que le pied de page. Les e-mails ne sont jamais affichés. La liste complète des profils nécessite une connexion (règle Firestore). Aucune donnée n’est inventée ni modifiée.</p>
+<p id="custom-problem-status" class="status" role="status" aria-live="polite"></p>
+<div id="comptes-panel" style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(125,184,255,.35)"><h3>Comptes inscrits</h3>
+<p class="muted">Liste réelle des comptes : pseudos publics des classements, plus tous les profils lisibles une fois connecté. Un compte sans pseudo s’affiche « Sans pseudo public » avec un identifiant court. Les e-mails ne sont jamais affichés. Aucun nom n’est inventé.</p>
 <div id="comptes-state" class="status" role="status" aria-live="polite">Chargement de l’authentification…</div>
 <div class="actions" id="comptes-actions"><button id="comptes-login" class="btn" type="button" hidden>Se connecter avec Google</button><button id="comptes-refresh" class="btn secondary" type="button" hidden>Actualiser la liste</button></div>
 <div id="comptes-count" class="muted" style="margin-top:8px"></div>
 <div id="comptes-list" class="results" style="margin-top:8px"></div>
+</div>
 </div>
 <div id="defense-play" class="study-grid hidden"><div><h3 id="defense-title" class="hidden"></h3><div id="defense-board" class="board" role="grid" aria-label="Échiquier du puzzle de défense"></div><div class="move-controls"><button id="defense-reset" class="btn secondary">Recommencer ce puzzle</button><button id="defense-next" class="btn">Puzzle suivant →</button></div></div><div><p id="defense-prompt" class="summary"></p><p id="defense-feedback" class="status" aria-live="polite"></p><div id="defense-moves" class="moves"></div></div></div>
 </section>
@@ -633,21 +634,32 @@ function publicNick(value){
 }
 function mergeNamed(target, uid, name, extra){
   var nick=publicNick(name);
-  if(!nick)return;
-  var key=uid||nick.toLocaleLowerCase();
-  if(!target[key])target[key]={uid:uid||"",displayName:nick,createdAt:extra&&extra.createdAt,totalGames:extra&&extra.totalGames,puzzle:extra&&extra.puzzle,source:extra&&extra.source||"profil"};
+  var allowUnnamed=!!(extra&&extra.allowUnnamed);
+  if(!nick&&!allowUnnamed)return;
+  var key=uid||(nick?nick.toLocaleLowerCase():"");
+  if(!key)return;
+  var label=nick||("Sans pseudo public · "+String(uid||"").slice(0,6));
+  if(!target[key])target[key]={uid:uid||"",displayName:label,unnamed:!nick,createdAt:extra&&extra.createdAt,totalGames:extra&&extra.totalGames,puzzle:extra&&extra.puzzle,source:extra&&extra.source||"profil"};
+  else if(nick&&target[key].unnamed){target[key].displayName=nick;target[key].unnamed=false;target[key].source=extra&&extra.source||target[key].source;}
 }
 function afficherComptes(users,total){
-  countEl.textContent=total!=null?("Comptes inscrits (compteur global) : "+total+" — "+users.length+" pseudo(s) public(s) affiché(s)."):(users.length+" pseudo(s) public(s) affiché(s).");
-  if(!users.length){listEl.innerHTML='<p class="muted">Aucun pseudo public trouvé pour le moment.</p>';return;}
+  var namedCount=users.filter(function(u){return !u.unnamed;}).length;
+  var unnamedCount=users.length-namedCount;
+  var bits=[];
+  if(total!=null)bits.push("Compteur global : "+total);
+  bits.push(users.length+" compte(s) listé(s)");
+  bits.push(namedCount+" pseudo(s) public(s)");
+  if(unnamedCount)bits.push(unnamedCount+" sans pseudo public");
+  countEl.textContent=bits.join(" — ");
+  if(!users.length){listEl.innerHTML='<p class="muted">Aucun compte lisible pour le moment. Connecte-toi pour lire les profils inscrits.</p>';return;}
   listEl.innerHTML=users.map(function(u){
-    var bits=[];
-    if(u.source)bits.push(esc(u.source));
-    if(u.createdAt)bits.push("Inscrit : "+fmtDate(u.createdAt));
-    if(u.totalGames!=null)bits.push("Parties : "+esc(u.totalGames));
-    if(u.puzzle!=null)bits.push("Puzzle : "+esc(u.puzzle)+" Elo");
+    var meta=[];
+    if(u.source)meta.push(esc(u.source));
+    if(u.createdAt)meta.push("Inscrit : "+fmtDate(u.createdAt));
+    if(u.totalGames!=null)meta.push("Parties : "+esc(u.totalGames));
+    if(u.puzzle!=null)meta.push("Puzzle : "+esc(u.puzzle)+" Elo");
     return '<div class="candidate"><strong>'+esc(u.displayName)+'</strong>'+
-      (bits.length?'<small>'+bits.join(" · ")+'</small>':'')+'</div>';
+      (meta.length?'<small>'+meta.join(" · ")+'</small>':'')+'</div>';
   }).join("");
 }
 function chargerClassementsPublics(){
@@ -676,14 +688,17 @@ function chargerComptes(){
         snap.forEach(function(doc){
           var d=doc.data()||{};
           var stats=d.stats||{},puz=stats.puzzle||{};
-          mergeNamed(named,doc.id,d.displayName||d.username,{createdAt:d.createdAt,totalGames:d.totalGames,puzzle:puz.rating,source:"compte inscrit"});
+          mergeNamed(named,doc.id,d.displayName||d.username,{createdAt:d.createdAt,totalGames:d.totalGames,puzzle:puz.rating,source:"compte inscrit",allowUnnamed:true});
         });
       }
-      var users=Object.keys(named).map(function(k){return named[k];}).sort(function(a,b){return a.displayName.localeCompare(b.displayName,"fr");});
+      var users=Object.keys(named).map(function(k){return named[k];}).sort(function(a,b){
+        if(!!a.unnamed!==!!b.unnamed)return a.unnamed?1:-1;
+        return a.displayName.localeCompare(b.displayName,"fr");
+      });
       return counterPromise.then(function(total){
         afficherComptes(users,total);
-        if(auth&&auth.currentUser)setState(users.length+" pseudo(s) public(s) affiché(s).");
-        else setState(users.length+" pseudo(s) déjà public(s) dans les classements. Connecte-toi pour voir les autres comptes inscrits.");
+        if(auth&&auth.currentUser)setState(users.length+" compte(s) inscrit(s) listé(s) depuis les profils lisibles.");
+        else setState(users.length+" pseudo(s) déjà public(s) dans les classements. Connecte-toi pour lister tous les comptes inscrits.");
         setBusy(false);
       });
     });
@@ -725,5 +740,5 @@ function initComptes(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initComptes);else initComptes();
 })();
 </script>
-<script defer src="shared/site-global-v1.13.14801.js?v=1.13.14809"></script>
+<script defer src="shared/site-global-v1.13.14801.js?v=1.13.14810"></script>
 </body></html>

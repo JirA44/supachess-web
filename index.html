@@ -1196,7 +1196,7 @@
 <link rel="stylesheet" href="shared/community.css?v=supaengine-hub-i18n-fix-20261101-v2">
 <script src="shared/i18n.js?v=language-sync-20261110-defense-link"></script>
 <script src="shared/community-v1.13.14801.js?v=1.13.14801"></script>
-<script src="shared/profile-domain-stats.js?v=domain-elo-20261223c"></script>
+<script src="shared/profile-domain-stats.js?v=domain-elo-20261223d"></script>
 <script src="shared/profiles.js?v=academy-2&domain-elo-20261223c"></script>
 <script>document.addEventListener('DOMContentLoaded', function(){ if(window.SupaProfiles) SupaProfiles.initSearchBar(); if(window.SupaProfiles&&typeof firebase!=='undefined'&&firebase){ var a=firebase.auth(), d=firebase.firestore(); SupaProfiles.init(a,d); SupaProfiles.initRankingSection(); a.onAuthStateChanged(function(u){ if(u) SupaProfiles.ensureUserProfile(u); }); if(new URLSearchParams(location.search).get('openProfile')==='1'){a.onAuthStateChanged(function(u){history.replaceState(null,'',location.pathname+location.hash);if(!u){var login=document.getElementById('cn-auth-bar-login');if(login)login.click();return;}SupaProfiles.getProfile(u.uid).then(function(profile){if(profile)SupaProfiles.renderProfileModal(profile);else SupaProfiles.renderOwnProfileFallback(u);}).catch(function(){SupaProfiles.renderOwnProfileFallback(u);});});} }});</script>
 <!-- /ChessNova Community -->

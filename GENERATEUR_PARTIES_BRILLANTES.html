@@ -142,7 +142,7 @@ a{color:#b9d5ff}.page{max-width:1200px;margin:auto;padding:20px}.back{display:in
 <div class="bank-error" id="custom-bank-error" hidden><strong>Chargement impossible.</strong> <span id="custom-bank-error-message">La banque de puzzles tactiques n’a pas pu être chargée.</span><div class="actions"><button type="button" class="btn secondary" id="custom-bank-retry">Réessayer</button></div></div>
 <p id="custom-problem-status" class="status" role="status" aria-live="polite"></p></div>
 <div class="custom-problems" id="comptes-panel" style="border-color:rgba(125,184,255,.35);background:rgba(125,184,255,.045)"><h3>Comptes inscrits</h3>
-<p class="muted">Liste des comptes enregistrés sur SupaChess (classement et recherche communautaires). La liste nécessite une connexion : la règle Firestore n’autorise la lecture des profils qu’aux comptes connectés. Aucune donnée n’est modifiée : lecture seule.</p>
+<p class="muted">Pseudos publics déjà visibles dans les classements. Le compteur « Comptes inscrits » vient de la même source que le pied de page. Les e-mails ne sont jamais affichés. La liste complète des profils nécessite une connexion (règle Firestore). Aucune donnée n’est inventée ni modifiée.</p>
 <div id="comptes-state" class="status" role="status" aria-live="polite">Chargement de l’authentification…</div>
 <div class="actions" id="comptes-actions"><button id="comptes-login" class="btn" type="button" hidden>Se connecter avec Google</button><button id="comptes-refresh" class="btn secondary" type="button" hidden>Actualiser la liste</button></div>
 <div id="comptes-count" class="muted" style="margin-top:8px"></div>
@@ -573,12 +573,12 @@ async function downloadEngineAsset(url){
   });
  });
  if(location.hash==="#custom-problems"){
-  autoPuzzleSelectionPending=true;
+  autoPuzzleSelectionPending=false;
   activateGeneratorTab("puzzles");
   if("scrollRestoration" in history)history.scrollRestoration="manual";
-  window.scrollTo(0,0);
-  setTimeout(()=>window.scrollTo(0,0),0);
-  setTimeout(()=>window.scrollTo(0,0),120);
+  const jump=()=>{const target=document.getElementById("custom-problems");if(target)target.scrollIntoView({behavior:"smooth",block:"start"});};
+  setTimeout(jump,80);
+  setTimeout(jump,400);
  }
  function setEngineInputFiles(input,files){
   if(!input)return;
@@ -625,28 +625,70 @@ function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"
 function fmtDate(v){try{if(v&&typeof v.toDate==="function")return v.toDate().toISOString().slice(0,10);}catch(_e){}return "—";}
 function setState(text){if(stateEl)stateEl.textContent=text;}
 function setBusy(busy){loginBtn.hidden=busy||!!auth&&!!auth.currentUser;refreshBtn.hidden=busy||!auth||!auth.currentUser;}
+function publicNick(value){
+  var name=String(value||"").trim();
+  if(!name||name.indexOf("@")>=0)return "";
+  if(name.toLocaleLowerCase()==="joueur")return "";
+  return name.slice(0,40);
+}
+function mergeNamed(target, uid, name, extra){
+  var nick=publicNick(name);
+  if(!nick)return;
+  var key=uid||nick.toLocaleLowerCase();
+  if(!target[key])target[key]={uid:uid||"",displayName:nick,createdAt:extra&&extra.createdAt,totalGames:extra&&extra.totalGames,puzzle:extra&&extra.puzzle,source:extra&&extra.source||"profil"};
+}
 function afficherComptes(users,total){
-  countEl.textContent=total!=null?("Comptes inscrits (compteur global) : "+total+" — "+users.length+" profil(s) affiché(s) (100 max)."):"";
-  if(!users.length){listEl.innerHTML='<p class="muted">Aucun profil trouvé.</p>';return;}
+  countEl.textContent=total!=null?("Comptes inscrits (compteur global) : "+total+" — "+users.length+" pseudo(s) public(s) affiché(s)."):(users.length+" pseudo(s) public(s) affiché(s).");
+  if(!users.length){listEl.innerHTML='<p class="muted">Aucun pseudo public trouvé pour le moment.</p>';return;}
   listEl.innerHTML=users.map(function(u){
-    var stats=u.stats||{},puz=stats.puzzle||{};
-    return '<div class="candidate"><strong>'+esc(u.displayName||("Joueur "+u.uid.slice(0,6)))+'</strong>'+
-      '<small>Inscrit : '+fmtDate(u.createdAt)+" · Parties : "+esc(u.totalGames!=null?u.totalGames:0)+" · Puzzle : "+esc(puz.rating!=null?puz.rating:"—")+" Elo</small></div>";
+    var bits=[];
+    if(u.source)bits.push(esc(u.source));
+    if(u.createdAt)bits.push("Inscrit : "+fmtDate(u.createdAt));
+    if(u.totalGames!=null)bits.push("Parties : "+esc(u.totalGames));
+    if(u.puzzle!=null)bits.push("Puzzle : "+esc(u.puzzle)+" Elo");
+    return '<div class="candidate"><strong>'+esc(u.displayName)+'</strong>'+
+      (bits.length?'<small>'+bits.join(" · ")+'</small>':'')+'</div>';
   }).join("");
+}
+function chargerClassementsPublics(){
+  if(!db)return Promise.resolve([]);
+  var named={};
+  var jobs=[
+    db.collection("game_leaderboard").limit(50).get().then(function(snap){
+      snap.forEach(function(doc){var d=doc.data()||{};mergeNamed(named,doc.id,d.displayName,{source:"classement parties",totalGames:d.totalGames,createdAt:d.createdAt});});
+    }).catch(function(){}),
+    db.collection("puzzle_leaderboard").limit(50).get().then(function(snap){
+      snap.forEach(function(doc){var d=doc.data()||{};mergeNamed(named,doc.id,d.displayName,{source:"classement puzzles",puzzle:d.puzzleElo,createdAt:d.createdAt});});
+    }).catch(function(){})
+  ];
+  return Promise.all(jobs).then(function(){return Object.keys(named).map(function(k){return named[k];});});
 }
 function chargerComptes(){
   if(!db){setState("Firestore indisponible : la liste des comptes ne peut pas être chargée.");return;}
   setState("Chargement des comptes inscrits…");
-  var total=null;
-  db.collection("site_stats").doc("counters").get().then(function(doc){if(doc.exists)total=doc.data().registered_users;}).catch(function(){});
-  db.collection("users").orderBy("createdAt","desc").limit(100).get().then(function(snap){
-    var users=[];
-    snap.forEach(function(doc){var d=doc.data();d.uid=d.uid||doc.id;users.push(d);});
-    setTimeout(function(){afficherComptes(users,total);},300);
-    setState(users.length+" compte(s) affiché(s).");
-    setBusy(false);
+  var named={};
+  var counterPromise=db.collection("site_stats").doc("counters").get().then(function(doc){return doc.exists?doc.data().registered_users:null;}).catch(function(){return null;});
+  chargerClassementsPublics().then(function(rows){
+    rows.forEach(function(row){mergeNamed(named,row.uid,row.displayName,row);});
+    var usersQuery=auth&&auth.currentUser?db.collection("users").limit(100).get():Promise.resolve(null);
+    return usersQuery.then(function(snap){
+      if(snap){
+        snap.forEach(function(doc){
+          var d=doc.data()||{};
+          var stats=d.stats||{},puz=stats.puzzle||{};
+          mergeNamed(named,doc.id,d.displayName||d.username,{createdAt:d.createdAt,totalGames:d.totalGames,puzzle:puz.rating,source:"compte inscrit"});
+        });
+      }
+      var users=Object.keys(named).map(function(k){return named[k];}).sort(function(a,b){return a.displayName.localeCompare(b.displayName,"fr");});
+      return counterPromise.then(function(total){
+        afficherComptes(users,total);
+        if(auth&&auth.currentUser)setState(users.length+" pseudo(s) public(s) affiché(s).");
+        else setState(users.length+" pseudo(s) déjà public(s) dans les classements. Connecte-toi pour voir les autres comptes inscrits.");
+        setBusy(false);
+      });
+    });
   }).catch(function(err){
-    setState("Liste indisponible ("+(err&&err.code?err.code:"erreur")+") : il faut être connecté et la règle Firestore autorise la lecture aux comptes connectés seulement.");
+    setState("Liste indisponible ("+(err&&err.code?err.code:"erreur")+").");
     setBusy(false);
   });
 }
@@ -660,10 +702,11 @@ function initComptes(){
     auth.onAuthStateChanged(function(user){
       setBusy(false);
       if(user){
-        setState("Connecté : "+(user.displayName||user.email||user.uid)+".");
+        setState("Connecté : "+(publicNick(user.displayName)||"compte")+".");
         chargerComptes();
       } else {
-        setState("Non connecté : la liste des comptes inscrits nécessite une connexion (lecture protégée).");
+        setState("Non connecté : affichage des pseudos déjà publics dans les classements.");
+        chargerComptes();
       }
     });
     loginBtn.addEventListener("click",function(){
@@ -682,5 +725,5 @@ function initComptes(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initComptes);else initComptes();
 })();
 </script>
-<script defer src="shared/site-global-v1.13.14801.js?v=1.13.14808"></script>
+<script defer src="shared/site-global-v1.13.14801.js?v=1.13.14809"></script>
 </body></html>

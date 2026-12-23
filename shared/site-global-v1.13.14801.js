@@ -208,26 +208,32 @@ function appliquerThemeSite(theme) {
   }
   var select = document.getElementById('supa-pref-site-theme');
   if (select) select.value = t;
+  var mastToggle = document.getElementById('mast-theme-toggle');
+  if (mastToggle) {
+    mastToggle.textContent = t === 'light' ? '\uD83C\uDF19' : '\u2600\uFE0F';
+    mastToggle.setAttribute('aria-pressed', t === 'light' ? 'true' : 'false');
+  }
 }
 function injecterStyleThemeSite() {
   if (document.getElementById('supachess-site-theme-style')) return;
   var style = document.createElement('style');
   style.id = 'supachess-site-theme-style';
   style.textContent =
-    '.supachess-site-theme-toggle{position:fixed;right:14px;bottom:16px;z-index:10060;min-width:46px;min-height:46px;border-radius:999px;border:1px solid rgba(125,184,255,.65);background:#0d1d30;color:#dbeafe;font-size:1.2rem;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)}' +
+    '.supachess-site-theme-toggle{position:fixed;right:14px;bottom:16px;z-index:10060;min-width:46px;min-height:46px;border-radius:999px;border:1px solid rgba(125,184,255,.65);background:linear-gradient(145deg,#020106,#0d1d59);color:#dbeafe;font-size:1.2rem;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)}' +
     '.supachess-site-theme-toggle:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}' +
-    'html[data-site-theme="light"]{--bg:#eef3fa;--panel:#ffffff;--panel2:#f4f7fb;--text:#1c2740;--muted:#3d4d66;--line:rgba(20,40,80,.18);color-scheme:light}' +
-    'html[data-site-theme="light"] body{background:#eef3fa !important;color:#1c2740 !important}' +
-    'html[data-site-theme="light"] body *{color:#1c2740}' +
-    'html[data-site-theme="light"] a{color:#0b57d0 !important}' +
-    'html[data-site-theme="light"] .menu-card,html[data-site-theme="light"] .panel,html[data-site-theme="light"] .hero,html[data-site-theme="light"] .custom-problems,html[data-site-theme="light"] .candidate,html[data-site-theme="light"] .status,html[data-site-theme="light"] .moves,html[data-site-theme="light"] .card,html[data-site-theme="light"] .trend-card,html[data-site-theme="light"] .elo-card,html[data-site-theme="light"] .hub-search-bar,html[data-site-theme="light"] .hub-search-field,html[data-site-theme="light"] .cn-auth-bar,html[data-site-theme="light"] dialog,html[data-site-theme="light"] .kpi,html[data-site-theme="light"] .tabs{background:#ffffff !important;color:#1c2740 !important;border-color:rgba(20,40,80,.18) !important}' +
-    'html[data-site-theme="light"] .tabs{background:#e8eef6 !important}' +
-    'html[data-site-theme="light"] .tab{color:#1c2740 !important;border-color:rgba(20,40,80,.22) !important;background:#ffffff !important}' +
+    'html[data-site-theme="dark"]{color-scheme:dark}' +
+    'html[data-site-theme="dark"] body:not(.club){background:radial-gradient(circle at 12% 0%,#0d1d59 0%,#071433 42%,#020106 100%) !important;color:#f5f7fb !important}' +
+    'html[data-site-theme="light"]{--bg:#dbeafe;--panel:#eff6ff;--panel2:#fef3c7;--text:#12324a;--muted:#0f4c6e;--line:rgba(14,116,144,.28);color-scheme:light}' +
+    'html[data-site-theme="light"] body{background:radial-gradient(circle at 12% 0%,#7dd3fc 0%,#38bdf8 30%,#fde68a 74%,#fb923c 100%) !important;color:#12324a !important}' +
+    'html[data-site-theme="light"] a{color:#0b4f8a !important}' +
+    'html[data-site-theme="light"] .menu-card,html[data-site-theme="light"] .panel,html[data-site-theme="light"] .hero,html[data-site-theme="light"] .custom-problems,html[data-site-theme="light"] .candidate,html[data-site-theme="light"] .status,html[data-site-theme="light"] .moves,html[data-site-theme="light"] .card,html[data-site-theme="light"] .trend-card,html[data-site-theme="light"] .elo-card,html[data-site-theme="light"] .hub-search-bar,html[data-site-theme="light"] .hub-search-field,html[data-site-theme="light"] .cn-auth-bar,html[data-site-theme="light"] dialog,html[data-site-theme="light"] .kpi,html[data-site-theme="light"] .tabs{background:linear-gradient(145deg,#eff6ff,#dbeafe 55%,#fef3c7) !important;color:#12324a !important;border-color:rgba(14,116,144,.28) !important}' +
+    'html[data-site-theme="light"] .tabs{background:linear-gradient(90deg,#bae6fd,#fde68a) !important}' +
+    'html[data-site-theme="light"] .tab{color:#12324a !important;border-color:rgba(14,116,144,.35) !important;background:#eff6ff !important}' +
     'html[data-site-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(90deg,#74561b,#a67c1f) !important;color:#ffffff !important;border-color:#a67c1f !important}' +
     'html[data-site-theme="light"] .notice{color:#5c4810 !important;background:#fff6d8 !important}' +
-    'html[data-site-theme="light"] .muted,html[data-site-theme="light"] .evo-legend,html[data-site-theme="light"] th{color:#3d4d66 !important}' +
-    'html[data-site-theme="light"] input,html[data-site-theme="light"] select,html[data-site-theme="light"] textarea{background:#ffffff !important;color:#1c2740 !important;border-color:#9db2cc !important}' +
-    'html[data-site-theme="light"] .supachess-site-theme-toggle{background:#ffffff;color:#1c2740;border-color:#9db2cc}';
+    'html[data-site-theme="light"] .muted,html[data-site-theme="light"] .evo-legend,html[data-site-theme="light"] th{color:#0f4c6e !important}' +
+    'html[data-site-theme="light"] input,html[data-site-theme="light"] select,html[data-site-theme="light"] textarea{background:#eff6ff !important;color:#12324a !important;border-color:#0e7490 !important}' +
+    'html[data-site-theme="light"] .supachess-site-theme-toggle{background:linear-gradient(145deg,#fde68a,#38bdf8);color:#082f49;border-color:#0e7490}';
   document.head.appendChild(style);
 }
 function addSiteThemeToggle() {
@@ -242,7 +248,16 @@ function addSiteThemeToggle() {
     });
     document.body.appendChild(bouton);
   }
+  var mastToggle = document.getElementById('mast-theme-toggle');
+  if (mastToggle && !mastToggle.dataset.boundTheme) {
+    mastToggle.dataset.boundTheme = '1';
+    mastToggle.addEventListener('click', function () {
+      appliquerThemeSite(lireThemeSite() === 'light' ? 'dark' : 'light');
+      mastToggle.textContent = lireThemeSite() === 'light' ? '\uD83C\uDF19' : '\u2600\uFE0F';
+    });
+  }
   appliquerThemeSite(lireThemeSite());
+  if (mastToggle) mastToggle.textContent = lireThemeSite() === 'light' ? '\uD83C\uDF19' : '\u2600\uFE0F';
 }
   function addSettingsLinks() {
     if (!document.body || document.querySelector('.supachess-global-settings')) return;

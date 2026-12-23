@@ -11,13 +11,15 @@ const script = fs.readFileSync(
 );
 
 test('le thème clair recolore les onglets du profil pour rester lisibles', () => {
-  assert.match(script, /html\[data-site-theme="light"\] \.tabs\{background:#e8eef6 !important\}/);
-  assert.match(script, /html\[data-site-theme="light"\] \.tab\{color:#1c2740 !important/);
+  assert.match(script, /html\[data-site-theme="light"\] \.tabs\{background:linear-gradient\(90deg,#bae6fd,#fde68a\) !important\}/);
+  assert.match(script, /html\[data-site-theme="light"\] \.tab\{color:#12324a !important/);
   assert.match(
     script,
     /html\[data-site-theme="light"\] \.tab\[aria-selected="true"\]\{background:linear-gradient\(90deg,#74561b,#a67c1f\) !important;color:#ffffff !important/
   );
   assert.match(script, /var SITE_VERSION = '1\.13\.14808'/);
+  assert.match(script, /html\[data-site-theme="dark"\] body:not\(\.club\)/);
+  assert.doesNotMatch(script, /html\[data-site-theme="light"\] body \*\{color:#1c2740\}/);
 });
 
 test('le thème clair éclaircit aussi les cartes KPI et l’avis d’honnêteté du profil', () => {

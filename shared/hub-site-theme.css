@@ -1,0 +1,96 @@
+/* Thèmes SITE du hub : sombre par défaut, jour en dégradés colorés. Pas de gris plat. */
+
+html[data-site-theme="dark"] {
+  background: #020106;
+}
+html[data-site-theme="light"] {
+  background: #7dd3fc;
+}
+html[data-site-theme="dark"] body.club {
+  --ink: #f5f7fb;
+  --paper: #05091c;
+  --line: rgba(56, 189, 248, 0.35);
+  --muted: #bae6fd;
+  --gold: #f4c95d;
+  background: radial-gradient(circle at 18% 8%, #0d1d59 0%, #071433 42%, #020106 100%) !important;
+  color: #f5f7fb !important;
+}
+html[data-site-theme="dark"] .mast {
+  background: linear-gradient(90deg, #020106 0%, #0d1d59 55%, #12306e 100%);
+  color: #f5f7fb;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+}
+html[data-site-theme="dark"] .mast a,
+html[data-site-theme="dark"] .mast button,
+html[data-site-theme="dark"] .mast summary {
+  color: #e0f2fe;
+}
+html[data-site-theme="dark"] #hub-main .menu-card h3,
+html[data-site-theme="dark"] .directory h2,
+html[data-site-theme="dark"] #hub-main .hub-folder-count {
+  color: #f5f7fb;
+}
+html[data-site-theme="dark"] #hub-main .menu-card p,
+html[data-site-theme="dark"] .shelf a,
+html[data-site-theme="dark"] #hub-main .footer,
+html[data-site-theme="dark"] #hub-main .footer a {
+  color: #bae6fd;
+}
+html[data-site-theme="dark"] #section-jouer .hub-card,
+html[data-site-theme="dark"] #hub-main .hub-section>details>details,
+html[data-site-theme="dark"] .academy-about {
+  background: linear-gradient(145deg, #030614 0%, #091742 55%, #12286e 100%) !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+}
+html[data-site-theme="dark"] #hub-search-input {
+  background: #091742;
+  color: #f5f7fb;
+  border-color: rgba(56, 189, 248, 0.45);
+}
+html[data-site-theme="dark"] #hub-main .hub-folder-count {
+  background: #12286e;
+}
+
+html[data-site-theme="light"] body.club {
+  --ink: #12324a;
+  --paper: #dbeafe;
+  --line: rgba(14, 116, 144, 0.28);
+  --muted: #0f4c6e;
+  --gold: #f59e0b;
+  background: radial-gradient(circle at 12% 0%, #7dd3fc 0%, #38bdf8 28%, #fde68a 72%, #fb923c 100%) !important;
+  color: #12324a !important;
+}
+html[data-site-theme="light"] .mast {
+  background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 45%, #fbbf24 100%);
+  color: #082f49;
+}
+html[data-site-theme="light"] #section-jouer .hub-card,
+html[data-site-theme="light"] #hub-main .hub-section>details>details,
+html[data-site-theme="light"] .academy-about {
+  background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 50%, #fef3c7 100%) !important;
+  border-color: rgba(14, 116, 144, 0.28) !important;
+}
+html[data-site-theme="light"] #section-jouer .hub-card:first-child {
+  background: radial-gradient(ellipse at 75% 90%, #0369a1, transparent 58%), #0c4a6e !important;
+}
+html[data-site-theme="light"] #hub-main #section-jouer .hub-card:first-child h3,
+html[data-site-theme="light"] #hub-main #section-jouer .hub-card:first-child p,
+html[data-site-theme="light"] #hub-main #section-jouer .hub-card:first-child .kicker {
+  color: #fffdf1 !important;
+}
+
+.mast-theme-toggle {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  background: linear-gradient(145deg, #020106, #0d1d59);
+  color: #fde68a;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+html[data-site-theme="light"] .mast-theme-toggle {
+  background: linear-gradient(145deg, #fde68a, #38bdf8);
+  color: #082f49;
+  border-color: #0e7490;
+}

@@ -2,7 +2,7 @@
 
 ## Pourquoi
 
-Le bouton flottant (et le sélecteur Apparence) bascule tout le site entre fond nuit et fond jour. Le choix est enregistré sur l’appareil (`localStorage.supachess_site_theme`). Le thème nuit reste le défaut.
+Le bouton d’en-tête de l’accueil, le bouton flottant et le sélecteur Apparence basculent tout le site entre fond nuit (dégradé noir / bleu) et fond jour (dégradés ciel / or). Le choix est enregistré sur l’appareil (`localStorage.supachess_site_theme`). Le thème nuit reste le défaut. Changer Apparence change le thème du **site**, pas seulement l’échiquier.
 
 ## À quoi ça sert
 
@@ -29,7 +29,8 @@ Le thème clair applique maintenant :
 
 - Certaines pages anciennes gardent des styles inline très spécifiques ; le script global ne peut pas tout réécrire.
 - Le thème du site est distinct du thème d’échiquier (Rose, Bois, etc.).
-- Version du script : `1.13.14808` (fichier `shared/site-global-v1.13.14801.js`).
+- Version du script : `1.13.14808` (fichier `shared/site-global-v1.13.14801.js`), cache des pages touchées `?v=1.13.14809`.
+- Pas de fond gris plat : nuit = noir/bleu nuit, jour = dégradés cyan/or.
 
 ## Tests
 

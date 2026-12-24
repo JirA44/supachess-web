@@ -890,8 +890,16 @@ function initializeGlobalLabels() {
     addSettingsLinks();
     addSiteThemeToggle();
     addSiteVersion();
+    addSiteLifecycle();
   });
 }
+  function addSiteLifecycle() {
+    if (document.querySelector('script[src*="site-lifecycle.js"]')) return;
+    var loader = document.createElement('script');
+    loader.src = new URL('shared/site-lifecycle.js?v=site-lifecycle-20261224', root).href;
+    loader.defer = true;
+    document.head.appendChild(loader);
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializeGlobalLabels, { once: true });
   else initializeGlobalLabels();
 })();

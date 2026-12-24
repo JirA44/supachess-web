@@ -1,0 +1,18 @@
+{
+  "site": "supachess-web",
+  "siteUrl": "https://jira44.github.io/supachess-web/",
+  "createdAt": "2026-02-13T03:39:56Z",
+  "createdCommit": "9f454bd728310341e2f96ae398e0fd589eabfae1",
+  "createdSource": "Premier commit git GitHub main 9f454bd — Initial commit: SupaChess web interface",
+  "updateCount": 870,
+  "updateCountGithubNow": 869,
+  "pendingCommits": 1,
+  "updateSource": "Nombre de commits git sur GitHub main (historique complet). Le clone local shallow n'est pas utilisé. Les builds GitHub Pages web ne sont conservés qu'à partir du 2026-08-06, donc ce n'est pas le compteur.",
+  "lastUpdateAt": "2026-12-24T04:05:04Z",
+  "lastCommit": null,
+  "spanMs": 27131108000,
+  "averageIntervalMs": 31221068,
+  "averageMethod": "Durée entre le premier et le dernier commit, divisée par (nombre de commits − 1).",
+  "generatedAt": "2026-12-24T04:05:04Z",
+  "noteUnknown": null
+}

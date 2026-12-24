@@ -84,6 +84,7 @@ The sticky search bar at the top of the hub searches every module in place:
 | Board | Custom SVG renderer + shared board protocol | Same board contract across the legendary-game pages |
 | Persistence | `localStorage` | Progress, ratings, generated libraries, search history, site theme (`supachess_site_theme`) |
 | Site themes | Homepage **Apparence** picker + `shared/site-themes.js` | Packs midnight, nebula, emerald, lava, ocean, plasma, royal, aurora, plus light; applies to every hub page chrome. Day/night toggle stays in sync. See [`THEME_JOUR_NUIT.md`](./THEME_JOUR_NUIT.md) |
+| Site lifecycle footer | `shared/site-lifecycle.js` + `shared/site-lifecycle.json` | Creation date, git update count, average time between updates. See [`docs/SITE_LIFECYCLE.md`](./docs/SITE_LIFECYCLE.md) |
 | Optional services | Firebase (compat SDK) | Community features only — every training page works without it |
 | i18n | `shared/i18n.js` + `shared/translations/` | French and English strings |
 | Tests | Playwright (e2e), `node --test` (unit), custom static checks | See `npm run` below |
@@ -165,6 +166,8 @@ Connaître une bonne réponse ne suffit pas toujours pour progresser. Il faut po
 Les évaluations automatiques sont des aides à l’analyse. Elles dépendent du moteur, de sa profondeur et de la position ; elles ne remplacent pas une explication compréhensible ni une revue humaine.
 
 Le bouton jour/nuit (en bas à droite) change le fond du site. En thème clair, les onglets du profil restent lisibles. Détail : [`THEME_JOUR_NUIT.md`](./THEME_JOUR_NUIT.md).
+
+Le pied de page affiche la date de création (premier commit git), le nombre de mises à jour (commits sur `main`) et la moyenne de temps entre deux mises à jour. Détail : [`docs/SITE_LIFECYCLE.md`](./docs/SITE_LIFECYCLE.md).
 
 
 ## 🚀 Améliorations Version 2.0

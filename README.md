@@ -82,8 +82,8 @@ The sticky search bar at the top of the hub searches every module in place:
 | Engine | [Stockfish.js](https://github.com/nmrugg/stockfish.js) `16`–`19` | Runs in a Web Worker |
 | **WebAssembly** | Stockfish `.wasm` build | The engine ships a **WebAssembly** core next to the JavaScript glue: the `.js` loader and the `.wasm` binary must come from the **same build** (Lite or Full). The generator verifies both file names and byte sizes before starting, and confirms the version from the engine's own `uci` answer |
 | Board | Custom SVG renderer + shared board protocol | Same board contract across the legendary-game pages |
-| Persistence | `localStorage` | Progress, ratings, generated libraries, search history, site day/night theme |
-| Day/night theme | Floating toggle + `shared/site-global-v1.13.14801.js` | Light mode keeps profile tabs readable; see [`THEME_JOUR_NUIT.md`](./THEME_JOUR_NUIT.md) |
+| Persistence | `localStorage` | Progress, ratings, generated libraries, search history, site theme (`supachess_site_theme`) |
+| Site themes | Homepage **Apparence** picker + `shared/site-themes.js` | Packs midnight, nebula, emerald, lava, ocean, plasma, royal, aurora, plus light; applies to every hub page chrome. Day/night toggle stays in sync. See [`THEME_JOUR_NUIT.md`](./THEME_JOUR_NUIT.md) |
 | Optional services | Firebase (compat SDK) | Community features only — every training page works without it |
 | i18n | `shared/i18n.js` + `shared/translations/` | French and English strings |
 | Tests | Playwright (e2e), `node --test` (unit), custom static checks | See `npm run` below |

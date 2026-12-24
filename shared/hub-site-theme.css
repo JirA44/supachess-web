@@ -1,57 +1,164 @@
-/* Thèmes SITE du hub : sombre par défaut, jour en dégradés colorés. Pas de gris plat. */
+/* Thèmes SITE du hub : packs nommés (midnight…aurora) + jour coloré. Pas de gris plat. */
 
+:root,
+html[data-site-theme="midnight"],
 html[data-site-theme="dark"] {
-  background: #020106;
+  --grad-fond-global: radial-gradient(circle at 20% 10%, #0d1d59 0%, #05091c 45%, #020106 100%);
+  --grad-carte: linear-gradient(145deg, #030614 0%, #091742 55%, #12286e 100%);
+  --grad-btn: linear-gradient(145deg, #04081a 0%, #0e1f5c 100%);
+  --accent-site: #38bdf8;
+  --bordure-vif: rgba(56, 189, 248, 0.42);
+  --texte-pur: #ffffff;
+  --texte-secondaire: #bae6fd;
+  --bg: #05091c;
+  --panel: #0a1640;
+  --text: #ffffff;
+  --text-dim: #bae6fd;
 }
+html[data-site-theme="nebula"] {
+  --grad-fond-global: radial-gradient(circle at 80% 0%, #4c1d95 0%, #1a0538 42%, #020106 100%);
+  --grad-carte: linear-gradient(145deg, #04020d 0%, #16093d 55%, #2b106e 100%);
+  --grad-btn: linear-gradient(145deg, #0b0418 0%, #3b0764 100%);
+  --accent-site: #e879f9;
+  --bordure-vif: rgba(232, 121, 249, 0.45);
+  --texte-pur: #fdf4ff;
+  --texte-secondaire: #f0abfc;
+  --bg: #0b0418;
+  --panel: #1a0a45;
+  --text: #fdf4ff;
+  --text-dim: #f0abfc;
+}
+html[data-site-theme="emerald"] {
+  --grad-fond-global: radial-gradient(circle at 15% 5%, #065f46 0%, #022c22 48%, #020106 100%);
+  --grad-carte: linear-gradient(145deg, #020a09 0%, #062b26 55%, #0c4d43 100%);
+  --grad-btn: linear-gradient(145deg, #031411 0%, #065f46 100%);
+  --accent-site: #34d399;
+  --bordure-vif: rgba(52, 211, 153, 0.45);
+  --texte-pur: #ecfdf5;
+  --texte-secondaire: #a7f3d0;
+  --bg: #021411;
+  --panel: #0a3d36;
+  --text: #ecfdf5;
+  --text-dim: #a7f3d0;
+}
+html[data-site-theme="lava"] {
+  --grad-fond-global: radial-gradient(circle at 70% 8%, #9a3412 0%, #3b0a06 46%, #020106 100%);
+  --grad-carte: linear-gradient(145deg, #140404 0%, #3b0a06 50%, #7c2d12 100%);
+  --grad-btn: linear-gradient(145deg, #1a0604 0%, #9a3412 100%);
+  --accent-site: #fb923c;
+  --bordure-vif: rgba(251, 146, 60, 0.48);
+  --texte-pur: #fff7ed;
+  --texte-secondaire: #fed7aa;
+  --bg: #140404;
+  --panel: #4c1408;
+  --text: #fff7ed;
+  --text-dim: #fed7aa;
+}
+html[data-site-theme="ocean"] {
+  --grad-fond-global: radial-gradient(circle at 25% 0%, #0e7490 0%, #083344 48%, #020106 100%);
+  --grad-carte: linear-gradient(145deg, #020b14 0%, #0c3a4a 55%, #0e7490 100%);
+  --grad-btn: linear-gradient(145deg, #03131c 0%, #0e7490 100%);
+  --accent-site: #22d3ee;
+  --bordure-vif: rgba(34, 211, 238, 0.48);
+  --texte-pur: #ecfeff;
+  --texte-secondaire: #a5f3fc;
+  --bg: #020b14;
+  --panel: #0a4558;
+  --text: #ecfeff;
+  --text-dim: #a5f3fc;
+}
+html[data-site-theme="plasma"] {
+  --grad-fond-global: radial-gradient(circle at 50% -10%, #7c3aed 0%, #312e81 40%, #020106 100%);
+  --grad-carte: linear-gradient(145deg, #090218 0%, #1e1b4b 50%, #4c1d95 100%);
+  --grad-btn: linear-gradient(145deg, #0c0620 0%, #5b21b6 100%);
+  --accent-site: #f472b6;
+  --bordure-vif: rgba(244, 114, 182, 0.48);
+  --texte-pur: #fdf2f8;
+  --texte-secondaire: #fbcfe8;
+  --bg: #090218;
+  --panel: #2e1065;
+  --text: #fdf2f8;
+  --text-dim: #fbcfe8;
+}
+html[data-site-theme="royal"] {
+  --grad-fond-global: radial-gradient(circle at 18% 8%, #1e3a8a 0%, #0c1228 48%, #020106 100%);
+  --grad-carte: linear-gradient(145deg, #05040e 0%, #0f1c45 55%, #1e3a8a 100%);
+  --grad-btn: linear-gradient(145deg, #08061a 0%, #1e3a8a 100%);
+  --accent-site: #fbbf24;
+  --bordure-vif: rgba(251, 191, 36, 0.48);
+  --texte-pur: #fffbeb;
+  --texte-secondaire: #fde68a;
+  --bg: #05040e;
+  --panel: #152a66;
+  --text: #fffbeb;
+  --text-dim: #fde68a;
+}
+html[data-site-theme="aurora"] {
+  --grad-fond-global: radial-gradient(circle at 60% 0%, #115e59 0%, #1e1b4b 38%, #020106 100%);
+  --grad-carte: linear-gradient(145deg, #02010a 0%, #134e4a 45%, #312e81 100%);
+  --grad-btn: linear-gradient(145deg, #041016 0%, #134e4a 100%);
+  --accent-site: #a3e635;
+  --bordure-vif: rgba(163, 230, 53, 0.45);
+  --texte-pur: #f0fdf4;
+  --texte-secondaire: #bbf7d0;
+  --bg: #02010a;
+  --panel: #1a3d4a;
+  --text: #f0fdf4;
+  --text-dim: #bbf7d0;
+}
+
+html:not([data-site-theme="light"]) {
+  background: var(--bg, #020106);
+}
+html:not([data-site-theme="light"]) body.club {
+  --ink: var(--texte-pur, #f5f7fb);
+  --paper: var(--bg, #05091c);
+  --line: var(--bordure-vif, rgba(56, 189, 248, 0.35));
+  --muted: var(--texte-secondaire, #bae6fd);
+  --gold: #f4c95d;
+  background: var(--grad-fond-global) !important;
+  color: var(--texte-pur, #f5f7fb) !important;
+}
+html:not([data-site-theme="light"]) header#accueil,
+html:not([data-site-theme="light"]) .mast {
+  background: var(--grad-btn, linear-gradient(90deg, #020106 0%, #0d1d59 55%, #12306e 100%)) !important;
+  color: var(--texte-pur, #f5f7fb);
+  border-bottom: 1px solid var(--bordure-vif, rgba(56, 189, 248, 0.35));
+}
+html:not([data-site-theme="light"]) .mast a,
+html:not([data-site-theme="light"]) .mast button,
+html:not([data-site-theme="light"]) .mast summary {
+  color: var(--texte-secondaire, #e0f2fe);
+}
+html:not([data-site-theme="light"]) #hub-main .menu-card h3,
+html:not([data-site-theme="light"]) .directory h2,
+html:not([data-site-theme="light"]) #hub-main .hub-folder-count {
+  color: var(--texte-pur, #f5f7fb);
+}
+html:not([data-site-theme="light"]) #hub-main .menu-card p,
+html:not([data-site-theme="light"]) .shelf a,
+html:not([data-site-theme="light"]) #hub-main .footer,
+html:not([data-site-theme="light"]) #hub-main .footer a {
+  color: var(--texte-secondaire, #bae6fd);
+}
+html:not([data-site-theme="light"]) #section-jouer .hub-card,
+html:not([data-site-theme="light"]) #hub-main .hub-section>details>details,
+html:not([data-site-theme="light"]) .academy-about {
+  background: var(--grad-carte) !important;
+  border-color: var(--bordure-vif, rgba(56, 189, 248, 0.35)) !important;
+}
+html:not([data-site-theme="light"]) #hub-search-input {
+  background: var(--panel, #091742);
+  color: var(--texte-pur, #f5f7fb);
+  border-color: var(--bordure-vif, rgba(56, 189, 248, 0.45));
+}
+html:not([data-site-theme="light"]) #hub-main .hub-folder-count {
+  background: var(--panel, #12286e);
+}
+
 html[data-site-theme="light"] {
   background: #7dd3fc;
 }
-html[data-site-theme="dark"] body.club {
-  --ink: #f5f7fb;
-  --paper: #05091c;
-  --line: rgba(56, 189, 248, 0.35);
-  --muted: #bae6fd;
-  --gold: #f4c95d;
-  background: radial-gradient(circle at 18% 8%, #0d1d59 0%, #071433 42%, #020106 100%) !important;
-  color: #f5f7fb !important;
-}
-html[data-site-theme="dark"] header#accueil,
-html[data-site-theme="dark"] .mast {
-  background: linear-gradient(90deg, #020106 0%, #0d1d59 55%, #12306e 100%) !important;
-  color: #f5f7fb;
-  border-bottom: 1px solid rgba(56, 189, 248, 0.35);
-}
-html[data-site-theme="dark"] .mast a,
-html[data-site-theme="dark"] .mast button,
-html[data-site-theme="dark"] .mast summary {
-  color: #e0f2fe;
-}
-html[data-site-theme="dark"] #hub-main .menu-card h3,
-html[data-site-theme="dark"] .directory h2,
-html[data-site-theme="dark"] #hub-main .hub-folder-count {
-  color: #f5f7fb;
-}
-html[data-site-theme="dark"] #hub-main .menu-card p,
-html[data-site-theme="dark"] .shelf a,
-html[data-site-theme="dark"] #hub-main .footer,
-html[data-site-theme="dark"] #hub-main .footer a {
-  color: #bae6fd;
-}
-html[data-site-theme="dark"] #section-jouer .hub-card,
-html[data-site-theme="dark"] #hub-main .hub-section>details>details,
-html[data-site-theme="dark"] .academy-about {
-  background: linear-gradient(145deg, #030614 0%, #091742 55%, #12286e 100%) !important;
-  border-color: rgba(56, 189, 248, 0.35) !important;
-}
-html[data-site-theme="dark"] #hub-search-input {
-  background: #091742;
-  color: #f5f7fb;
-  border-color: rgba(56, 189, 248, 0.45);
-}
-html[data-site-theme="dark"] #hub-main .hub-folder-count {
-  background: #12286e;
-}
-
 html[data-site-theme="light"] body.club {
   --ink: #12324a;
   --paper: #dbeafe;
@@ -85,8 +192,8 @@ html[data-site-theme="light"] #hub-main #section-jouer .hub-card:first-child .ki
   min-width: 44px;
   min-height: 44px;
   border-radius: 999px;
-  border: 1px solid rgba(56, 189, 248, 0.55);
-  background: linear-gradient(145deg, #020106, #0d1d59);
+  border: 1px solid var(--bordure-vif, rgba(56, 189, 248, 0.55));
+  background: var(--grad-btn, linear-gradient(145deg, #020106, #0d1d59));
   color: #fde68a;
   font-size: 1.15rem;
   cursor: pointer;
@@ -94,5 +201,47 @@ html[data-site-theme="light"] #hub-main #section-jouer .hub-card:first-child .ki
 html[data-site-theme="light"] .mast-theme-toggle {
   background: linear-gradient(145deg, #fde68a, #38bdf8);
   color: #082f49;
+  border-color: #0e7490;
+}
+
+.supa-site-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  margin: 8px 0 14px;
+}
+.supa-site-theme-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 72px;
+  padding: 8px 6px;
+  border: 1px solid var(--bordure-vif, #38bdf8);
+  border-radius: 12px;
+  background: var(--grad-carte, linear-gradient(145deg, #030614, #12286e));
+  color: var(--texte-pur, #f8fafc);
+  font: 650 12px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+.supa-site-theme-choice[aria-pressed="true"] {
+  outline: 3px solid #fbbf24;
+  outline-offset: 1px;
+}
+.supa-site-theme-swatch {
+  width: 44px;
+  height: 22px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.8fr;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.supa-site-theme-swatch i:nth-child(1) { background: var(--site-swatch-a, #020106); }
+.supa-site-theme-swatch i:nth-child(2) { background: var(--site-swatch-b, #0d1d59); }
+.supa-site-theme-swatch i:nth-child(3) { background: var(--site-swatch-c, #38bdf8); }
+html[data-site-theme="light"] .supa-site-theme-choice {
+  background: linear-gradient(145deg, #eff6ff, #dbeafe);
+  color: #12324a;
   border-color: #0e7490;
 }

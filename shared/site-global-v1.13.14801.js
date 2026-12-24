@@ -191,38 +191,109 @@ function applyGlobalPreferences(preferences) {
   document.documentElement.style.setProperty('--supa-piece-scale', String(preferences.pieceScale));
 }
 var SITE_THEME_KEY = 'supachess_site_theme';
-function siteThemeNormalise(valeur) { return valeur === 'light' || valeur === 'dark' ? valeur : null; }
-function lireThemeSite() {
-  try { return siteThemeNormalise(localStorage.getItem(SITE_THEME_KEY)) || 'dark'; } catch (_) { return 'dark'; }
+var SITE_THEME_LAST_DARK_KEY = 'supachess_site_theme_last_dark';
+var SITE_THEME_IDS = ['midnight', 'nebula', 'emerald', 'lava', 'ocean', 'plasma', 'royal', 'aurora'];
+var SITE_THEME_LABELS_FR = { midnight: 'Sombre (Minuit cyan)', nebula: 'Nébuleuse', emerald: 'Émeraude', lava: 'Lave', ocean: 'Océan', plasma: 'Plasma', royal: 'Royal or', aurora: 'Aurore', light: 'Clair (jour)' };
+var SITE_THEME_LABELS_EN = { midnight: 'Dark (Midnight cyan)', nebula: 'Nebula', emerald: 'Emerald', lava: 'Lava', ocean: 'Ocean', plasma: 'Plasma', royal: 'Royal gold', aurora: 'Aurora', light: 'Light (day)' };
+function apiThemesSite() { return window.SupaChessSiteThemes || null; }
+function siteThemeNormalise(valeur) {
+  var api = apiThemesSite();
+  if (api && typeof api.sanitizeThemeId === 'function') return api.sanitizeThemeId(valeur);
+  if (valeur === 'light') return 'light';
+  if (valeur === 'dark' || !valeur) return 'midnight';
+  return SITE_THEME_IDS.indexOf(valeur) >= 0 ? valeur : 'midnight';
 }
-function appliquerThemeSite(theme) {
-  var t = siteThemeNormalise(theme) || 'dark';
-  try { localStorage.setItem(SITE_THEME_KEY, t); } catch (_) {}
-  document.documentElement.setAttribute('data-site-theme', t);
+function lireThemeSite() {
+  var api = apiThemesSite();
+  if (api && typeof api.readStoredThemeId === 'function') {
+    try { return api.readStoredThemeId(localStorage); } catch (_) {}
+  }
+  try { return siteThemeNormalise(localStorage.getItem(SITE_THEME_KEY)); } catch (_) { return 'midnight'; }
+}
+function lireDernierThemeSombre() {
+  var api = apiThemesSite();
+  if (api && typeof api.readLastDarkThemeId === 'function') {
+    try { return api.readLastDarkThemeId(localStorage); } catch (_) {}
+  }
+  try {
+    var last = localStorage.getItem(SITE_THEME_LAST_DARK_KEY);
+    if (last && last !== 'light') return siteThemeNormalise(last);
+  } catch (_) {}
+  var actuel = lireThemeSite();
+  return actuel === 'light' ? 'midnight' : actuel;
+}
+function syncControlesThemeSite(t) {
+  var clair = t === 'light';
   var bouton = document.querySelector('.supachess-site-theme-toggle');
   if (bouton) {
-    bouton.textContent = t === 'light' ? '\uD83C\uDF19' : '\u2600\uFE0F';
+    bouton.textContent = clair ? '\uD83C\uDF19' : '\u2600\uFE0F';
     var fr = getSelectedLanguage() === 'fr';
-    bouton.setAttribute('aria-label', t === 'light' ? (fr ? 'Passer en mode sombre' : 'Switch to dark mode') : (fr ? 'Passer en mode clair' : 'Switch to light mode'));
-    bouton.setAttribute('aria-pressed', t === 'light' ? 'true' : 'false');
+    bouton.setAttribute('aria-label', clair ? (fr ? 'Passer en mode sombre' : 'Switch to dark mode') : (fr ? 'Passer en mode clair' : 'Switch to light mode'));
+    bouton.setAttribute('aria-pressed', clair ? 'true' : 'false');
   }
   var select = document.getElementById('supa-pref-site-theme');
   if (select) select.value = t;
   var mastToggle = document.getElementById('mast-theme-toggle');
   if (mastToggle) {
-    mastToggle.textContent = t === 'light' ? '\uD83C\uDF19' : '\u2600\uFE0F';
-    mastToggle.setAttribute('aria-pressed', t === 'light' ? 'true' : 'false');
+    mastToggle.textContent = clair ? '\uD83C\uDF19' : '\u2600\uFE0F';
+    mastToggle.setAttribute('aria-pressed', clair ? 'true' : 'false');
   }
+  document.querySelectorAll('.supa-site-theme-choice').forEach(function (btn) {
+    btn.setAttribute('aria-pressed', btn.getAttribute('data-site-theme-id') === t ? 'true' : 'false');
+  });
+}
+function appliquerThemeSite(theme) {
+  var t = siteThemeNormalise(theme);
+  var api = apiThemesSite();
+  if (api && typeof api.writeStoredThemeId === 'function') {
+    try { t = api.writeStoredThemeId(localStorage, t); } catch (_) {}
+  } else {
+    try {
+      localStorage.setItem(SITE_THEME_KEY, t);
+      if (t !== 'light') localStorage.setItem(SITE_THEME_LAST_DARK_KEY, t);
+    } catch (_) {}
+  }
+  if (api && typeof api.applyTheme === 'function') api.applyTheme(document.documentElement, t);
+  else document.documentElement.setAttribute('data-site-theme', t);
+  syncControlesThemeSite(t);
+}
+function basculerJourNuitSite() {
+  appliquerThemeSite(lireThemeSite() === 'light' ? lireDernierThemeSombre() : 'light');
+}
+function ensureSiteThemesApi(done) {
+  if (apiThemesSite()) { done(); return; }
+  if (document.getElementById('supachess-site-themes-loader')) {
+    var waited = 0;
+    var timer = setInterval(function () {
+      waited += 40;
+      if (apiThemesSite() || waited > 2000) { clearInterval(timer); done(); }
+    }, 40);
+    return;
+  }
+  var loader = document.createElement('script');
+  loader.id = 'supachess-site-themes-loader';
+  loader.src = new URL('shared/site-themes.js?v=hub-site-themes-20261224', root).href;
+  loader.onload = function () { done(); };
+  loader.onerror = function () { done(); };
+  document.head.appendChild(loader);
 }
 function injecterStyleThemeSite() {
   if (document.getElementById('supachess-site-theme-style')) return;
   var style = document.createElement('style');
   style.id = 'supachess-site-theme-style';
   style.textContent =
-    '.supachess-site-theme-toggle{position:fixed;right:14px;bottom:16px;z-index:10060;min-width:46px;min-height:46px;border-radius:999px;border:1px solid rgba(125,184,255,.65);background:linear-gradient(145deg,#020106,#0d1d59);color:#dbeafe;font-size:1.2rem;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)}' +
+    '.supachess-site-theme-toggle{position:fixed;right:14px;bottom:16px;z-index:10060;min-width:46px;min-height:46px;border-radius:999px;border:1px solid var(--bordure-vif,rgba(125,184,255,.65));background:var(--grad-btn,linear-gradient(145deg,#020106,#0d1d59));color:#dbeafe;font-size:1.2rem;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)}' +
     '.supachess-site-theme-toggle:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}' +
-    'html[data-site-theme="dark"]{color-scheme:dark}' +
-    'html[data-site-theme="dark"] body:not(.club){background:radial-gradient(circle at 12% 0%,#0d1d59 0%,#071433 42%,#020106 100%) !important;color:#f5f7fb !important}' +
+    '.supa-site-theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:8px 0 14px}' +
+    '.supa-site-theme-choice{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:72px;padding:8px 6px;border:1px solid var(--bordure-vif,#38bdf8);border-radius:12px;background:var(--grad-carte,linear-gradient(145deg,#030614,#12286e));color:var(--texte-pur,#f8fafc);font:650 12px/1.2 system-ui,sans-serif;cursor:pointer}' +
+    '.supa-site-theme-choice[aria-pressed="true"]{outline:3px solid #fbbf24;outline-offset:1px}' +
+    '.supa-site-theme-swatch{width:44px;height:22px;border-radius:6px;overflow:hidden;display:grid;grid-template-columns:1.2fr 1fr .8fr;border:1px solid rgba(255,255,255,.28)}' +
+    '.supa-site-theme-swatch i:nth-child(1){background:var(--site-swatch-a,#020106)}.supa-site-theme-swatch i:nth-child(2){background:var(--site-swatch-b,#0d1d59)}.supa-site-theme-swatch i:nth-child(3){background:var(--site-swatch-c,#38bdf8)}' +
+    'html:not([data-site-theme="light"]){color-scheme:dark}' +
+    'html:not([data-site-theme="light"]) body{background:var(--grad-fond-global,radial-gradient(circle at 12% 0%,#0d1d59 0%,#071433 42%,#020106 100%)) !important;color:var(--texte-pur,#f5f7fb) !important}' +
+    'html:not([data-site-theme="light"]) .menu-card,html:not([data-site-theme="light"]) .panel,html:not([data-site-theme="light"]) .hero,html:not([data-site-theme="light"]) .custom-problems,html:not([data-site-theme="light"]) .candidate,html:not([data-site-theme="light"]) .status,html:not([data-site-theme="light"]) .moves,html:not([data-site-theme="light"]) .card,html:not([data-site-theme="light"]) .trend-card,html:not([data-site-theme="light"]) .elo-card,html:not([data-site-theme="light"]) .hub-search-bar,html:not([data-site-theme="light"]) .hub-search-field,html:not([data-site-theme="light"]) .cn-auth-bar,html:not([data-site-theme="light"]) dialog,html:not([data-site-theme="light"]) .kpi,html:not([data-site-theme="light"]) .tabs,html:not([data-site-theme="light"]) .hub-card{background:var(--grad-carte,linear-gradient(145deg,#030614,#091742 55%,#12286e)) !important;color:var(--texte-pur,#f5f7fb) !important;border-color:var(--bordure-vif,rgba(56,189,248,.35)) !important}' +
+    'html:not([data-site-theme="light"]) .muted,html:not([data-site-theme="light"]) .evo-legend,html:not([data-site-theme="light"]) th{color:var(--texte-secondaire,#bae6fd) !important}' +
+    'html:not([data-site-theme="light"]) input,html:not([data-site-theme="light"]) select,html:not([data-site-theme="light"]) textarea{background:var(--panel,#0a1640) !important;color:var(--texte-pur,#f5f7fb) !important;border-color:var(--bordure-vif,#38bdf8) !important}' +
     'html[data-site-theme="light"]{--bg:#dbeafe;--panel:#eff6ff;--panel2:#fef3c7;--text:#12324a;--muted:#0f4c6e;--line:rgba(14,116,144,.28);color-scheme:light}' +
     'html[data-site-theme="light"] body{background:radial-gradient(circle at 12% 0%,#7dd3fc 0%,#38bdf8 30%,#fde68a 74%,#fb923c 100%) !important;color:#12324a !important}' +
     'html[data-site-theme="light"] a{color:#0b4f8a !important}' +
@@ -233,7 +304,8 @@ function injecterStyleThemeSite() {
     'html[data-site-theme="light"] .notice{color:#5c4810 !important;background:#fff6d8 !important}' +
     'html[data-site-theme="light"] .muted,html[data-site-theme="light"] .evo-legend,html[data-site-theme="light"] th{color:#0f4c6e !important}' +
     'html[data-site-theme="light"] input,html[data-site-theme="light"] select,html[data-site-theme="light"] textarea{background:#eff6ff !important;color:#12324a !important;border-color:#0e7490 !important}' +
-    'html[data-site-theme="light"] .supachess-site-theme-toggle{background:linear-gradient(145deg,#fde68a,#38bdf8);color:#082f49;border-color:#0e7490}';
+    'html[data-site-theme="light"] .supachess-site-theme-toggle{background:linear-gradient(145deg,#fde68a,#38bdf8);color:#082f49;border-color:#0e7490}' +
+    'html[data-site-theme="light"] .supa-site-theme-choice{background:linear-gradient(145deg,#eff6ff,#dbeafe);color:#12324a;border-color:#0e7490}';
   document.head.appendChild(style);
 }
 function addSiteThemeToggle() {
@@ -243,21 +315,15 @@ function addSiteThemeToggle() {
     bouton.type = 'button';
     bouton.className = 'supachess-site-theme-toggle';
     bouton.setAttribute('aria-pressed', 'false');
-    bouton.addEventListener('click', function () {
-      appliquerThemeSite(lireThemeSite() === 'light' ? 'dark' : 'light');
-    });
+    bouton.addEventListener('click', function () { basculerJourNuitSite(); });
     document.body.appendChild(bouton);
   }
   var mastToggle = document.getElementById('mast-theme-toggle');
   if (mastToggle && !mastToggle.dataset.boundTheme) {
     mastToggle.dataset.boundTheme = '1';
-    mastToggle.addEventListener('click', function () {
-      appliquerThemeSite(lireThemeSite() === 'light' ? 'dark' : 'light');
-      mastToggle.textContent = lireThemeSite() === 'light' ? '\uD83C\uDF19' : '\u2600\uFE0F';
-    });
+    mastToggle.addEventListener('click', function () { basculerJourNuitSite(); });
   }
   appliquerThemeSite(lireThemeSite());
-  if (mastToggle) mastToggle.textContent = lireThemeSite() === 'light' ? '\uD83C\uDF19' : '\u2600\uFE0F';
 }
   function addSettingsLinks() {
     if (!document.body || document.querySelector('.supachess-global-settings')) return;
@@ -333,7 +399,7 @@ function addSiteThemeToggle() {
     var boardLabels = french
       ? { title: 'Réglages SupaChess', intro: 'Ces choix sont mémorisés sur cet appareil et appliqués sur les pages SupaChess compatibles.', appearance: 'Apparence du site et de l’échiquier', theme: 'Thème des cases', classic: 'Classique', green: 'Vert', blue: 'Bleu', wood: 'Bois', contrast: 'Contraste élevé', pieceSize: 'Taille des pièces', coordinates: 'Afficher les coordonnées', analysis: 'Analyse', analysisText: 'Pour les statistiques et le profil de jeu, ouvre l’analyse de style SupaChess.', openAnalysis: 'Ouvrir l’analyse de style →', reset: 'Réinitialiser les réglages', close: 'Fermer' }
       : { title: 'SupaChess settings', intro: 'These choices are saved on this device and applied across compatible SupaChess pages.', appearance: 'Site and board appearance', theme: 'Square theme', classic: 'Classic', green: 'Green', blue: 'Blue', wood: 'Wood', contrast: 'High contrast', pieceSize: 'Piece size', coordinates: 'Show coordinates', analysis: 'Analysis', analysisText: 'For player statistics and style profile, open SupaChess player analysis.', openAnalysis: 'Open player analysis →', reset: 'Reset settings', close: 'Close' };
-    dialog.innerHTML = '<form method="dialog" class="supachess-preferences__form"><header class="supachess-preferences__header"><div><h2 id="supachess-preferences-title"></h2><p class="supachess-preferences__intro"></p></div><button class="supachess-preferences__close" type="submit" value="close" aria-label="' + boardLabels.close + '">×</button></header><section id="supachess-pref-appearance"><h3></h3><label class="supachess-pref-row"><span class="supachess-pref-label"></span><select id="supa-pref-site-theme"><option value="dark"></option><option value="light"></option></select></label><label class="supachess-pref-row"><span class="supachess-pref-label"></span><select id="supa-pref-theme"><option value="classic"></option><option value="green"></option><option value="blue"></option><option value="wood"></option><option value="contrast"></option></select></label><label class="supachess-pref-row"><span class="supachess-pref-label"></span><input id="supa-pref-piece-size" type="range" min="85" max="115" step="5"><output id="supa-pref-piece-size-value"></output></label><label class="supachess-pref-check"><input id="supa-pref-coordinates" type="checkbox"><span></span></label></section><section id="supachess-pref-analysis"><h3></h3><p class="supachess-preferences__intro"></p><a class="supachess-preferences__analysis-link"></a></section><footer class="supachess-preferences__footer"><button id="supa-pref-reset" type="button"></button><button class="supachess-preferences__close secondary" type="submit" value="close"></button></footer></form>';
+    dialog.innerHTML = '<form method="dialog" class="supachess-preferences__form"><header class="supachess-preferences__header"><div><h2 id="supachess-preferences-title"></h2><p class="supachess-preferences__intro"></p></div><button class="supachess-preferences__close" type="submit" value="close" aria-label="' + boardLabels.close + '">×</button></header><section id="supachess-pref-appearance"><h3></h3><p class="supachess-pref-site-theme-title" id="supa-pref-site-theme-title"></p><div id="supa-pref-site-theme-grid" class="supa-site-theme-grid" role="group"></div><label class="supachess-pref-row"><span class="supachess-pref-label"></span><select id="supa-pref-site-theme"></select></label><label class="supachess-pref-row"><span class="supachess-pref-label"></span><select id="supa-pref-theme"><option value="classic"></option><option value="green"></option><option value="blue"></option><option value="wood"></option><option value="contrast"></option></select></label><label class="supachess-pref-row"><span class="supachess-pref-label"></span><input id="supa-pref-piece-size" type="range" min="85" max="115" step="5"><output id="supa-pref-piece-size-value"></output></label><label class="supachess-pref-check"><input id="supa-pref-coordinates" type="checkbox"><span></span></label></section><section id="supachess-pref-analysis"><h3></h3><p class="supachess-preferences__intro"></p><a class="supachess-preferences__analysis-link"></a></section><footer class="supachess-preferences__footer"><button id="supa-pref-reset" type="button"></button><button class="supachess-preferences__close secondary" type="submit" value="close"></button></footer></form>';
     dialog.querySelector('#supachess-preferences-title').textContent = boardLabels.title;
     dialog.querySelector('.supachess-preferences__intro').textContent = boardLabels.intro;
     var sections = dialog.querySelectorAll('section h3');
@@ -363,6 +429,7 @@ function openPreferences() {
   dialog.querySelector('#supa-pref-coordinates').checked = preferences.coordinates;
   var selectThemeSite = dialog.querySelector('#supa-pref-site-theme');
   if (selectThemeSite) selectThemeSite.value = lireThemeSite();
+  syncControlesThemeSite(lireThemeSite());
   savePreferences();
   if (typeof dialog.showModal === 'function') dialog.showModal();
   else dialog.setAttribute('open', '');
@@ -373,15 +440,48 @@ appearance.addEventListener('click', function (event) {
 });
 var selectThemeSiteDialog = dialog.querySelector('#supa-pref-site-theme');
 if (selectThemeSiteDialog) {
+  var titreThemeSite = dialog.querySelector('#supa-pref-site-theme-title');
+  if (titreThemeSite) titreThemeSite.textContent = french ? 'Thème du site — choisis un pack, le fond et les panneaux changent tout de suite.' : 'Site theme — pick a pack; background and panels change immediately.';
   var libelleThemeSite = dialog.querySelector('#supa-pref-site-theme').previousElementSibling;
   if (libelleThemeSite && libelleThemeSite.classList.contains('supachess-pref-label')) {
     libelleThemeSite.textContent = french ? 'Thème du site' : 'Site theme';
   }
-  dialog.querySelector('#supa-pref-site-theme option[value="dark"]').textContent = french ? 'Sombre (nuit)' : 'Dark (night)';
-  dialog.querySelector('#supa-pref-site-theme option[value="light"]').textContent = french ? 'Clair (jour)' : 'Light (day)';
+  var apiPicker = apiThemesSite();
+  var packs = (apiPicker && typeof apiPicker.pickerThemes === 'function')
+    ? apiPicker.pickerThemes()
+    : SITE_THEME_IDS.map(function (id) { return { id: id, label: SITE_THEME_LABELS_FR[id], swatch: ['#020106', '#0d1d59', '#38bdf8'] }; }).concat([{ id: 'light', label: SITE_THEME_LABELS_FR.light, swatch: ['#7dd3fc', '#fde68a', '#fb923c'] }]);
+  var grille = dialog.querySelector('#supa-pref-site-theme-grid');
+  if (grille) {
+    grille.setAttribute('aria-label', french ? 'Thème du site' : 'Site theme');
+    packs.forEach(function (pack) {
+      var boutonPack = document.createElement('button');
+      boutonPack.type = 'button';
+      boutonPack.className = 'supa-site-theme-choice';
+      boutonPack.setAttribute('data-site-theme-id', pack.id);
+      boutonPack.setAttribute('aria-pressed', 'false');
+      var sw = (apiPicker && apiPicker.themeSwatchVariables) ? apiPicker.themeSwatchVariables(pack) : {};
+      if (pack.id === 'light') { sw = { '--site-swatch-a': '#7dd3fc', '--site-swatch-b': '#fde68a', '--site-swatch-c': '#fb923c' }; }
+      Object.keys(sw).forEach(function (k) { boutonPack.style.setProperty(k, sw[k]); });
+      if (pack.swatch) {
+        boutonPack.style.setProperty('--site-swatch-a', pack.swatch[0]);
+        boutonPack.style.setProperty('--site-swatch-b', pack.swatch[1]);
+        boutonPack.style.setProperty('--site-swatch-c', pack.swatch[2]);
+      }
+      boutonPack.innerHTML = '<span class="supa-site-theme-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span></span>';
+      boutonPack.lastChild.textContent = french ? (SITE_THEME_LABELS_FR[pack.id] || pack.label) : (SITE_THEME_LABELS_EN[pack.id] || pack.label);
+      boutonPack.addEventListener('click', function () { appliquerThemeSite(pack.id); });
+      grille.appendChild(boutonPack);
+      var opt = document.createElement('option');
+      opt.value = pack.id;
+      opt.textContent = french ? (SITE_THEME_LABELS_FR[pack.id] || pack.label) : (SITE_THEME_LABELS_EN[pack.id] || pack.label);
+      selectThemeSiteDialog.appendChild(opt);
+    });
+  }
+  selectThemeSiteDialog.value = lireThemeSite();
   selectThemeSiteDialog.addEventListener('change', function () {
     appliquerThemeSite(selectThemeSiteDialog.value);
   });
+  syncControlesThemeSite(lireThemeSite());
 }
 dialog.querySelector('#supa-pref-theme').addEventListener('change', savePreferences);
     dialog.querySelector('#supa-pref-piece-size').addEventListener('input', savePreferences);
@@ -786,9 +886,11 @@ function initializeGlobalLabels() {
   initializeEvalBar();
   installMoveTypeNavigator();
   addBackLinks();
-  addSettingsLinks();
-  addSiteThemeToggle();
-  addSiteVersion();
+  ensureSiteThemesApi(function () {
+    addSettingsLinks();
+    addSiteThemeToggle();
+    addSiteVersion();
+  });
 }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializeGlobalLabels, { once: true });
   else initializeGlobalLabels();

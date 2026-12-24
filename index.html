@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Deploy: 20260208-HUB-AUTH-STATS -->
-<html lang="fr" data-site-theme="dark">
+<html lang="fr" data-site-theme="midnight">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -546,8 +546,9 @@
     </style>
     <link rel="stylesheet" href="shared/academy-tools.css">
     <link rel="stylesheet" href="shared/hub.css?v=club1">
-    <link rel="stylesheet" href="shared/hub-site-theme.css?v=1.13.14811">
-    <script>try{var t=localStorage.getItem('supachess_site_theme');document.documentElement.setAttribute('data-site-theme',t==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-site-theme','dark');}</script>
+    <link rel="stylesheet" href="shared/hub-site-theme.css?v=hub-site-themes-20261224">
+    <script>try{var t=localStorage.getItem('supachess_site_theme');var ok={midnight:1,nebula:1,emerald:1,lava:1,ocean:1,plasma:1,royal:1,aurora:1,light:1,dark:1};if(t==='dark')t='midnight';document.documentElement.setAttribute('data-site-theme',ok[t]?t:'midnight');}catch(e){document.documentElement.setAttribute('data-site-theme','midnight');}</script>
+    <script src="shared/site-themes.js?v=hub-site-themes-20261224"></script>
     <script defer src="js/academy-tools.js"></script>
     <script defer src="js/academy-nav.js?v=club1"></script>
 </head>
@@ -1206,7 +1207,7 @@
 <script src="supa-quick-solve.js"></script>
     <script src="js/decision_audit.js"></script>
     <script src="js/hub-search.js?v=hub-search-20261127"></script>
-    <script defer src="shared/site-global-v1.13.14801.js?v=1.13.14810"></script>
+    <script defer src="shared/site-global-v1.13.14801.js?v=hub-site-themes-20261224"></script>
 <span id="suggest-game" hidden></span>
 <dialog id="suggest-game-dialog" aria-labelledby="suggest-game-title" style="max-width:min(640px,calc(100vw - 24px));width:100%;border:1px solid #4b6b86;border-radius:16px;padding:0;background:#101827;color:#f8fafc">
 <form id="suggest-game-form" style="padding:22px">

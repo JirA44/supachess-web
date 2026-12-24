@@ -18,7 +18,7 @@ test('le thème clair recolore les onglets du profil pour rester lisibles', () =
     /html\[data-site-theme="light"\] \.tab\[aria-selected="true"\]\{background:linear-gradient\(90deg,#74561b,#a67c1f\) !important;color:#ffffff !important/
   );
   assert.match(script, /var SITE_VERSION = '1\.13\.14808'/);
-  assert.match(script, /html\[data-site-theme="dark"\] body:not\(\.club\)/);
+  assert.match(script, /html:not\(\[data-site-theme="light"\]\) body\{background:var\(--grad-fond-global/);
   assert.doesNotMatch(script, /html\[data-site-theme="light"\] body \*\{color:#1c2740\}/);
 });
 

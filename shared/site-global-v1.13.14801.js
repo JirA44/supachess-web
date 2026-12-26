@@ -2,6 +2,18 @@
   'use strict';
   var script = document.currentScript;
   var root = script && script.src ? new URL('../', script.src) : new URL('./', location.href);
+  var readability = document.createElement('link');
+  readability.rel = 'stylesheet';
+  readability.href = new URL('shared/readability.css?v=1', root).href;
+  document.head.appendChild(readability);
+  var chessRules = document.createElement('script');
+  chessRules.src = new URL('shared/vendor/chess-0.10.3.js', root).href;
+  chessRules.onload = function () {
+    var counts = document.createElement('script');
+    counts.src = new URL('shared/legal-count.js?v=1', root).href;
+    document.head.appendChild(counts);
+  };
+  document.head.appendChild(chessRules);
   var SITE_VERSION = '1.13.14808';
   document.documentElement.setAttribute('data-supachess-version', SITE_VERSION);
   var style = document.createElement('style');

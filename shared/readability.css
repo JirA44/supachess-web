@@ -1,0 +1,19 @@
+/* Shared controls and focus states follow the selected site palette. */
+html[data-site-theme] :is(button,select,input,textarea):focus-visible {
+  outline: 3px solid var(--accent-site, #38bdf8) !important;
+  outline-offset: 3px;
+}
+html[data-site-theme] :is(select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])) {
+  color: var(--texte-pur, #fff);
+  background-color: var(--panel, #0a1640);
+  border-color: var(--bordure-vif, #64748b);
+}
+html[data-site-theme] :is(select,option) {
+  color: var(--texte-pur, #fff);
+  background-color: var(--panel, #0a1640);
+}
+.supa-legal-count {
+  display:block; margin:8px auto; padding:8px 12px; border:1px solid var(--bordure-vif,#64748b);
+  border-radius:8px; background:var(--panel,#14213b); color:var(--texte-pur,#fff);
+  font:600 0.95rem/1.5 system-ui,sans-serif; text-align:center;
+}

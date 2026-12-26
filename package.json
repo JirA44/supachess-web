@@ -12,7 +12,9 @@
     "test:engine-studies": "node scripts/test-engine-studies.cjs",
     "test:puzzle-colors": "node scripts/test-puzzle-piece-colors.cjs",
     "test:max-engine-lab": "node scripts/test-max-engine-lab.cjs",
-    "test:max-engine-real": "node scripts/test-max-engine-real.cjs"
+    "test:max-engine-real": "node scripts/test-max-engine-real.cjs",
+    "generate:engine-bank": "node scripts/generate-engine-bank.cjs",
+    "test:engine-bank": "node scripts/test-generated-engine-bank.cjs"
   },
   "dependencies": {
     "chess.js": "^0.10.3"

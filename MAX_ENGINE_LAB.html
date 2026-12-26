@@ -15,6 +15,11 @@
 <p>La force limitée est désactivée si le moteur annonce cette option. Le temps et la profondeur arrêtent la recherche au premier seuil atteint.</p>
 <div class="actions"><button id="start">Générer</button><button id="stop" disabled>Arrêter</button><button id="export" disabled>Exporter les études JSON</button><button id="pgn" disabled>Exporter la partie PGN</button></div>
 <output id="status" aria-live="polite">Prêt.</output></section>
+<section class="panel"><h2>Banque de parties générées</h2>
+<p id="bank-summary">Chargement de la banque…</p>
+<button id="load-bank" disabled>Ouvrir la banque</button>
+<label>Partie à exporter <select id="bank-game"></select></label>
+<button id="bank-pgn" disabled>Exporter cette partie PGN</button></section>
 <section class="panel"><h2>Positions à étudier</h2><label>Exercice <select id="exercise"></select></label>
 <div id="board-preview"></div><p id="prompt"></p><form id="answer-form"><label>Ton coup en coordonnées (ex. e2e4) <input id="answer" pattern="[a-h][1-8][a-h][1-8][qrbn]?" required></label><button>Vérifier</button></form>
 <button id="reveal">Voir la solution et la leçon</button><output id="feedback" aria-live="polite"></output>

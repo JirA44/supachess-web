@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
+  <link rel="stylesheet" href="shared/hub-site-theme.css">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Les joueurs ayant dépassé 2 800 Elo FIDE classique dans une liste mensuelle officielle, avec leur meilleur classement publié.">
@@ -21,6 +22,11 @@
     footer{border-top:1px solid var(--line);padding:20px 0 34px;color:var(--muted);font-size:.9rem}footer ul{padding-left:20px}
     .empty{grid-column:1/-1;color:var(--muted);padding:20px}
     @media(max-width:560px){.wrap{padding:16px}.top{align-items:flex-start}.card{padding:16px}}
+    body{background:var(--grad-fond-global);color:var(--texte-pur)}
+    .card,.note{background:var(--panel);color:var(--texte-pur);border-color:var(--bordure-vif)}
+    .meta,header p,footer,.note{color:var(--texte-secondaire)}
+    a:focus-visible,input:focus-visible{outline:3px solid var(--accent-site);outline-offset:3px}
+    .card a{display:inline-block;margin-top:12px;color:var(--accent-site);text-decoration:underline}
   </style>
 </head>
 <body>
@@ -61,6 +67,12 @@
   </footer>
 </main>
 <script>
+  document.querySelectorAll('.card').forEach(card => {
+    const link = document.createElement('a');
+    link.href = 'ENGINE_STUDIES.html?champion=' + encodeURIComponent(card.dataset.name);
+    link.textContent = 'Affronter ce profil';
+    card.append(link);
+  });
   const search = document.getElementById('search');
   const cards = [...document.querySelectorAll('.card')];
   search.addEventListener('input', () => {

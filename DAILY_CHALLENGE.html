@@ -86,9 +86,7 @@
         }
         .cell[data-col="0"]::before { content: attr(data-rank); top: 2px; left: 3px; }
         .cell[data-row="7"]::after { content: attr(data-file); right: 3px; bottom: 2px; }
-        .daily-piece { display: inline-flex; align-items: center; justify-content: center; width: 82%; height: 82%; border-radius: 50%; font-size: .88em; line-height: 1; }
-        .daily-piece.white { color: #111 !important; background: #fff; border: 2px solid #bbb; }
-        .daily-piece.black { color: #fff !important; background: #111; border: 2px solid #666; }
+        .daily-piece-art { display:block; width:90%; height:90%; object-fit:contain; pointer-events:none; }
 
         .puzzle-desc {
             background: rgba(255,255,255,0.08); border-radius: 12px;
@@ -355,9 +353,8 @@ function renderBoard(boardStr, highlights=[]) {
             const isLight = (r+c)%2===0;
             const isHl = highlights.includes(idx);
             const piece = cells[idx] !== '.' ? (PIECES[cells[idx]] || '') : '';
-            const color = (cells[idx] === cells[idx]?.toUpperCase() && cells[idx] !== '.') ? 'style="color:#1a1a2e;text-shadow:0 1px 2px rgba(255,255,255,0.3)"' : 'style="color:#1a1a2e"';
-            const pieceClass = cells[idx] && cells[idx] !== '.' && cells[idx] === cells[idx].toUpperCase() ? 'white' : 'black';
-            const pieceHtml = piece ? `<span class="daily-piece ${pieceClass}" ${color}>${piece}</span>` : '';
+            const side = cells[idx] && cells[idx] === cells[idx].toUpperCase() ? 'w' : 'b';
+            const pieceHtml = piece ? '<img class="daily-piece-art" alt="' + (side === 'w' ? 'Pièce blanche' : 'Pièce noire') + '" draggable="false" src="assets/chess-pieces/' + side + cells[idx].toUpperCase() + '.svg">' : '';
             html += `<div class="cell ${isLight?'light':'dark'}${isHl?' highlight':''}" data-row="${r}" data-col="${c}" data-rank="${8-r}" data-file="${FILES[c]}">${pieceHtml}</div>`;
         }
     }

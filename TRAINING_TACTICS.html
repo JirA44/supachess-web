@@ -169,6 +169,7 @@
         .tactic-choice:hover, .tactic-choice:focus-visible { border-color: #86efac; }
         .tactic-choice:disabled { cursor: default; opacity: .75; }
         .tactic-explanation { margin-top: 10px; padding: 12px; border-left: 3px solid #22c55e; background: rgba(34,197,94,.12); border-radius: 8px; }
+        .tactic-piece-art { display:block; width:92%; height:92%; object-fit:contain; pointer-events:none; user-select:none; }
         .piece {
             display: flex; align-items: center; justify-content: center;
             line-height: 1; font-weight: 700;
@@ -5923,6 +5924,12 @@ function pieceClass(fenChar) {
     if (!fenChar || fenChar === '.') return '';
     return 'piece ' + (fenChar === fenChar.toUpperCase() ? 'w' : 'b');
 }
+// FEN case determines the side, independently of board orientation.
+function pieceArtwork(fenChar) {
+    if (!/^[KQRBNPkqrbnp]$/.test(fenChar || '')) return '';
+    const side = fenChar === fenChar.toUpperCase() ? 'w' : 'b';
+    return '<img class="tactic-piece-art" alt="" draggable="false" src="assets/chess-pieces/' + side + fenChar.toUpperCase() + '.svg">';
+}
 function puzzleIdentity(puzzle) {
     if (!puzzle) return '';
     return String(puzzle.board || '') + '|' + String(puzzle.answer || puzzle.id || '');
@@ -6023,7 +6030,7 @@ function renderMiniBoard(boardStr, hl=[]) {
         const ch = cells[i];
         const p = pieceGlyph(ch);
         const cls = pieceClass(ch);
-        h += `<div class="mini-cell ${isLight?'light':'dark'}${isHl?' hl':''}">${p?`<span class="${cls}">${p}</span>`:''}</div>`;
+        h += `<div class="mini-cell ${isLight?'light':'dark'}${isHl?' hl':''}">${p?pieceArtwork(ch):''}</div>`;
     }
     return h + '</div>';
 }
@@ -6040,7 +6047,7 @@ function renderBigBoard(boardStr, hl=[], turn='w') {
         const p = pieceGlyph(ch);
         const cls = pieceClass(ch);
         const colorLabel = ch && ch !== '.' ? (ch === ch.toUpperCase() ? ' pièce blanche' : ' pièce noire') : '';
-        h += '<button type="button" class="big-cell '+(isLight?'light':'dark')+(isHl?' hl':'')+'" data-square="'+square+'" aria-label="'+square+colorLabel+(p?' '+p:'')+'">'+(p?'<span class="'+cls+'">'+p+'</span>':'')+'</button>';
+        h += '<button type="button" class="big-cell '+(isLight?'light':'dark')+(isHl?' hl':'')+'" data-square="'+square+'" aria-label="'+square+colorLabel+'">'+(p?pieceArtwork(ch):'')+'</button>';
     }
     return h + '</div>';
 }

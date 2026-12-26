@@ -1,0 +1,22 @@
+<!doctype html><html lang="fr" data-site-theme="midnight"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratoire moteurs à pleine puissance · SupaChess</title>
+<link rel="stylesheet" href="shared/hub-site-theme.css"><link rel="stylesheet" href="shared/engine-studies.css">
+<script defer src="shared/vendor/chess-0.10.3.js"></script><script defer src="shared/max-engine-lab.js"></script><script defer src="shared/max-engine-lab-ui.js"></script>
+</head><body><main><nav><a href="index.html">← Accueil</a> · <a href="ENGINE_STUDIES.html">Études moteur</a></nav>
+<h1>Moteur maximal contre moteur maximal</h1>
+<p>Génère des parties en local, puis travaille les décisions des moteurs sous forme de puzzles, d’exercices et de leçons.</p>
+<section class="panel"><h2>Réglages</h2>
+<p>Stockfish fourni par SupaChess joue les deux camps par défaut. Tu peux choisir un moteur JavaScript autonome pour chaque camp. Les moteurs personnalisés sont exécutés localement dans un worker.</p>
+<label>Blancs · moteur JavaScript facultatif <input type="file" id="white-engine" accept=".js"></label>
+<label>Noirs · moteur JavaScript facultatif <input type="file" id="black-engine" accept=".js"></label>
+<label>Temps maximal par coup (ms) <input id="time" type="number" min="100" max="60000" value="1000"></label>
+<label>Profondeur maximale <input id="depth" type="number" min="1" max="100" value="30"></label>
+<label>Nombre maximal de demi-coups <input id="plies" type="number" min="2" max="300" value="80"></label>
+<p>La force limitée est désactivée si le moteur annonce cette option. Le temps et la profondeur arrêtent la recherche au premier seuil atteint.</p>
+<div class="actions"><button id="start">Générer</button><button id="stop" disabled>Arrêter</button><button id="export" disabled>Exporter les études JSON</button><button id="pgn" disabled>Exporter la partie PGN</button></div>
+<output id="status" aria-live="polite">Prêt.</output></section>
+<section class="panel"><h2>Positions à étudier</h2><label>Exercice <select id="exercise"></select></label>
+<div id="board-preview"></div><p id="prompt"></p><form id="answer-form"><label>Ton coup en coordonnées (ex. e2e4) <input id="answer" pattern="[a-h][1-8][a-h][1-8][qrbn]?" required></label><button>Vérifier</button></form>
+<button id="reveal">Voir la solution et la leçon</button><output id="feedback" aria-live="polite"></output>
+<p>Les positions sont sélectionnées selon les coups et les évaluations du moteur. Une analyse indépendante reste utile pour valider leur intérêt pédagogique.</p></section>
+</main></body></html>

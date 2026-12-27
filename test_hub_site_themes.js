@@ -54,6 +54,8 @@ if (globalJs.includes("siteThemeNormalise(valeur) { return valeur === 'light' ||
 const index = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 if (index.includes('shared/site-themes.js') && index.includes('hub-site-theme.css')) ok('homepage charge les thèmes SITE');
 else fail('homepage ne charge pas les thèmes SITE');
+if (index.includes('shared/theme-contrast.css')) ok('homepage charge le contraste thèmes');
+else fail('homepage sans theme-contrast.css');
 
 if (errors) {
   console.error('\n' + errors + ' échec(s)');

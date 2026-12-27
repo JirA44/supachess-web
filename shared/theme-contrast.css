@@ -1,0 +1,167 @@
+/* Contraste thèmes SITE — textes, boutons, onglets lisibles sur chaque pack.
+   Consomme --texte-pur / --texte-secondaire / --accent-site. Clair : encres foncées.
+   Chargé après academy-nav / hub.css pour gagner sans gris. */
+
+html:not([data-site-theme="light"]) {
+  --contraste-encre: var(--texte-pur, #f5f7fb);
+  --contraste-encre-2: var(--texte-secondaire, #bae6fd);
+  --contraste-accent: var(--accent-site, #38bdf8);
+}
+
+html[data-site-theme="light"] {
+  --contraste-encre: #12324a;
+  --contraste-encre-2: #0f4c6e;
+  --contraste-accent: #0b4f8a;
+  --gold: #8a4b08;
+}
+
+/* Mast : l’icône recherche / réglages héritait l’encre club sombre (#15372f). */
+html:not([data-site-theme="light"]) .mast,
+html:not([data-site-theme="light"]) .mast a,
+html:not([data-site-theme="light"]) #find-all,
+html:not([data-site-theme="light"]) #settings summary {
+  --ink: var(--contraste-encre-2);
+  color: var(--contraste-encre-2) !important;
+}
+html:not([data-site-theme="light"]) #find-all,
+html:not([data-site-theme="light"]) #settings summary {
+  color: var(--contraste-encre) !important;
+}
+html[data-site-theme="light"] .mast,
+html[data-site-theme="light"] .mast a,
+html[data-site-theme="light"] #find-all,
+html[data-site-theme="light"] #settings summary {
+  --ink: #082f49;
+  color: #082f49 !important;
+}
+
+/* Tactiques / analyse : header#accueil restait crème club (#fffef9) alors que l’encre suit le thème sombre. */
+html:not([data-site-theme="light"]) body.practice-page header#accueil,
+html:not([data-site-theme="light"]) body.analysis-page header#accueil,
+html:not([data-site-theme="light"]) body.practice-page .mast,
+html:not([data-site-theme="light"]) body.analysis-page .mast {
+  background: var(--grad-btn, linear-gradient(90deg, #020106 0%, #0d1d59 55%, #12306e 100%)) !important;
+  color: var(--contraste-encre) !important;
+  border-bottom: 1px solid var(--bordure-vif, rgba(56, 189, 248, 0.35));
+}
+html:not([data-site-theme="light"]) body.practice-page header#accueil a,
+html:not([data-site-theme="light"]) body.analysis-page header#accueil a,
+html:not([data-site-theme="light"]) body.practice-page .mast nav a,
+html:not([data-site-theme="light"]) body.analysis-page .mast nav a {
+  color: var(--contraste-encre-2) !important;
+}
+html[data-site-theme="light"] body.practice-page header#accueil,
+html[data-site-theme="light"] body.analysis-page header#accueil {
+  background: #fffef9 !important;
+  color: #082f49 !important;
+}
+
+/* Hub : liens légendaires, onglets étagère, flèches, survol cartes. */
+html:not([data-site-theme="light"]) #section-legendaires .academy-links,
+html:not([data-site-theme="light"]) #section-legendaires .academy-links a,
+html:not([data-site-theme="light"]) .shelf a,
+html:not([data-site-theme="light"]) .shelf a[aria-current],
+html:not([data-site-theme="light"]) .shelf a:hover {
+  color: var(--contraste-encre-2) !important;
+  border-color: var(--contraste-accent) !important;
+}
+html:not([data-site-theme="light"]) #hub-main .menu-card:after {
+  color: var(--contraste-accent) !important;
+}
+html:not([data-site-theme="light"]) #hub-main .hub-card:hover .menu-card,
+html:not([data-site-theme="light"]) #hub-main .menu-card.hub-card:hover {
+  background: color-mix(in srgb, var(--accent-site, #38bdf8) 22%, transparent) !important;
+  color: var(--contraste-encre) !important;
+}
+html:not([data-site-theme="light"]) #hub-search-suggestions {
+  color: var(--contraste-encre) !important;
+}
+html[data-site-theme="light"] #hub-search-suggestions {
+  color: #12324a !important;
+  background: #eff6ff;
+}
+html[data-site-theme="light"] #section-legendaires .academy-links,
+html[data-site-theme="light"] #section-legendaires .academy-links a {
+  color: #0f4c6e !important;
+}
+html[data-site-theme="light"] body.practice-page .header p,
+html[data-site-theme="light"] body.analysis-page .header p,
+html[data-site-theme="light"] body.practice-page .tabs .tab,
+html[data-site-theme="light"] body.analysis-page .tabs .tab,
+html[data-site-theme="light"] body.practice-page .shortcuts a,
+html[data-site-theme="light"] body.analysis-page .shortcuts a {
+  color: #0f4c6e !important;
+}
+
+/* Pages académie (tactiques, analyse) : academy-nav figeait des verts club. */
+html:not([data-site-theme="light"]) body.practice-page,
+html:not([data-site-theme="light"]) body.analysis-page {
+  color: var(--contraste-encre) !important;
+}
+html:not([data-site-theme="light"]) body.practice-page .header h1,
+html:not([data-site-theme="light"]) body.analysis-page .header h1,
+html:not([data-site-theme="light"]) body.practice-page .header p,
+html:not([data-site-theme="light"]) body.analysis-page .header p,
+html:not([data-site-theme="light"]) body.practice-page .tabs .tab,
+html:not([data-site-theme="light"]) body.analysis-page .tabs .tab,
+html:not([data-site-theme="light"]) body.practice-page .shortcuts a,
+html:not([data-site-theme="light"]) body.analysis-page .shortcuts a,
+html:not([data-site-theme="light"]) #practice .board-theme-bar,
+html:not([data-site-theme="light"]) #practice .difficulty-filter,
+html:not([data-site-theme="light"]) #practice label,
+html:not([data-site-theme="light"]) #generated-puzzles-status,
+html:not([data-site-theme="light"]) #generated-puzzles-status + p a {
+  color: var(--contraste-encre) !important;
+}
+html:not([data-site-theme="light"]) body.practice-page .header p,
+html:not([data-site-theme="light"]) body.analysis-page .header p,
+html:not([data-site-theme="light"]) body.practice-page .tabs .tab,
+html:not([data-site-theme="light"]) body.analysis-page .tabs .tab,
+html:not([data-site-theme="light"]) body.practice-page .shortcuts a,
+html:not([data-site-theme="light"]) body.analysis-page .shortcuts a,
+html:not([data-site-theme="light"]) #generated-puzzles-status {
+  color: var(--contraste-encre-2) !important;
+}
+html:not([data-site-theme="light"]) body.practice-page .tabs .tab.active,
+html:not([data-site-theme="light"]) body.analysis-page .tabs .tab.active,
+html:not([data-site-theme="light"]) body.practice-page .shortcuts a[aria-current],
+html:not([data-site-theme="light"]) body.analysis-page .shortcuts a[aria-current],
+html:not([data-site-theme="light"]) body.practice-page .shortcuts a:hover,
+html:not([data-site-theme="light"]) body.analysis-page .shortcuts a:hover,
+html:not([data-site-theme="light"]) body.practice-page .tabs .tab:hover,
+html:not([data-site-theme="light"]) body.analysis-page .tabs .tab:hover {
+  color: var(--contraste-encre) !important;
+  border-color: var(--contraste-accent) !important;
+}
+
+/* Profil / générateur : or trop pâle sur cartes claires. */
+html[data-site-theme="light"] .elo-card .val,
+html[data-site-theme="light"] .kpi strong,
+html[data-site-theme="light"] details.domain-detail > summary {
+  color: #8a4b08 !important;
+}
+html:not([data-site-theme="light"]) .tab {
+  color: var(--texte-secondaire, #bae6fd) !important;
+}
+html:not([data-site-theme="light"]) .tab[aria-selected="true"] {
+  color: #fffbeb !important;
+}
+html[data-site-theme="light"] .tab[aria-selected="true"] {
+  color: #ffffff !important;
+}
+
+/* Boutons : garder un libellé clair sur dégradés hover/actifs. */
+html:not([data-site-theme="light"]) button,
+html:not([data-site-theme="light"]) .btn,
+html:not([data-site-theme="light"]) .tab {
+  text-shadow: none;
+}
+
+/* Texte trop petit : plancher 16 px sur les libellés de navigation et de maîtrise. */
+html, body { font-size: 16px; }
+.mast, .mast a, .shelf a, .tab, .shortcuts a, footer, .site-lifecycle,
+.elo-card .lbl, .elo-card .trend, .elo-card .cta, .radar-key-card .rk-label,
+.radar-key-card .rk-meta, .radar-key-card .rk-cta, .kpi, .notice {
+  font-size: 1rem !important;
+}
+.site-lifecycle .site-lifecycle-method { font-size: 0.95rem !important; }

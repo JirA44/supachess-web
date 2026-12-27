@@ -98,4 +98,9 @@ test('le HTML d’aperçu contient les 5 sections et l’évolution, sans Elo in
   assert.match(html, /Évolution des répartitions % de types de coups/);
   assert.match(html, /données insuffisantes/);
   assert.doesNotMatch(html, /Elo des parties notées : <strong>[0-9]/);
+  assert.match(html, /href="TRAINING_OPENINGS.html"/);
+  assert.match(html, /href="TRAINING_TACTICS.html"/);
+  assert.match(html, /href="ENTRAINEMENT_VARIANTES_STRATEGIE.html"/);
+  assert.match(html, /href="TRAINING_ENDGAMES.html"/);
+  assert.match(html, /class="elo-card"/);
 });

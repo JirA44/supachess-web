@@ -33,14 +33,14 @@
 
         .header {
             background: linear-gradient(135deg, #2d1f3d 0%, #3d1f2d 100%);
-            padding: 40px;
+            padding: 18px 20px;
             text-align: center;
             color: white;
         }
 
         .header h1 {
-            font-size: 42px;
-            margin-bottom: 10px;
+            font-size: clamp(1.6rem, 4vw, 2.4rem);
+            margin-bottom: 8px;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
         }
 
@@ -76,8 +76,9 @@
 
         .board-section {
             position: sticky;
-            top: 20px;
+            top: 8px;
             height: fit-content;
+            min-width: 0;
         }
 
         .player-info { color: #fff;
@@ -112,11 +113,15 @@
         }
 
         #board {
-            width: 100%;
-            max-width: 600px;
+            width: min(600px, 92vw, calc(100vh - 220px));
+            max-width: 100%;
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
             box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            margin-bottom: 15px;
+            margin: 0 auto 15px;
         }
+        #board .board-b72b1,
+        #board .square-55d63 { box-sizing: border-box; }
 
         @media (max-width: 900px) {
             .main-content { grid-template-columns: minmax(0, 1fr); padding: 18px; }
@@ -177,7 +182,7 @@
 
         .btn-next {
             background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-            color: white;
+            color: #1a1a2e;
         }
 
         .btn-last {
@@ -186,7 +191,8 @@
         }
 
         .move-info {
-            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            background: linear-gradient(135deg, #12354a 0%, #1b3a4b 100%);
+            color: #f8fafc;
             padding: 20px;
             border-radius: 10px;
             font-size: 18px;
@@ -248,7 +254,8 @@
         }
 
         .pgn-section {
-            background: #f8f9fa;
+            background: #16213e;
+            color: #e0e0e0;
             padding: 30px;
             margin: 30px;
         }
@@ -298,7 +305,7 @@
         .back-section {
             padding: 30px;
             text-align: center;
-            background: #f8f9fa;
+            background: #16213e;
         }
     
         /* Dark mode additions */
@@ -394,7 +401,7 @@
 
         <div class="back-section">
             <a href="index.html" class="back-button">
-                🏠 Retour à l'Index ChessNova Chess Engine
+                ← Retour au hub SupaChess
             </a>
         </div>
 
@@ -444,8 +451,8 @@
         </div>
 
         <div class="pgn-section">
-            <h2 style="margin-bottom: 20px; color: #333;">📋 PGN de la Partie</h2>
-            <div class="pgn-box">[Event "Third Rosenwald Trophy"]
+            <h2 style="margin-bottom: 20px; color: #ffd700;">📋 PGN de la Partie</h2>
+            <div class="pgn-box" id="pgnContent">[Event "Third Rosenwald Trophy"]
 [Site "New York, NY USA"]
 [Date "1956.10.17"]
 [Round "8"]
@@ -467,7 +474,7 @@
 
         <div class="back-section">
             <a href="index.html" class="back-button">
-                🏠 Retour à l'Index ChessNova Chess Engine
+                ← Retour au hub SupaChess
             </a>
         </div>
     </div>
@@ -560,6 +567,14 @@
                 pieceTheme: 'assets/chess-pieces/{piece}.svg'
             });
             window.board = board;
+            if (board && typeof board.resize === 'function') {
+                const fitBoard = function () { board.resize(); };
+                fitBoard();
+                window.addEventListener('resize', fitBoard);
+                window.addEventListener('load', fitBoard);
+                setTimeout(fitBoard, 120);
+                setTimeout(fitBoard, 400);
+            }
 
             drawMovesList();
             updateMoveInfo();
@@ -567,7 +582,7 @@
 
         function drawMovesList() {
             const movesDiv = $('#movesSection');
-            movesDiv.html('<h2 style="margin-bottom: 20px; color: #333;">🎯 Coups de la Partie</h2>');
+            movesDiv.html('<h2 style="margin-bottom: 20px; color: #ffd700;">🎯 Coups de la Partie</h2>');
 
             const brilliantEmojis = /[🌟⭐💎🔥⚡💥👑🏆]/;
 
@@ -739,7 +754,7 @@
 <!-- /ChessNova Community -->
 <script src="supa-dots-widget-v1.13.138.js?v=1.13.138"></script>
 
-<script defer src="shared/site-global-v1.13.14801.js?v=site-lifecycle-20261224"></script>
+<script defer src="shared/site-global-v1.13.14801.js?v=site-lifecycle-20261227"></script>
 <script src="web/legendary-games/pgn-export.js"></script>
 </body>
 </html>

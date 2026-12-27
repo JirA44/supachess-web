@@ -24,10 +24,12 @@ a{color:#b9d5ff}.page{max-width:1200px;margin:auto;padding:20px}.back{display:in
 .tab[aria-selected="true"]{background:linear-gradient(90deg,#74561b,#a67c1f);border-color:var(--gold);color:#fff}
 .tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .elo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.elo-card{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:14px;text-align:center}
+.elo-card{display:block;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:14px;text-align:center;text-decoration:none;color:inherit}
+.elo-card:hover,.elo-card:focus-visible{border-color:var(--gold);outline:2px solid var(--gold);outline-offset:2px}
 .elo-card .val{font-size:2rem;font-weight:800;color:var(--gold)}
-.elo-card .lbl{font-size:.85rem;color:var(--muted)}
-.elo-card .trend{font-size:.85rem;margin-top:4px}
+.elo-card .lbl{font-size:1rem;color:var(--muted)}
+.elo-card .trend{font-size:1rem;margin-top:4px}
+.elo-card .cta{display:block;margin-top:8px;font-size:1rem;font-weight:700;color:var(--blue)}
 .trend-up{color:var(--green)}.trend-down{color:var(--red)}.trend-flat{color:var(--muted)}
 .kpis{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
 .kpi{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:8px 14px;font-size:.9rem}
@@ -44,10 +46,10 @@ a{color:#b9d5ff}.page{max-width:1200px;margin:auto;padding:20px}.back{display:in
 .trend-card strong{font-size:1.05rem}
 table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:10px}
 th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
-th{color:var(--muted);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.4px}
+th{color:var(--muted);font-weight:700;font-size:1rem;text-transform:uppercase;letter-spacing:.4px}
 tr:last-child td{border-bottom:0}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-.badge{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:.75rem;font-weight:700}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:1rem;font-weight:700}
 .empty{text-align:center;padding:26px 12px;color:var(--muted)}
 details.domain-detail{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:rgba(13,23,40,.7);padding:0 14px}
 details.domain-detail>summary{cursor:pointer;padding:12px 0;font-weight:700;color:var(--gold);list-style:none}
@@ -120,12 +122,19 @@ details.domain-detail>div{padding-bottom:14px}
 <p class="muted" style="margin-top:8px">Sources : parties enregistrées (<code>supachess_games</code>) et PGN analysés localement, via le même moteur de données que l'<a href="PLAYER_ANALYSIS.html">analyse joueur</a>. Aucune donnée n'est envoyée : tout reste sur cet appareil.</p>
 </main>
 
-<script src="shared/profile-domain-stats.js?v=domain-elo-20261223e"></script>
+<script src="shared/profile-domain-stats.js?v=domain-exercises-20261227"></script>
 <script>
 (function(){
 "use strict";
 var API = window.SupaProfileDomainStats;
 var DOMAINE_METAS = API.DOMAINS;
+var DOMAIN_EXERCISES = {
+  ouvertures: { href: "TRAINING_OPENINGS.html", label: "S’entraîner aux ouvertures" },
+  tactique: { href: "TRAINING_TACTICS.html", label: "S’entraîner en tactique" },
+  strategie: { href: "ENTRAINEMENT_VARIANTES_STRATEGIE.html", label: "S’entraîner en stratégie" },
+  finales: { href: "TRAINING_ENDGAMES.html", label: "S’entraîner aux finales" },
+  brillants: { href: "TRAINING_TACTICS.html", label: "S’entraîner aux combinaisons" }
+};
 var BUCKETS = {
   blunder: {label:"Gaffes", color:"var(--red)"},
   erreur: {label:"Erreurs", color:"var(--orange)"},
@@ -162,12 +171,15 @@ function renderEloGrid(report){
   Object.keys(DOMAINE_METAS).forEach(function(key){
     var domain = report.domains[key];
     var label = DOMAINE_METAS[key].titre;
+    var exercise = DOMAIN_EXERCISES[key] || { href: "TRAINING_TACTICS.html", label: "Ouvrir un exercice ciblé" };
+    var open = '<a class="elo-card" href="' + exercise.href + '" data-domain="' + key + '">';
+    var close = '<span class="cta">' + exercise.label + " →</span></a>";
     if(domain.insufficient){
-      html += '<div class="elo-card"><div class="val">—</div><div class="lbl">' + label + '</div><div class="trend trend-flat">données insuffisantes</div><div class="lbl">' + domain.moveCount + ' coup(s) noté(s)</div></div>';
+      html += open + '<div class="val">—</div><div class="lbl">' + label + '</div><div class="trend trend-flat">données insuffisantes</div><div class="lbl">' + domain.moveCount + ' coup(s) noté(s)</div>' + close;
       note.push(label + " : données insuffisantes (" + domain.moveCount + " coup(s) noté(s), minimum " + API.MIN_DOMAIN_MOVES + ").");
       return;
     }
-    html += '<div class="elo-card"><div class="val">' + domain.elo + '</div><div class="lbl">' + label + '</div><div class="trend trend-flat">estimation des parties notées · ' + domain.moveCount + ' coups</div></div>';
+    html += open + '<div class="val">' + domain.elo + '</div><div class="lbl">' + label + '</div><div class="trend trend-flat">estimation des parties notées · ' + domain.moveCount + ' coups</div>' + close;
   });
   grid.innerHTML = html;
   document.getElementById("elo-note").textContent = note.join(" ");
@@ -328,7 +340,8 @@ if(document.readyState === "loading") document.addEventListener("DOMContentLoade
 else init();
 })();
 </script>
-<script src="shared/site-themes.js?v=hub-site-themes-20261224"></script>
-<script defer src="shared/site-global-v1.13.14801.js?v=site-lifecycle-20261224"></script>
+<link rel="stylesheet" href="shared/theme-contrast.css?v=contrast-20261227">
+<script src="shared/site-themes.js?v=contrast-20261227"></script>
+<script defer src="shared/site-global-v1.13.14801.js?v=site-lifecycle-20261227"></script>
 </body>
 </html>

@@ -1,12 +1,12 @@
-body.practice-page,body.analysis-page{background:#f5f4ed;color:#173c33;margin:0;padding:0;font:16px/1.45 "Segoe UI",sans-serif}
+body.practice-page,body.analysis-page{background:var(--grad-fond-global,#f5f4ed);color:var(--texte-pur,#173c33);margin:0;padding:0;font:16px/1.45 "Segoe UI",sans-serif}
 body [hidden]{display:none!important}
 body .container,.analysis-page :where(.header,.tabs,#player-profile-status,.tab-content){width:min(1160px,92%);max-width:1160px!important;margin:auto;padding:0}
 body .header{display:block;background:none;padding:30px 0 22px;text-align:left;box-shadow:none;border:0;margin:0 auto}
-body .header h1{font:normal clamp(32px,4vw,48px)/1.14 Georgia,serif;letter-spacing:-1px;margin:0 0 8px;color:#15372f}
-body .header p{font-size:16px;color:#536960}
-body .tabs,.shortcuts{display:flex;align-items:center;gap:24px;overflow-x:auto;background:none;border-bottom:1px solid #c8d1c7;margin:0 auto 20px;scroll-margin-top:12px}
-body .tabs .tab,.shortcuts a{display:block;text-decoration:none;padding:12px 0;white-space:nowrap;color:#52675f;border:0;border-bottom:3px solid transparent;font:600 16px "Segoe UI",sans-serif;background:none}
-body .tabs .tab.active,.shortcuts a[aria-current],.shortcuts a:hover,body .tabs .tab:hover{color:#136248;border-color:#136248}
+body .header h1{font:normal clamp(32px,4vw,48px)/1.14 Georgia,serif;letter-spacing:-1px;margin:0 0 8px;color:var(--texte-pur,#15372f)}
+body .header p{font-size:16px;color:var(--texte-secondaire,#536960)}
+body .tabs,.shortcuts{display:flex;align-items:center;gap:24px;overflow-x:auto;background:none;border-bottom:1px solid var(--bordure-vif,#c8d1c7);margin:0 auto 20px;scroll-margin-top:12px}
+body .tabs .tab,.shortcuts a{display:block;text-decoration:none;padding:12px 0;white-space:nowrap;color:var(--texte-secondaire,#52675f);border:0;border-bottom:3px solid transparent;font:600 16px "Segoe UI",sans-serif;background:none}
+body .tabs .tab.active,.shortcuts a[aria-current],.shortcuts a:hover,body .tabs .tab:hover{color:var(--accent-site,#136248);border-color:var(--accent-site,#136248)}
 body .stats-row{display:grid;grid-template-columns:repeat(4,1fr);background:#123d33;color:white;border:0;border-radius:16px;padding:16px 0;gap:0;margin-bottom:10px}
 .stats-row .stat-card{padding:0 8px;background:none;border:none;border-radius:0;text-align:center;border-right:1px solid #ffffff36}
 .stats-row .stat-card:last-child{border:0}
@@ -14,17 +14,17 @@ body .stats-row .num{font:bold 30px Georgia,serif;color:#ffdc91!important}
 body .stat-card .lbl{font-size:14px;opacity:1;color:#dfede6}
 body .progress-bar-bg{background:#d7dfd7;height:5px}
 body .progress-bar-fill{background:#307659}
-#practice .board-theme-bar,#practice .difficulty-filter{display:inline-flex;flex-wrap:wrap;width:auto;gap:10px;justify-content:start;padding:0;margin:0 22px 14px 0;align-items:center;background:none;border:none;color:#18362c}
+#practice .board-theme-bar,#practice .difficulty-filter{display:inline-flex;flex-wrap:wrap;width:auto;gap:10px;justify-content:start;padding:0;margin:0 22px 14px 0;align-items:center;background:none;border:none;color:var(--texte-pur,#18362c)}
 #practice select{background:#fffef9;color:#16382d;border:1px solid #bbc9bc;border-radius:9px;padding:10px;font:inherit;max-width:100%}
 #practice select option{background:white;color:#173c33}
-#practice label{color:#173c33}
+#practice label{color:var(--texte-pur,#173c33)}
 #board-theme-hint{display:none}
 #theme-tabs{justify-content:start;gap:8px;margin-bottom:16px}
 #theme-tabs .theme-tab{display:flex;gap:5px;align-items:center;justify-content:center;min-height:44px;background:#fffef9;color:#274638;border:1px solid #ced8cd;border-radius:10px;font-size:15px;padding:8px 13px}
 #theme-tabs .theme-tab.active,#theme-tabs .theme-tab:hover{background:#15523f;color:white;border-color:#15523f}
-#generated-puzzles-status{color:#52675f;text-align:left!important;font-size:14px}
+#generated-puzzles-status{color:var(--texte-secondaire,#52675f);text-align:left!important;font-size:14px}
 #generated-puzzles-status+p{text-align:left!important}
-#generated-puzzles-status+p a{display:inline-block;background:none;color:#145740;border:0;padding:0;font-size:15px}
+#generated-puzzles-status+p a{display:inline-block;background:none;color:var(--accent-site,#145740);border:0;padding:0;font-size:15px}
 #puzzle-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,295px),1fr))}
 #puzzle-grid .pz-card{background:#fffef9;border:1px solid #cdd7cb;color:#173b33;box-shadow:none}
 #puzzle-grid .pz-card:hover,#puzzle-grid .pz-card.solved{border-color:#258062;background:#edf6ed}

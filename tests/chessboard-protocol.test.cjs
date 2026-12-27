@@ -108,7 +108,7 @@ test('every mounted board receives a lateral evaluation bar and a traceable cert
   assert.ok(rail.querySelector('[data-supa-eval-track]'));
   const certificate = protocol.certify(board, { valid: true, fen: initial });
   assert.equal(certificate.certified, true);
-  assert.match(board.getAttribute('data-supa-board-certificate'), /SupaChessBoardProtocol\/1\.1\.1/);
+  assert.match(board.getAttribute('data-supa-board-certificate'), /SupaChessBoardProtocol\/1\.1\.4/);
   const update = protocol.updateEvaluation(board, 375, 'w');
   assert.equal(update.valid, true);
   assert.equal(update.centipawns, 375);

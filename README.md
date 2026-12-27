@@ -84,6 +84,7 @@ The sticky search bar at the top of the hub searches every module in place:
 | Board | Custom SVG renderer + shared board protocol | Same board contract across the legendary-game pages |
 | Persistence | `localStorage` | Progress, ratings, generated libraries, search history, site theme (`supachess_site_theme`) |
 | Site themes | Homepage **Apparence** picker + `shared/site-themes.js` | Packs midnight, nebula, emerald, lava, ocean, plasma, royal, aurora, plus light; applies to every hub page chrome. Day/night toggle stays in sync. See [`THEME_JOUR_NUIT.md`](./THEME_JOUR_NUIT.md) |
+| Theme contrast | `shared/theme-contrast.css` | Readable ink on every pack, 16 px labels, mastery cards linked to exercises. See [`docs/THEME_CONTRAST.md`](./docs/THEME_CONTRAST.md) |
 | Site lifecycle footer | `shared/site-lifecycle.js` + `shared/site-lifecycle.json` | Creation date, git update count, average time between updates. See [`docs/SITE_LIFECYCLE.md`](./docs/SITE_LIFECYCLE.md) |
 | Optional services | Firebase (compat SDK) | Community features only — every training page works without it |
 | i18n | `shared/i18n.js` + `shared/translations/` | French and English strings |

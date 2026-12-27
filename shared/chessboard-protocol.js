@@ -1,6 +1,6 @@
 (function (global) {
   'use strict';
-  var VERSION = '1.1.3';
+  var VERSION = '1.1.4';
   var FILES = 'abcdefgh';
   var RANKS = '12345678';
   var PIECES = { K:'♚', Q:'♛', R:'♜', B:'♝', N:'♞', P:'♟︎', k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟︎' };
@@ -186,7 +186,7 @@
       if(Math.abs(element.width-element.height)/Math.max(element.width,element.height)>.08){result.errors.push('Le canvas ne possède pas un rapport largeur/hauteur d’échiquier.');return result;}
     } else {
       result.phase='cases';
-      var squares=element.querySelectorAll?Array.prototype.slice.call(element.querySelectorAll('[data-square],.square,[role="gridcell"]')):[];
+      var squares=element.querySelectorAll?Array.prototype.slice.call(element.querySelectorAll('[data-square],.square,.sq,[role="gridcell"]')):[];
       if(squares.length!==64){result.pending=true;result.phase='attente de 64 cases';result.warnings.push('Le plateau attend 64 cases ; cases trouvées : '+squares.length+'.');return result;}
       var names=squares.map(function(s){return (s.getAttribute('data-square')||s.getAttribute('data-square-name')||'').toLowerCase();}).filter(Boolean);
       if(names.length&&names.length!==64){result.errors.push('Les coordonnées de cases sont incomplètes.');return result;}
@@ -196,6 +196,13 @@
       }
       var illegalImages=squares.reduce(function(list,s){return list.concat(Array.prototype.slice.call(s.querySelectorAll('img')));},[]).filter(function(img){return img.complete&&img.naturalWidth===0;});
       if(illegalImages.length){result.phase='pièces';result.errors.push('Une ou plusieurs images de pièces ne se sont pas chargées.');return result;}
+      if(!options.allowUnmeasured){
+        var clipped=squares.filter(function(square){
+          var box=square.getBoundingClientRect();
+          return box.width>2&&(box.right>rect.right+8||box.left<rect.left-8||box.bottom>rect.bottom+8||box.top<rect.top-8);
+        });
+        if(clipped.length){result.phase='dimensions';result.errors.push('Des cases dépassent du plateau.');return result;}
+      }
     }
     result.phase='accessibilité';
     if(!element.hasAttribute('role'))result.warnings.push('Le plateau n’a pas de rôle ARIA explicite.');
@@ -221,8 +228,16 @@
     var all=candidatesIn(root);
     all.forEach(function(element){
       if(!element.hasAttribute('data-supa-original-visibility'))element.setAttribute('data-supa-original-visibility',element.style.visibility||'');
+      var hiddenHost=element.closest&&element.closest('[hidden],.hidden,[aria-hidden="true"]');
+      var hostRect=element.getBoundingClientRect?element.getBoundingClientRect():{width:0,height:0};
+      if(hiddenHost||(hostRect.width<2&&hostRect.height<2)){
+        element.dataset.supaBoardStatus='pending';
+        element.dataset.supaBoardPhase='attente du rendu';
+        return;
+      }
       var attempts=Number(element.dataset.supaBoardAttempts||0)+1;element.dataset.supaBoardAttempts=String(attempts);
       ensureEvaluationBar(element);
+      fitCertifiedBoard(element);
       var result=inspectBoard(element);
       element.dataset.supaBoardPhase=result.phase;
       if(result.valid){
@@ -247,12 +262,59 @@
     });
     return all.length;
   }
+  function installBoardFitStyles() {
+    if(document.getElementById('supa-board-fit-style'))return;
+    var style=document.createElement('style');
+    style.id='supa-board-fit-style';
+    style.textContent='.supa-board-certified-layout>#board,.supa-board-certified-layout>#chessboard,.supa-board-certified-layout>.board,.supa-board-certified-layout>[data-chessboard="true"]{overflow:hidden!important;box-sizing:border-box!important}.supa-board-certified-layout #board>div,.supa-board-certified-layout #chessboard>div,.supa-board-certified-layout .board>div{width:100%!important;max-width:100%!important}.supa-board-certified-layout [data-square]{width:12.5%!important;height:auto!important;aspect-ratio:1/1!important;box-sizing:border-box!important}.supa-board-certified-layout [data-square] img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important}';
+    (document.head||document.documentElement).appendChild(style);
+  }
+  function resizeMountedChessboards(board) {
+    var names=['board','chessboard','chessBoard','gameBoard','mainBoard','lessonBoard'];
+    for(var i=0;i<names.length;i++){
+      try{
+        var instance=global[names[i]];
+        if(instance&&typeof instance.resize==='function')instance.resize();
+      }catch(_){}
+    }
+    if(board&&typeof board.resize==='function'){
+      try{board.resize();}catch(_){}
+    }
+  }
+  function boardNeedsFit(board) {
+    if(!board||!board.getBoundingClientRect)return false;
+    var rect=board.getBoundingClientRect();
+    if(rect.width<40||rect.height<40)return false;
+    if(Math.abs(rect.width-rect.height)>3)return true;
+    var squares=board.querySelectorAll('[data-square]');
+    for(var i=0;i<squares.length;i++){
+      var box=squares[i].getBoundingClientRect();
+      if(box.width>2&&(box.right>rect.right+2||box.left<rect.left-2||box.bottom>rect.bottom+2||box.top<rect.top-2))return true;
+    }
+    return false;
+  }
+  function fitCertifiedBoard(board) {
+    if(!board)return;
+    installBoardFitStyles();
+    resizeMountedChessboards(board);
+    if(!board.__supaFitScheduled){
+      board.__supaFitScheduled=true;
+      [60,180,420,900].forEach(function(delay){
+        setTimeout(function(){resizeMountedChessboards(board);},delay);
+      });
+    }
+  }
   function bootstrap(root) {
     root=root||document;
+    installBoardFitStyles();
     validateExisting(root);
     if(root===document&&document.body&&global.MutationObserver){
       var pending=false;
       new MutationObserver(function(){if(pending)return;pending=true;setTimeout(function(){pending=false;validateExisting(document);},120);}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','data-fen','data-position']});
+    }
+    if(root===document&&!global.__supaBoardFitResizeBound){
+      global.__supaBoardFitResizeBound=true;
+      global.addEventListener('resize',function(){resizeMountedChessboards();validateExisting(document);});
     }
   }
   function ensureEvaluationBar(board) {
@@ -269,6 +331,7 @@
         var legacyTrack=legacyPanel.querySelector('.supachess-eval-track'),legacyFill=legacyPanel.querySelector('.supachess-eval-white');
         if(legacyTrack)legacyTrack.style.cssText='position:relative;width:18px;height:100%;min-height:100px;margin:auto;overflow:hidden;border:1px solid #64748b;border-radius:4px;background:#111';
         if(legacyFill)legacyFill.style.cssText='position:absolute;left:0;right:0;bottom:0;width:100%;height:50%;background:#f8fafc;transition:height .18s ease';
+        fitCertifiedBoard(board);
         return legacyRail;
       }
     }
@@ -277,7 +340,10 @@
       wrapper.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) 38px;gap:10px;align-items:stretch;width:100%;max-width:100%;';
       board.parentNode.insertBefore(wrapper,board);wrapper.appendChild(board);
       board.style.setProperty('width','100%','important');board.style.setProperty('max-width','100%','important');
-      board.style.setProperty('height','auto','important');board.style.setProperty('aspect-ratio','1 / 1','important');
+      board.style.setProperty('height','auto','important');board.style.removeProperty('aspect-ratio');
+      fitCertifiedBoard(board);
+    } else {
+      fitCertifiedBoard(board);
     }
     var rail=wrapper.querySelector('[data-supa-evaluation-bar]');
     if(!rail){

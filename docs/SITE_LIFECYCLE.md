@@ -13,7 +13,7 @@ Afficher trois chiffres vérifiables, sans inventer de date ni de compteur.
 | Affiché | Source |
 | --- | --- |
 | Date de création | Premier commit GitHub `main` : `9f454bd` du 13 février 2026, message *Initial commit: SupaChess web interface* |
-| Nombre de MAJ | Nombre de commits git sur GitHub `main` (historique complet, 869 avant cette publication) |
+| Nombre de MAJ | Nombre de commits git sur GitHub `main` (historique complet ; le JSON est régénéré à chaque publication) |
 | Moyenne de temps / MAJ | Durée entre le premier et le dernier commit, divisée par (nombre de commits − 1) |
 
 Le clone local `D:\Code\web\supachess-web` est **shallow** (historique tronqué au 15 novembre 2026) : il n’est pas utilisé pour le compteur.
@@ -39,6 +39,7 @@ python scripts/write_site_lifecycle.py --pending 1
 - Un commit git compte comme une mise à jour enregistrée, même s’il est petit.
 - Si le JSON est absent, le pied de page dit que les données sont indisponibles.
 - Les couleurs du bloc sont cyan / bleu nuit, sans gris.
+- Le texte du pied de page est affiché à 16 px (méthode 15 px) pour rester lisible.
 
 ## Tests
 

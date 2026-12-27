@@ -19,8 +19,8 @@ body.club { --ink:#15372f; --paper:#f5f4ed; --line:#d6dcd2; --muted:#52675f; --g
 #hub-main .menu-card{margin:0;display:block;position:relative;text-align:left;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;backdrop-filter:none;padding:17px 48px 17px 20px;transform:none}
 #hub-main .menu-card h3{margin:0 0 4px;color:var(--ink);font:600 17px/1.3 "Segoe UI",sans-serif}
 #hub-main .menu-card p{color:var(--muted);font:15px/1.45 "Segoe UI",sans-serif;margin:0;opacity:1}
-#hub-main .menu-card:after{content:"↗";position:absolute;top:calc(50% - 14px);right:21px;font-size:19px;color:#427a67}
-#hub-main .hub-card:hover .menu-card,#hub-main .menu-card.hub-card:hover{background:#e8f0e7!important}
+#hub-main .menu-card:after{content:"↗";position:absolute;top:calc(50% - 14px);right:21px;font-size:19px;color:var(--accent-site,#427a67)}
+#hub-main .hub-card:hover .menu-card,#hub-main .menu-card.hub-card:hover{background:color-mix(in srgb, var(--accent-site,#136248) 18%, transparent)!important}
 #hub-main #section-jouer .menu-grid{grid-template-columns:2.2fr 1fr;gap:16px}
 #section-jouer .hub-card{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fffef9;display:grid;transition:box-shadow .2s}
 #section-jouer .hub-card:hover{box-shadow:0 8px 26px #18352d18}
@@ -49,11 +49,11 @@ body.club { --ink:#15372f; --paper:#f5f4ed; --line:#d6dcd2; --muted:#52675f; --g
 #hub-search-bar label,.club:not(.filtering) #hub-search-count{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
 #hub-search-input{width:100%;background:#fffef9;color:#16382d;border:1px solid #bdc9bc;font-size:15px;border-radius:12px}
 #hub-search-count{position:absolute;right:0;top:55px;color:var(--muted)}
-#hub-search-suggestions{color:white}
+#hub-search-suggestions{color:var(--ink,var(--texte-pur,#12324a))}
 .shelf,.academy-links{gap:26px;flex-wrap:wrap}
 .shelf{border-bottom:1px solid #c8d1c7;margin-bottom:20px}
 .shelf a{padding:12px 0;border-bottom:3px solid transparent;font-weight:600;color:var(--muted)}
-.shelf a[aria-current],.shelf a:hover{color:#136248;border-color:#136248}
+.shelf a[aria-current],.shelf a:hover{color:var(--accent-site,#136248);border-color:var(--accent-site,#136248)}
 .ready:not(.filtering) #hub-main .hub-section:not(#section-jouer,.current){display:none}
 #hub-main .hub-section>details>details,.academy-about{padding:0;background:#fffef9;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:12px 0}
 #hub-main .hub-folder>summary{padding:16px 20px;margin:0;color:var(--ink);font-size:18px;letter-spacing:-.2px;gap:10px}
@@ -65,7 +65,7 @@ body.club { --ink:#15372f; --paper:#f5f4ed; --line:#d6dcd2; --muted:#52675f; --g
 #hub-main .hub-section:not(#section-jouer) .menu-card{height:100%}
 #hub-main #section-legendaires .menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 #hub-main #section-legendaires .menu-card.hub-card{height:auto}
-#section-legendaires .academy-links{justify-content:center;color:#235e48;font-weight:600}
+#section-legendaires .academy-links{justify-content:center;color:var(--muted,var(--texte-secondaire,#235e48));font-weight:600}
 #hub-main .footer,#hub-main .footer a,#hub-main .footer strong{background:none;color:var(--muted);border:0}
 .footer .academy-links{justify-content:center;margin:15px}
 .academy-about .purpose-panel{background:#123a33;color:white;margin:0}

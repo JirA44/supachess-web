@@ -877,7 +877,7 @@ dialog.querySelector('#supa-pref-theme').addEventListener('change', savePreferen
     if (document.getElementById('supa-chessboard-protocol-loader')) return;
     var loader = document.createElement('script');
     loader.id = 'supa-chessboard-protocol-loader';
-    loader.src = new URL('shared/chessboard-protocol.js?v=1.1.4', root).href;
+    loader.src = new URL('shared/chessboard-protocol.js?v=1.1.5', root).href;
     loader.onload = function () {
       if (window.SupaChessBoardProtocol) window.SupaChessBoardProtocol.bootstrap(document);
     };
@@ -908,7 +908,7 @@ function initializeGlobalLabels() {
   function addSiteLifecycle() {
     if (document.querySelector('script[src*="site-lifecycle.js"]')) return;
     var loader = document.createElement('script');
-    loader.src = new URL('shared/site-lifecycle.js?v=site-lifecycle-20261227', root).href;
+    loader.src = new URL('shared/site-lifecycle.js?v=site-lifecycle-20261227b', root).href;
     loader.defer = true;
     document.head.appendChild(loader);
   }

@@ -42,4 +42,13 @@ test('la partie Fischer v2 pointe vers le hub et garde un plateau carré', () =>
   assert.match(html, /id="pgnContent"/);
   assert.match(html, /aspect-ratio: 1 \/ 1/);
   assert.match(html, /board\.resize\(\)/);
+  assert.match(html, /\.pgn-section \{\s*display: none;/);
+});
+
+test('le protocole plateau 1.1.5 ne masque plus un échiquier de 64 cases pour un léger débordement', () => {
+  const protocol = fs.readFileSync(path.join(root, 'shared/chessboard-protocol.js'), 'utf8');
+  const globalJs = fs.readFileSync(path.join(root, 'shared/site-global-v1.13.14801.js'), 'utf8');
+  assert.match(protocol, /VERSION = '1\.1\.5'/);
+  assert.match(protocol, /ready-with-warning/);
+  assert.match(globalJs, /chessboard-protocol\.js\?v=1\.1\.5/);
 });

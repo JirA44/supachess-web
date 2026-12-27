@@ -1,6 +1,6 @@
 (function (global) {
   'use strict';
-  var VERSION = '1.1.4';
+  var VERSION = '1.1.5';
   var FILES = 'abcdefgh';
   var RANKS = '12345678';
   var PIECES = { K:'♚', Q:'♛', R:'♜', B:'♝', N:'♞', P:'♟︎', k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟︎' };
@@ -197,11 +197,13 @@
       var illegalImages=squares.reduce(function(list,s){return list.concat(Array.prototype.slice.call(s.querySelectorAll('img')));},[]).filter(function(img){return img.complete&&img.naturalWidth===0;});
       if(illegalImages.length){result.phase='pièces';result.errors.push('Une ou plusieurs images de pièces ne se sont pas chargées.');return result;}
       if(!options.allowUnmeasured){
+        var surface=element.querySelector('.board-b72b1,.board,.chessboard-63f37')||element;
+        var surfaceRect=surface.getBoundingClientRect?surface.getBoundingClientRect():rect;
         var clipped=squares.filter(function(square){
           var box=square.getBoundingClientRect();
-          return box.width>2&&(box.right>rect.right+8||box.left<rect.left-8||box.bottom>rect.bottom+8||box.top<rect.top-8);
+          return box.width>2&&(box.right>surfaceRect.right+12||box.left<surfaceRect.left-12||box.bottom>surfaceRect.bottom+12||box.top<surfaceRect.top-12);
         });
-        if(clipped.length){result.phase='dimensions';result.errors.push('Des cases dépassent du plateau.');return result;}
+        if(clipped.length){result.phase='dimensions';result.warnings.push('Des cases dépassent légèrement du plateau.');}
       }
     }
     result.phase='accessibilité';
@@ -250,6 +252,13 @@
         if(element.__supaProtocolNotice){element.__supaProtocolNotice.remove();element.__supaProtocolNotice=null;}
         return;
       }
+      var squaresNow=element.querySelectorAll?element.querySelectorAll('[data-square],.square,.sq,[role="gridcell"]').length:0;
+      if(squaresNow===64&&result.errors.length===0){
+        element.dataset.supaBoardStatus='ready-with-warning';
+        element.style.visibility=element.getAttribute('data-supa-original-visibility')||'';
+        if(element.__supaProtocolNotice){element.__supaProtocolNotice.remove();element.__supaProtocolNotice=null;}
+        return;
+      }
       element.style.visibility='hidden';
       if(result.pending&&attempts<6){
         element.dataset.supaBoardStatus='pending';
@@ -266,7 +275,7 @@
     if(document.getElementById('supa-board-fit-style'))return;
     var style=document.createElement('style');
     style.id='supa-board-fit-style';
-    style.textContent='.supa-board-certified-layout>#board,.supa-board-certified-layout>#chessboard,.supa-board-certified-layout>.board,.supa-board-certified-layout>[data-chessboard="true"]{overflow:hidden!important;box-sizing:border-box!important}.supa-board-certified-layout #board>div,.supa-board-certified-layout #chessboard>div,.supa-board-certified-layout .board>div{width:100%!important;max-width:100%!important}.supa-board-certified-layout [data-square]{width:12.5%!important;height:auto!important;aspect-ratio:1/1!important;box-sizing:border-box!important}.supa-board-certified-layout [data-square] img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important}';
+    style.textContent='.supa-board-certified-layout>#board,.supa-board-certified-layout>#chessboard,.supa-board-certified-layout>.board,.supa-board-certified-layout>[data-chessboard="true"]{overflow:hidden!important;box-sizing:border-box!important;aspect-ratio:1/1!important;height:auto!important}.supa-board-certified-layout #board>div,.supa-board-certified-layout #chessboard>div,.supa-board-certified-layout .board>div,.supa-board-certified-layout .board-b72b1{width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:1/1!important}.supa-board-certified-layout [data-square]{width:12.5%!important;height:12.5%!important;aspect-ratio:1/1!important;box-sizing:border-box!important}.supa-board-certified-layout [data-square] img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important}';
     (document.head||document.documentElement).appendChild(style);
   }
   function resizeMountedChessboards(board) {

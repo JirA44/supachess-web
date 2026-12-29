@@ -1,0 +1,17 @@
+name: SupaChess progression validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  progression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node --test tests/progression-training.test.cjs
+      - run: npx playwright test --config=playwright.config.cjs tests/e2e/progression.spec.cjs

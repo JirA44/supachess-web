@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const source = fs.readFileSync(new URL('../CHESSNOVA.html', import.meta.url), 'utf8');
+const source = fs.readFileSync(new URL('../chessmentor.html', import.meta.url), 'utf8');
 const match = source.match(/async function updateOnlinePlayers\(\)\s*\{[\s\S]*?\r?\n        \}/);
 assert.ok(match, 'online counter updater exists');
 const elements = Object.fromEntries(['online-players', 'real-players', 'simulated-players', 'visitors-count']

@@ -17,7 +17,9 @@ assert.match(rules, /match \/presence_public\/\{uid\}/);
 assert.match(rules, /request\.auth\.uid == uid/);
 assert.match(rules, /request\.resource\.data\.keys\(\)\.hasOnly/);
 assert.match(rules, /displayName\.matches\('\.\*@\.\*'\)/);
-assert.doesNotMatch(rules, /match \/\{document=\*\*\}/);
+// Le dernier bloc récursif peut uniquement refuser les accès inconnus.
+assert.equal((rules.match(/match \/\{document=\*\*\}/g) || []).length, 1);
+assert.match(rules, /match \/\{document=\*\*\}\s*\{\s*allow read, write: if false;\s*\}/);
 assert.doesNotMatch(rules, /allow read, write: if true/);
 
 console.log('Presence privacy and query contract checks passed.');

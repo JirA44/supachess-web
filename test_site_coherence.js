@@ -139,6 +139,11 @@ function testInternalLinks() {
     if (errors === 0) ok('Tous les liens relatifs résolus');
 }
 
+// Les anciennes URL qui redirigent immediatement ne chargent pas le site.
+function isRedirectPage(content) {
+    return /<meta\b[^>]*http-equiv=["']refresh["']/i.test(content) && /\blocation\.replace\s*\(/.test(content);
+}
+
 // ── Test 4 : une version globale exacte sur chaque page ───────────────────────
 function testSiteVersionReferences() {
     console.log('\n🏷️ Test 4 — Version globale cohérente sur chaque page');
@@ -153,7 +158,7 @@ function testSiteVersionReferences() {
     }
     for (const page of getAllHtml(true)) {
         const content = readFile(path.join(DIR, page));
-        if (!content) continue;
+        if (!content || isRedirectPage(content)) continue;
         const refs = [...content.matchAll(/<script\b[^>]*\bsrc\s*=\s*(["'])([^"']*site-global-v1\.13\.(\d+)\.js(?:\?v=([^"']+))?)\1[^>]*>/gi)];
         if (refs.length !== 1) {
             fail(page + ' — ' + refs.length + ' script(s) global(aux), un seul attendu');
@@ -181,6 +186,7 @@ function testBoardProtocolCoverage() {
     }
     for (const page of getAllHtml(true)) {
         const content = readFile(path.join(DIR, page));
+        if (isRedirectPage(content || '')) continue;
         if (!content || !content.includes('site-global-v1.13.14801.js')) {
             fail(page + ' — chargement du vérificateur commun manquant');
         }

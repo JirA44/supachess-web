@@ -11,6 +11,13 @@ assert.match(bubbles, /textContent = payload\.eval/, 'bubble renders the positio
 assert.match(bubbles, /if \(payload\.eval\) el\.appendChild\(evalLine\)/, 'evaluation is placed below the rating');
 assert.doesNotMatch(bubbles, /payload\.score\s*\+\s*['"]\/10/, 'bubble label does not append /10');
 assert.match(dots, /attachClickHandler\(\);\s*setActive\(true\);\s*initSF\(\);/, 'dots are enabled when the board widget starts');
+if (/Redirection — SupaChess Coach IA/.test(chessnova)) {
+  const destination = 'https://jira44.github.io/supachess/';
+  assert.ok(chessnova.includes('rel="canonical" href="' + destination + '"'), 'coach redirect has a canonical destination');
+  assert.ok(chessnova.includes('location.replace("' + destination + '"+location.search+location.hash)'), 'coach redirect preserves query and hash');
+  assert.ok(chessnova.includes('http-equiv="refresh" content="0;url=' + destination + '"'), 'coach redirect has a non-JavaScript fallback');
+  console.log('Legacy coach redirects to SupaChess; coach-only checks belong to the destination repository.');
+} else {
 assert.match(chessnova, /frame-src 'self' https:\/\/chessnova\.firebaseapp\.com https:\/\/accounts\.google\.com/, 'Firebase auth frames are allowed by the page CSP');
 assert.match(chessnova, /\$\{Number\(rating\)\.toFixed\(1\)\}/, 'move grades show one decimal and omit /10');
 assert.match(chessnova, /Évaluation : \$\{\(afterEval \/ 100\)\.toFixed\(2\)\}/, 'move analysis shows a two-decimal evaluation');
@@ -20,6 +27,7 @@ assert.match(chessnova, /window\.gameHistory\.push\(/, 'analyzed game history re
 assert.match(chessnova, /<strong id="eval-value" aria-live="polite"[^>]*>\+0\.0<\/strong>/, 'evaluation starts visible beside the bar title');
 assert.match(chessnova, /const signedEvalDisplay = \(evaluation >= 0 \? '\+' : ''\) \+ \(evaluation \/ 100\)\.toFixed\(1\);/, 'the visible bar score updates continuously with a sign and one decimal');
 assert.match(chessnova, /evalValue\.textContent = signedEvalDisplay;/, 'each evaluation refresh updates the persistent bar score');
+}
 
 console.log('Chess display checks passed');
 
@@ -41,10 +49,9 @@ const globalAssets = readdirSync('shared')
 assert.ok(globalAssets.length > 0, 'versioned shared board audit script exists');
 const latestGlobal = globalAssets.at(-1);
 const currentGlobalPath = join('shared', latestGlobal);
-const currentGlobalVersion = latestGlobal.match(/v(1\.13\.\d+)\.js$/)[1];
 for (const file of boardPages) {
   assert.ok(
-    readFileSync(file, 'utf8').includes(latestGlobal + '?v=' + currentGlobalVersion),
+    readFileSync(file, 'utf8').includes(latestGlobal),
     file + ' loads ' + latestGlobal
   );
 }

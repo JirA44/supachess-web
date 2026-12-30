@@ -15,7 +15,8 @@
 <nav aria-label="Navigation SupaChess"><a class="nav-link" href="hub.html">← Hub SupaChess</a><a class="nav-link" href="TRAINING_TACTICS.html">Exercices tactiques sur l’échiquier</a><a class="nav-link" href="TACTICAL_SEQUENCES.html">Puzzles à coups multiples</a></nav>
 <header><h1>⚔️ Attaques, défenses et maîtrise tactique</h1><p>Apprends à construire les tactiques, à détecter celles de l’adversaire avant qu’elles arrivent, puis à les empêcher. Progresse motif par motif avec une leçon, un quiz de maîtrise et les exercices pratiques de SupaChess.</p></header><div class="engine-version-picker" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0;padding:12px;border:1px solid #34506f;border-radius:12px;background:#102037;color:#f5f7fb"><strong>Générer / vérifier avec Stockfish :</strong> <a href="GENERATEUR_PARTIES_BRILLANTES.html?engine=16#engine-settings">Stockfish 16</a><a href="GENERATEUR_PARTIES_BRILLANTES.html?engine=17#engine-settings">Stockfish 17</a><a href="GENERATEUR_PARTIES_BRILLANTES.html?engine=18#engine-settings">Stockfish 18</a><a href="GENERATEUR_PARTIES_BRILLANTES.html?engine=19#engine-settings">Stockfish 19</a><span style="color:#c0cbd9">Les leçons déjà présentes ne sont pas attribuées rétroactivement à ces moteurs.</span></div>
 <section class="panel" aria-labelledby="progress-title"><div class="row"><div><h2 id="progress-title">Ta progression</h2><p class="muted">La maîtrise est suivie séparément pour l’attaque et la défense de chaque motif, sur cet appareil.</p></div><button class="action" type="button" onclick="resetProgress()">Réinitialiser la progression</button></div><div class="summary"><div class="stat"><b id="mastered">0 / 16</b> maîtrises validées</div><div class="stat"><b id="attempts">0</b> tentatives de quiz</div><div class="stat"><b id="best">0 %</b> précision aux quiz</div></div><div class="progressbar" role="progressbar" aria-label="Progression de maîtrise" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0"><span id="progress-fill"></span></div></section>
-<section class="panel"><h2>Choisis ton angle d’entraînement</h2><div class="tracks" role="group" aria-label="Parcours tactique"><button class="track" data-track="attack" aria-pressed="true" onclick="setTrack('attack')">⚔️ Créer des tactiques</button><button class="track" data-track="defense" aria-pressed="false" onclick="setTrack('defense')">🛡️ Repérer et défendre</button></div><p id="track-intro" class="muted"></p><div class="grid" id="lesson-grid"></div></section>
+<section class="panel" aria-labelledby="review-title"><h2 id="review-title">Révisions espacées</h2><p class="muted">Les motifs validés reviennent après 1, 3, 7, 14 puis 30 jours. Une erreur remet la révision du motif à faire. Le suivi reste sur cet appareil.</p><p id="review-status" role="status" aria-live="polite"></p><div id="review-list" class="actions"></div></section>
+<section class="panel"><h2>Choisis ton angle d’entraînement</h2><div class="tracks" role="group" aria-label="Parcours tactique"><button class="track" data-track="attack" aria-pressed="true" onclick="setTrack('attack')">⚔️ Créer des tactiques</button><button class="track" data-track="defense" aria-pressed="false" onclick="setTrack('defense')">🛡️ Repérer et défendre</button></div><p id="track-intro" class="muted"></p><div class="actions"><label for="lesson-filter">Motif affiché</label><select id="lesson-filter" onchange="setLessonFilter(this.value)" style="font:inherit;color:#fff;background:#193657;border:1px solid #617998;border-radius:9px;padding:9px;min-height:44px"><option value="all">Tous les motifs</option></select></div><div class="grid" id="lesson-grid"></div></section>
 <section class="panel"><h2>Combinaisons longues : trouve plusieurs coups précis</h2><p>Ces parties interactives servent de puzzles de calcul : cherche le coup critique, puis continue la séquence au lieu de t’arrêter au premier sacrifice. Les niveaux Elo sont indicatifs et les annotations de coups brillants sont celles des parties historiques.</p><div class="grid"><article class="lesson"><div class="row"><h3>♟ Kasparov–Topalov, Wijk aan Zee 1999</h3><span class="badge">≈ 2 600+</span></div><p>Position très chargée. Repère <strong>24.Rxd4!</strong>, puis trouve les coups de suite qui entretiennent l’attaque : 25.Re7+, 26.Qxd4+ et 27.b4+.</p><p class="fine">Défi : calcule la suite complète et identifie à chaque étape la réponse forcée du roi noir.</p><a class="link-btn" href="TACTICAL_SEQUENCES.html#kas">Résoudre la combinaison en puzzle →</a><a class="link-btn" href="kasparov_immortal_1999.html">Revoir la partie complète →</a></article><article class="lesson"><div class="row"><h3>♞ Fischer–Byrne, New York 1956</h3><span class="badge">≈ 2 400+</span></div><p>Un sacrifice de dame lance une séquence tactique avec échecs répétés et attaques coordonnées. Cherche <strong>17...Be6!!</strong>, puis poursuis les coups noirs jusqu’à la conclusion de la combinaison.</p><p class="fine">Défi : ne te contente pas de reconnaître le sacrifice ; vérifie les réponses et les menaces à chaque demi-coup.</p><a class="link-btn" href="TACTICAL_SEQUENCES.html#fish">Résoudre la combinaison en puzzle →</a><a class="link-btn" href="fischer_game_of_century_interactive_v2.html">Revoir la partie complète →</a></article></div><p class="horizon-note"><strong>Pour les exercices de défense :</strong> pars de la page dédiée, choisis une menace et cherche aussi les contre-attaques qui imposent à l’adversaire de changer de plan.</p><a class="link-btn" href="TACTICAL_DEFENSE.html">Revenir au parcours de défense progressive →</a></section>
 <section class="panel"><h2>Sources et ressources</h2><p>Les liens par motif ouvrent les exercices Lichess. Les leçons et quiz de cette page sont rédigés pour SupaChess. La base de puzzles Lichess est publiée sous CC0.</p><p><a class="link-btn" href="https://github.com/lichess-org/lila" target="_blank" rel="noopener noreferrer">Code Lila ↗</a> <a class="link-btn" href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener noreferrer">Base de puzzles ↗</a></p></section>
 <section class="panel"><h2>Comment la maîtrise est validée</h2><p>Pour valider un motif dans un parcours, réponds juste à ses 3 questions de suite. Une erreur te donne une explication et remet la série à zéro pour que tu puisses réessayer. Le score et les maîtrises sont conservés localement, même après fermeture de la page.</p><p class="fine">Le badge mesure la réussite à ces questions pédagogiques ; il ne remplace pas la résolution de positions sur l’échiquier ni une évaluation Elo. Pour la pratique, utilise les liens d’exercices proposés dans chaque leçon.</p></section>
@@ -63,14 +64,72 @@ const DATA=[
 {"id":"xray","name":"Rayon X","icon":"♜","attack":{"lesson":"Une tour, un fou ou une dame peut exercer une pression sur une case à travers une pièce interposée. L’effet apparaît si cette pièce quitte la ligne.","steps":["Repère les pièces alignées sur une ligne ou diagonale.","Identifie la cible ou la case située derrière la pièce interposée.","Calcule ce qui change si la pièce quitte la ligne."],"quiz":[["Quel est le signe d’un rayon X ?",["Une pièce à longue portée alignée avec une cible derrière une autre pièce.","Un cavalier qui saute.","Deux pièces sur des cases sans alignement."],0,"La pression dépend de la libération de la ligne."],["La pièce arrière est-elle attaquée directement tant que la ligne est bloquée ?",["Non, la pression peut se révéler après un déplacement.","Oui, elle est déjà capturable.","Toujours, même si la ligne est fermée."],0,"Les pièces à longue portée ne traversent pas les pièces."],["Que faut-il calculer ?",["Les suites après la libération de la ligne et les reprises.","Seulement le nombre de pièces.","La couleur des cases uniquement."],0,"L’alignement seul ne garantit aucun gain."]]},"defense":{"lesson":"Surveille les alignements derrière tes pièces. Une capture ou un déplacement peut ouvrir une ligne vers ton roi, ta dame ou une case importante.","steps":["Repère les lignes des tours, fous et dames adverses.","Regarde ce que masque chaque pièce interposée.","Vérifie les conséquences d’un échange avant de l’accepter."],"quiz":[["Que caches-tu parfois derrière une pièce défendue ?",["Une cible vulnérable si la ligne s’ouvre.","Une pièce impossible à attaquer.","Un coup illégal dans tous les cas."],0,"La pièce interposée peut être forcée de bouger."],["Comment tester un échange ?",["Calculer la position après les captures et reprises.","Regarder uniquement la première capture.","Supposer que toute reprise est obligatoire."],0,"Le rayon X peut modifier la valeur d’une reprise."],["Quelle pièce adverse crée un rayon X sur une diagonale ?",["Un fou ou une dame.","Un cavalier.","Une tour seule."],0,"Les fous et dames agissent sur les diagonales."]]}},
 ];
 let track="attack",activeId="fork",quizIndex=0,quizCorrect=0,locked=false,displayedCorrect=0;
+// Review intervals are elapsed days. Older mastered lessons are due on first visit.
+const REVIEW_DAY=86400000;
+const REVIEW_INTERVALS=[1,3,7,14,30];
+function reviewRecord(schedule,key) {
+  const record=schedule && schedule[key];
+  return record && Number.isInteger(record.stage) && record.stage>=-1 &&
+    record.stage<REVIEW_INTERVALS.length && Number.isFinite(record.dueAt) && record.dueAt>=0 ? record : null;
+}
+function reviewQueue(mastered,schedule,now) {
+  return [...new Set(mastered)].filter(key=>DATA.some(d=>key===d.id+":attack" || key===d.id+":defense"))
+    .map(key=>({key,dueAt:reviewRecord(schedule,key)?.dueAt ?? now}))
+    .sort((a,b)=>a.dueAt-b.dueAt || a.key.localeCompare(b.key));
+}
+function reviewSuccess(schedule,key,now) {
+  const old=reviewRecord(schedule,key);
+  if (old && old.stage>=0 && old.dueAt>now) return schedule;
+  const stage=old ? Math.min(old.stage+1,REVIEW_INTERVALS.length-1) : 0;
+  return {...schedule,[key]:{stage,dueAt:now+REVIEW_INTERVALS[stage]*REVIEW_DAY}};
+}
+function reviewFailure(schedule,key,now) {
+  return {...schedule,[key]:{stage:-1,dueAt:now}};
+}
+function renderReviewQueue() {
+  const now=Date.now(), queue=reviewQueue(progress.mastered,progress.reviewSchedule,now);
+  const due=queue.filter(item=>item.dueAt<=now);
+  const status=document.getElementById("review-status"), list=document.getElementById("review-list");
+  status.textContent=due.length ? due.length+" révision(s) à faire." :
+    queue.length ? "Prochaine révision le "+new Date(queue[0].dueAt).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})+"." :
+    "Valide un premier quiz pour planifier une révision.";
+  list.innerHTML=due.map(item=>{
+    const [id,mode]=item.key.split(":"), d=DATA.find(lesson=>lesson.id===id);
+    return '<button class="action" type="button" onclick="openReview(\''+id+'\',\''+mode+'\')">'+d.name+' · '+(mode==="attack"?"attaque":"défense")+'</button>';
+  }).join("");
+}
+function openReview(id,mode) {
+  if (!DATA.some(d=>d.id===id) || !["attack","defense"].includes(mode)) return;
+  lessonFilter=id;
+  document.getElementById("lesson-filter").value=id;
+  setTrack(mode);
+  const lesson=document.getElementById("lesson-"+id);
+  if (lesson) {lesson.scrollIntoView({block:"start"});lesson.focus({preventScroll:true});}
+}
 const KEY="supachess-tactical-mastery-v1";
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{mastered:[],attempts:0,correct:0,total:0};}catch(e){return{mastered:[],attempts:0,correct:0,total:0};}}
+function load(){
+  const empty={mastered:[],attempts:0,correct:0,total:0,reviewSchedule:{}};
+  try {
+    const saved=JSON.parse(localStorage.getItem(KEY));
+    if (!saved || typeof saved!=="object") return empty;
+    const count=value=>Number.isSafeInteger(value)&&value>=0?value:0;
+    return {...empty,mastered:Array.isArray(saved.mastered)?[...new Set(saved.mastered.filter(k=>typeof k==="string"&&DATA.some(d=>k===d.id+":attack"||k===d.id+":defense")))]:[],
+      attempts:count(saved.attempts),correct:count(saved.correct),total:count(saved.total),
+      reviewSchedule:saved.reviewSchedule&&typeof saved.reviewSchedule==="object"?saved.reviewSchedule:{}};
+  } catch(_e) {return empty;}
+}
 let progress=load();
-function save(){localStorage.setItem(KEY,JSON.stringify(progress));renderProgress();}
-function renderProgress(){document.getElementById("mastered").textContent=progress.mastered.length+" / "+(DATA.length*2);document.getElementById("attempts").textContent=progress.attempts;document.getElementById("best").textContent=(progress.total?Math.round(progress.correct/progress.total*100):0)+" %";document.getElementById("progress-fill").style.width=(progress.mastered.length/(DATA.length*2)*100)+"%";document.querySelector('[role=progressbar]').setAttribute("aria-valuemax",DATA.length*2);document.querySelector('[role=progressbar]').setAttribute("aria-valuenow",progress.mastered.length);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(progress));}catch(_e){}renderProgress();}
+function renderProgress(){document.getElementById("mastered").textContent=progress.mastered.length+" / "+(DATA.length*2);document.getElementById("attempts").textContent=progress.attempts;document.getElementById("best").textContent=(progress.total?Math.round(progress.correct/progress.total*100):0)+" %";document.getElementById("progress-fill").style.width=(progress.mastered.length/(DATA.length*2)*100)+"%";document.querySelector('[role=progressbar]').setAttribute("aria-valuemax",DATA.length*2);document.querySelector('[role=progressbar]').setAttribute("aria-valuenow",progress.mastered.length);renderReviewQueue();}
 function masteredKey(id,t){return id+":"+t;}
 function setTrack(t){track=t;document.querySelectorAll(".track").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.track===t)));document.getElementById("track-intro").textContent=t==="attack"?"Parcours attaque : repère les cibles, construis le motif et vérifie que la combinaison fonctionne. Les exercices sur échiquier proposent des positions à résoudre.":"Parcours défense : détecte le plan adverse assez tôt, cherche les parades et recalcule la position après ta réponse.";renderLessons();}
-function renderLessons(){const grid=document.getElementById("lesson-grid");grid.innerHTML=DATA.map(d=>{const s=d[track],key=masteredKey(d.id,track),done=progress.mastered.includes(key);return '<article class="lesson"><div class="row"><h3>'+d.icon+' '+d.name+'</h3><span class="badge">'+(done?"✅ Maîtrisé":"À apprendre")+'</span></div><p>'+s.lesson+'</p><ul class="bullets">'+s.steps.map(x=>"<li>"+x+"</li>").join("")+'</ul><div class="quiz" id="quiz-'+d.id+'"><h4>Vérifie ta compréhension</h4><p id="qtext-'+d.id+'"></p><div class="answers" id="answers-'+d.id+'"></div><div class="feedback" id="feedback-'+d.id+'" aria-live="polite"></div><p class="hint" id="qcount-'+d.id+'"></p></div><div class="actions"><button class="action" type="button" onclick="startQuiz(\''+d.id+'\')">Recommencer le quiz</button><a class="link-btn" href="'+(track==="attack"?"TRAINING_TACTICS.html?theme="+encodeURIComponent(d.id):"TACTICAL_DEFENSE.html")+'">'+(track==="attack"?"Aller aux exercices d’attaque →":"Faire les défenses sur échiquier →")+'</a><a class="link-btn" href="https://lichess.org/training/'+LICHESS_THEMES[d.id]+'" target="_blank" rel="noopener noreferrer">Exercices Lichess ↗</a></div><p class="fine">'+(track==="defense"&&d.id==="skewer"?"Parcours guidé dédié avec menaces à 1, 2 et 3 coups adverses.":track==="attack"?"Positions tactiques interactives classées par thème dans l’entraînement tactique.":"Les exercices de défense de SupaChess couvrent notamment l’enfilade. Le lien Lichess propose des puzzles du motif pour approfondir.")+'</p></article>';}).join("");DATA.forEach(d=>startQuiz(d.id));}
+let lessonFilter="all";
+function setLessonFilter(id) {
+  lessonFilter=DATA.some(d=>d.id===id)?id:"all";
+  document.getElementById("lesson-filter").value=lessonFilter;
+  renderLessons();
+}
+function renderLessons(){quizSessions.clear();const grid=document.getElementById("lesson-grid");const visible=DATA.filter(d=>lessonFilter==="all"||d.id===lessonFilter);grid.innerHTML=visible.map(d=>{const s=d[track],key=masteredKey(d.id,track),done=progress.mastered.includes(key);return '<article class="lesson" tabindex="-1" id="lesson-'+d.id+'"><div class="row"><h3>'+d.icon+' '+d.name+'</h3><span class="badge">'+(done?"✅ Maîtrisé":"À apprendre")+'</span></div><p>'+s.lesson+'</p><ul class="bullets">'+s.steps.map(x=>"<li>"+x+"</li>").join("")+'</ul><div class="quiz" id="quiz-'+d.id+'"><h4>Vérifie ta compréhension</h4><p id="qtext-'+d.id+'"></p><div class="answers" id="answers-'+d.id+'"></div><div class="feedback" id="feedback-'+d.id+'" aria-live="polite"></div><p class="hint" id="qcount-'+d.id+'"></p></div><div class="actions"><button class="action" type="button" onclick="startQuiz(\''+d.id+'\')">Recommencer le quiz</button><a class="link-btn" href="'+(track==="attack"?"TRAINING_TACTICS.html?theme="+encodeURIComponent(d.id):"TACTICAL_DEFENSE.html")+'">'+(track==="attack"?"Aller aux exercices d’attaque →":"Faire les défenses sur échiquier →")+'</a><a class="link-btn" href="https://lichess.org/training/'+LICHESS_THEMES[d.id]+'" target="_blank" rel="noopener noreferrer">Exercices Lichess ↗</a></div><p class="fine">'+(track==="defense"&&d.id==="skewer"?"Parcours guidé dédié avec menaces à 1, 2 et 3 coups adverses.":track==="attack"?"Positions tactiques interactives classées par thème dans l’entraînement tactique.":"Les exercices de défense de SupaChess couvrent notamment l’enfilade. Le lien Lichess propose des puzzles du motif pour approfondir.")+'</p></article>';}).join("");visible.forEach(d=>startQuiz(d.id));}
 const quizSessions = new Map();
 function startQuiz(id) {
   const session = { track, index:0, correct:0, locked:false, displayedCorrect:-1 };
@@ -118,6 +177,8 @@ function answer(id,n) {
     fb.className="feedback good";
   } else {
     session.correct=0;
+    const key=masteredKey(id,session.track);
+    if(progress.mastered.includes(key)) progress.reviewSchedule=reviewFailure(progress.reviewSchedule||{},key,Date.now());
     fb.textContent="À revoir. "+q[3]+" La série recommence après cette explication.";
     fb.className="feedback bad";
   }
@@ -127,11 +188,14 @@ function answer(id,n) {
   if (session.index<2) {session.index++;setTimeout(()=>{if(stillCurrent())showQuestion(id);},1550);return;}
   const key=masteredKey(id,session.track);
   if(!progress.mastered.includes(key))progress.mastered.push(key);
+  progress.reviewSchedule=reviewSuccess(progress.reviewSchedule||{},key,Date.now());
   save();
   fb.textContent="Maîtrise validée : 3/3 réponses justes d’affilée. Reviens plus tard pour consolider.";
   renderLessons();
 }
-function resetProgress(){if(!confirm("Effacer les maîtrises et les scores tactiques enregistrés sur cet appareil ?"))return;progress={mastered:[],attempts:0,correct:0,total:0};save();renderLessons();}
+function resetProgress(){if(!confirm("Effacer les maîtrises et les scores tactiques enregistrés sur cet appareil ?"))return;progress={mastered:[],attempts:0,correct:0,total:0,reviewSchedule:{}};save();renderLessons();}
+document.getElementById("lesson-filter").innerHTML+=DATA.map(d=>'<option value="'+d.id+'">'+d.name+'</option>').join("");
+document.addEventListener?.("visibilitychange",()=>{if(!document.hidden)renderReviewQueue();});
 renderProgress();setTrack("attack");
 </script><script defer src="shared/site-global-v1.13.14801.js?v=site-lifecycle-20261227b"></script>
 </body></html>

@@ -16,14 +16,19 @@ exemples des leçons correspondantes.
    quatre choix, sans voir le nom ni l’indice au préalable. La réponse affiche
    le coup de référence. Les révisions d’identification sont indépendantes
    des révisions de coups. Ce mode réutilise les positions du rappel actif.
-4. Ouvrir **Mes erreurs** pour travailler les positions de parties locales
+4. Ouvrir **Remédiation ciblée** pour identifier des variantes des dix notions
+   couvertes. Les notions récemment ratées dans les leçons, rappels ou
+   identifications sont prioritaires. Les variantes sont symétriques et
+   comportent un pion blanc supplémentaire. Les réponses suivent le calendrier
+   de révision local.
+5. Ouvrir **Mes erreurs** pour travailler les positions de parties locales
    disposant d’une position avant le coup et d’un meilleur coup UCI légal.
-5. Utiliser **Coups candidats** pour comparer jusqu’à trois propositions avec
+6. Utiliser **Coups candidats** pour comparer jusqu’à trois propositions avec
    les variantes de Stockfish local.
-6. Consulter **Programme et progrès** pour les recommandations et les
+7. Consulter **Programme et progrès** pour les recommandations et les
    statistiques des coups par période.
 
-Les liens directs acceptent `?tab=lesson`, `recall`, `recognition`, `personal`, `compare`
+Les liens directs acceptent `?tab=lesson`, `recall`, `recognition`, `remediation`, `personal`, `compare`
 ou `program`. Les résultats sont conservés dans le stockage local du
 navigateur sous `supachess_concept_training_v1`. Ils ne sont pas synchronisés
 entre appareils.

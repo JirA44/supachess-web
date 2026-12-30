@@ -4,6 +4,7 @@
   const U = window.SupaProgressionUci, Chess = window.SupaChessRules;
   const R = window.SupaProgressionRecall, P = window.SupaProgressionPeriods;
   const Recognition = window.SupaProgressionRecognition;
+  const Remediation = window.SupaProgressionRemediation;
   const $ = id => document.getElementById(id);
   const make = (tag, text, cls) => {
     const el = document.createElement(tag);
@@ -165,13 +166,14 @@
       if (b.dataset.tab === value) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
-    for (const id of ["lesson", "recall", "recognition", "personal", "compare", "program"]) $(id + "-panel").hidden = id !== value;
+    for (const id of ["lesson", "recall", "recognition", "personal", "compare", "program"])
+      $(id + "-panel").hidden = id !== (value === "remediation" ? "recognition" : value);
     $("work-area").hidden = value === "program";
     $("playback").hidden = value !== "lesson";
     $("promotion-label").hidden = true;
     if (value === "lesson") showLesson(lesson.id);
     if (value === "recall") startRecall();
-    if (value === "recognition") startRecognition();
+    if (value === "recognition" || value === "remediation") startRecognition();
     if (value === "personal") showPersonal(personalItem?.id);
     if (value === "compare") showCompare();
     if (value === "program") renderProgram();
@@ -366,7 +368,11 @@
     } finally { $("recall-check").disabled = false; }
   };
   function startRecognition() {
-    recognitionQueue = T.recallQueue(R.cards, { recalls: state.recognitions }, now(), 5);
+    const targeted = tab === "remediation";
+    $("recognition-title").textContent = targeted ? "Remédiation ciblée" : "Identifier le concept";
+    $("remediation-note").hidden = !targeted;
+    recognitionQueue = targeted ? Remediation.queue(state, now(), 5) :
+      T.recallQueue(R.cards, { recalls: state.recognitions }, now(), 5);
     recognitionIndex = 0; recognitionCorrect = 0;
     showRecognition();
   }
@@ -567,6 +573,7 @@
     metric("Rappels à travailler", T.recallQueue(R.cards, state, now(), 20).length + " (max. 20 affichés)");
     metric("Positions de rappel réussies", R.cards.filter(c => state.recalls[c.id]?.learned).length + " / " + R.cards.length);
     metric("Concepts identifiés", R.cards.filter(c => state.recognitions[c.id]?.learned).length + " / " + R.cards.length);
+    metric("Variantes de remédiation identifiées", Remediation.cards.filter(c => state.recognitions[c.id]?.learned).length + " / " + Remediation.cards.length);
     metric("Positions personnelles dues", T.nextPersonal(personal, state, now()).length);
     metric("Essais enregistrés", state.events.length);
     if (metrics.firstAttempts) metric("Réussite au premier essai",
@@ -657,5 +664,5 @@
   $("minutes").onchange = renderProgram;
   fillLessons(lesson.id);
   const initial = new URLSearchParams(location.search).get("tab");
-  setTab(["lesson", "recall", "recognition", "personal", "compare", "program"].includes(initial) ? initial : "lesson");
+  setTab(["lesson", "recall", "recognition", "remediation", "personal", "compare", "program"].includes(initial) ? initial : "lesson");
 })();

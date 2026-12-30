@@ -87,3 +87,20 @@ test('identifier un concept sans indice et conserver le résultat', async ({ pag
   await page.locator('[data-tab=program]').click();
   await expect(page.locator('#metrics')).toContainText('Concepts identifiés');
 });
+
+test('remédiation priorise une notion ratée et utilise une variante', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('supachess_concept_training_v1', JSON.stringify({
+      version: 1, lessons: {}, reviews: {}, recalls: {}, recognitions: {},
+      events: [{ id: 'blockade-e', kind: 'recognition', lessonId: 'blockade',
+        success: false, assisted: false, at: new Date().toISOString() }]
+    }));
+  });
+  await page.goto('/PROGRESSION_ECHECS.html?tab=remediation');
+  await expect(page.locator('#remediation-note')).toBeVisible();
+  await expect(page.locator('#recognition-progress')).toContainText('Position 1 / 5');
+  await page.locator('#recognition-options').getByRole('button', { name: 'Blocage d’un pion passé', exact: true }).click();
+  await expect(page.locator('#recognition-feedback')).toContainText('Concept identifié');
+  await page.locator('#recognition-next').click();
+  await expect(page.locator('#recognition-progress')).toContainText('Position 2 / 5');
+});

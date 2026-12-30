@@ -75,3 +75,52 @@ test('quizzes keep independent answers and validate both tracks', () => {
   for(let i=0;i<3;i++){correct('xray');while(pending.length)pending.shift()();}
   assert.ok(JSON.parse(storage.get('supachess-tactical-mastery-v1')).mastered.includes('xray:defense'));
 });
+
+test('review schedule migrates old mastery, respects intervals and resets after mistakes', () => {
+  const pure = script.slice(0, script.indexOf('let track=')) +
+    script.slice(script.indexOf('// Review intervals'), script.indexOf('function renderReviewQueue')) +
+    ';({reviewQueue,reviewSuccess,reviewFailure,REVIEW_DAY,REVIEW_INTERVALS})';
+  const {reviewQueue,reviewSuccess,reviewFailure,REVIEW_DAY:day,REVIEW_INTERVALS:intervals} = vm.runInNewContext(pure);
+  const start=1700000000000, key='fork:attack';
+  const queue=reviewQueue([key,key,'unknown:attack'],undefined,start);
+  assert.equal(queue.length,1);
+  assert.equal(queue[0].dueAt,start);
+  let schedule=reviewSuccess({},key,start);
+  assert.equal(schedule[key].dueAt,start+day);
+  assert.equal(reviewSuccess(schedule,key,start+1000)[key].dueAt,start+day);
+  let now=start+day;
+  for(let stage=1;stage<intervals.length;stage++){
+    schedule=reviewSuccess(schedule,key,now);
+    assert.equal(schedule[key].stage,stage);
+    assert.equal(schedule[key].dueAt,now+intervals[stage]*day);
+    now=schedule[key].dueAt;
+  }
+  schedule=reviewFailure(schedule,key,now);
+  assert.equal(schedule[key].stage,-1);
+  assert.equal(reviewQueue([key],schedule,now)[0].dueAt,now);
+  schedule=reviewSuccess(schedule,key,now);
+  assert.equal(schedule[key].stage,0);
+  assert.equal(schedule[key].dueAt,now+day);
+});
+
+test('finishing and missing a mastered quiz updates the review queue', () => {
+  const elements=new Map(), pending=[], storage=new Map();
+  function element(){return {textContent:'',innerHTML:'',style:{},dataset:{},children:[],
+    setAttribute(){},replaceChildren(){this.children=[];},appendChild(c){this.children.push(c);},
+    addEventListener(type,fn){this[type]=fn;}};}
+  const document={getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},
+    querySelector(){return element();},querySelectorAll(){return [];},createElement(){return element();}};
+  const context=vm.createContext({document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
+    setTimeout:fn=>pending.push(fn)});
+  vm.runInContext(script,context);
+  function click(correct){
+    const index=vm.runInContext('quizSessions.get("fork").displayedCorrect',context);
+    elements.get('answers-fork').children[correct?index:(index+1)%3].click();
+  }
+  for(let i=0;i<3;i++){click(true);while(pending.length)pending.shift()();}
+  const key='supachess-tactical-mastery-v1';
+  assert.equal(JSON.parse(storage.get(key)).reviewSchedule['fork:attack'].stage,0);
+  click(false);
+  assert.equal(JSON.parse(storage.get(key)).reviewSchedule['fork:attack'].stage,-1);
+  assert.match(elements.get('review-list').innerHTML,/Fourchette/);
+});

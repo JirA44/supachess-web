@@ -2,6 +2,7 @@
   "use strict";
   const T = window.SupaProgression, L = window.SupaProgressionLessons.lessons;
   const U = window.SupaProgressionUci, Chess = window.SupaChessRules;
+  const R = window.SupaProgressionRecall, P = window.SupaProgressionPeriods;
   const $ = id => document.getElementById(id);
   const make = (tag, text, cls) => {
     const el = document.createElement(tag);
@@ -23,6 +24,7 @@
   let game = null, selected = null, flipped = false, personalItem = null;
   let personalDone = false, pendingMove = null, started = Date.now();
   let candidates = [], compareFen = L[0].fen, request = 0;
+  let recallQueue = [], recallIndex = 0, recallDone = false, recallPending = null, recallStarted = 0, recallCorrect = 0;
   const squareNames = { k: "roi", q: "dame", r: "tour", b: "fou", n: "cavalier", p: "pion" };
   const now = () => new Date().toISOString();
   function persist() {
@@ -51,7 +53,8 @@
     const board = $("board");
     board.replaceChildren();
     if (!game) { $("board-status").textContent = "Position indisponible."; return; }
-    const active = tab === "personal" ? !!personalItem && !personalDone :
+    const active = tab === "recall" ? !!recallQueue[recallIndex] && !recallDone && !recallPending :
+      tab === "personal" ? !!personalItem && !personalDone :
       tab === "compare" ? candidates.length < 3 : tab === "lesson" && practicing;
     const legal = selected && active ? game.moves({ square: selected, verbose: true }) : [];
     for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
@@ -84,7 +87,8 @@
     try { return applyUci(new Chess(fen), uci)?.san || uci; } catch (_) { return uci; }
   }
   function canMove() {
-    return (tab === "lesson" && practicing) || (tab === "personal" && personalItem && !personalDone) ||
+    return (tab === "lesson" && practicing) || (tab === "recall" && recallQueue[recallIndex] && !recallDone && !recallPending) ||
+      (tab === "personal" && personalItem && !personalDone) ||
       (tab === "compare" && candidates.length < 3);
   }
   $("board").addEventListener("click", event => {
@@ -104,6 +108,16 @@
           resetBoard(compareFen);
           renderCandidates();
           $("board-status").textContent = "Coup ajouté. Choisis un autre candidat ou lance l’analyse.";
+        } else if (tab === "recall") {
+          const card = recallQueue[recallIndex];
+          game.move({ from: move.from, to: move.to, promotion: move.promotion || "q" });
+          renderBoard();
+          if (move.san === card.move) finishRecall(true, false, "Coup de référence retrouvé.");
+          else {
+            recallPending = uci;
+            $("recall-check").hidden = false;
+            $("recall-feedback").textContent = "Ton coup diffère de la référence. Vérifie sa valeur avec Stockfish ou consulte la solution.";
+          }
         } else if (tab === "personal") {
           pendingMove = uci;
           game.move({ from: move.from, to: move.to, promotion: move.promotion || "q" });
@@ -149,11 +163,12 @@
       if (b.dataset.tab === value) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
-    for (const id of ["lesson", "personal", "compare", "program"]) $(id + "-panel").hidden = id !== value;
+    for (const id of ["lesson", "recall", "personal", "compare", "program"]) $(id + "-panel").hidden = id !== value;
     $("work-area").hidden = value === "program";
     $("playback").hidden = value !== "lesson";
     $("promotion-label").hidden = true;
     if (value === "lesson") showLesson(lesson.id);
+    if (value === "recall") startRecall();
     if (value === "personal") showPersonal(personalItem?.id);
     if (value === "compare") showCompare();
     if (value === "program") renderProgram();
@@ -257,6 +272,96 @@
   $("step-forward").onclick = () => { if (!practicing && step < lesson.line.length) { step++; renderExample(); } };
   $("practice").onclick = renderPractice;
   $("return-example").onclick = () => { practicing = false; step = 0; renderExample(); };
+  function startRecall() {
+    request++;
+    recallQueue = T.recallQueue(R.cards, state, now(), 5);
+    recallIndex = 0; recallCorrect = 0;
+    showRecall();
+  }
+  function showRecall() {
+    request++;
+    recallDone = false; recallPending = null; recallStarted = Date.now();
+    $("recall-check").hidden = true;
+    $("recall-lesson").hidden = true;
+    $("recall-restart").hidden = true;
+    $("recall-feedback").textContent = "";
+    $("recall-next").disabled = true;
+    $("recall-reveal").disabled = true;
+    const card = recallQueue[recallIndex];
+    if (!card) {
+      game = null; $("board").replaceChildren();
+      $("board-title").textContent = "Séance terminée";
+      $("board-help").textContent = "";
+      $("board-status").textContent = "";
+      $("recall-progress").textContent = recallQueue.length
+        ? "Séance terminée · " + recallCorrect + "/" + recallQueue.length + " réussites sans aide."
+        : "Aucune position à réviser pour le moment.";
+      $("recall-prompt").textContent = recallQueue.length ? "Tu peux commencer une nouvelle séance." :
+        "Reviens à la prochaine échéance ou consulte les leçons de concepts.";
+      $("recall-restart").hidden = !recallQueue.length;
+      return;
+    }
+    $("recall-progress").textContent = "Position " + (recallIndex + 1) + " / " + recallQueue.length;
+    $("recall-prompt").textContent = card.prompt;
+    $("recall-reveal").disabled = false;
+    $("board-title").textContent = "Position de rappel";
+    $("board-help").textContent = "Sélectionne une pièce puis sa destination.";
+    resetBoard(card.fen);
+    $("board-status").textContent = "Cherche le coup qui réalise la notion.";
+  }
+  function finishRecall(success, assisted, message) {
+    const card = recallQueue[recallIndex];
+    if (!card || recallDone) return;
+    const l = L.find(x => x.id === card.lessonId);
+    const rec = T.recordAttempt(state, { id: card.id, kind: "recall", lessonId: card.lessonId,
+      skill: l?.group || "Rappel", success, assisted, seconds: (Date.now() - recallStarted) / 1000 }, now());
+    persist();
+    if (success && !assisted) recallCorrect++;
+    recallDone = true; recallPending = null;
+    resetBoard(card.fen);
+    game.move(card.move);
+    renderBoard();
+    $("recall-feedback").textContent = message + " Référence : " + card.move + ". " + card.explanation +
+      " Révision le " + new Date(rec.nextReview).toLocaleDateString("fr-FR") + ".";
+    $("board-status").textContent = "Variante de référence affichée.";
+    $("recall-check").hidden = true;
+    $("recall-reveal").disabled = true;
+    $("recall-next").disabled = false;
+    $("recall-lesson").hidden = false;
+  }
+  $("recall-reveal").onclick = () => finishRecall(false, true, "Solution consultée.");
+  $("recall-next").onclick = () => {
+    if (!recallDone) return;
+    recallIndex++; showRecall();
+  };
+  $("recall-restart").onclick = startRecall;
+  $("recall-lesson").onclick = () => {
+    const target = L.find(l => l.id === recallQueue[recallIndex]?.lessonId);
+    if (!target) return;
+    $("group-filter").value = ""; $("level-filter").value = ""; $("due-filter").checked = false;
+    lesson = target; setTab("lesson"); fillLessons(target.id);
+  };
+  $("recall-check").onclick = async () => {
+    const card = recallQueue[recallIndex], chosen = recallPending;
+    if (!card || !chosen || recallDone) return;
+    const ref = new Chess(card.fen).move(card.move);
+    const reference = ref.from + ref.to + (ref.promotion || "");
+    const token = ++request;
+    $("recall-check").disabled = true;
+    $("recall-feedback").textContent = "Analyse locale en cours…";
+    try {
+      const result = await analyze(card.fen, [chosen, reference]);
+      if (token !== request || tab !== "recall") return;
+      const a = result.lines.find(x => x.moves[0] === reference);
+      const b = result.lines.find(x => x.moves[0] === chosen);
+      if (!a || !b) throw new Error("Variante indisponible.");
+      const close = U.withinTolerance(a, b);
+      finishRecall(close === true, false, close ? "Alternative proche de la référence selon Stockfish. Vérifie aussi le concept." :
+        "Alternative moins bien évaluée que la référence.");
+    } catch (e) {
+      if (token === request && tab === "recall") $("recall-feedback").textContent = e.message + " Tu peux voir la solution.";
+    } finally { $("recall-check").disabled = false; }
+  };
   function showPersonal(id) {
     const due = T.nextPersonal(personal, state, now());
     const list = [...due, ...personal.filter(p => !due.includes(p))];
@@ -400,6 +505,8 @@
     }
     metric("Leçons comprises", learned + " / " + L.length);
     metric("Révisions de leçons dues", L.filter(l => state.lessons[l.id] && T.isDue(state.lessons[l.id], now())).length);
+    metric("Rappels à travailler", T.recallQueue(R.cards, state, now(), 20).length + " (max. 20 affichés)");
+    metric("Positions de rappel réussies", R.cards.filter(c => state.recalls[c.id]?.learned).length + " / " + R.cards.length);
     metric("Positions personnelles dues", T.nextPersonal(personal, state, now()).length);
     metric("Essais enregistrés", state.events.length);
     if (metrics.firstAttempts) metric("Réussite au premier essai",
@@ -456,9 +563,39 @@
       recommended.append(b);
     }
     if (!recommended.children.length) recommended.append(make("p", "Commence par les fondamentaux pour établir ton parcours."));
+    renderQuality();
   }
+  function renderQuality() {
+    const host = $("quality-report"), report = P.report(data, $("quality-period").value, new Date());
+    host.replaceChildren();
+    if (!report.total.moves) {
+      host.append(make("p", "Aucun coup daté et noté pour cette période."));
+      return;
+    }
+    host.append(make("p", report.total.games + " partie(s) · " + report.total.moves + " coups du joueur notés."));
+    const table = make("table"), body = make("tbody"), head = make("thead"), row = make("tr");
+    ["Qualité", "Coups", "Part"].forEach(t => row.append(make("th", t)));
+    head.append(row); table.append(head, body);
+    for (const [key, title] of P.QUALITY) {
+      const count = report.total.counts[key], tr = make("tr");
+      tr.append(make("td", title), make("td", String(count)),
+        make("td", (100 * count / report.total.moves).toFixed(1) + " %"));
+      body.append(tr);
+    }
+    host.append(table, make("h3", "Erreurs et gaffes dans le temps"));
+    for (const bucket of report.buckets) {
+      const errors = bucket.counts.mistake + bucket.counts.blunder;
+      const pct = 100 * errors / bucket.moves;
+      const bar = make("span", undefined, "bar"), fill = make("i");
+      bar.setAttribute("aria-hidden", "true");
+      fill.style.width = pct + "%"; bar.append(fill);
+      host.append(make("p", bucket.key + " · " + errors + "/" + bucket.moves + " (" + pct.toFixed(1) + " %)"), bar);
+    }
+    host.append(make("p", "Seuls les coups notés du joueur et les parties datées sont comptés. Les dates sont regroupées en UTC."));
+  }
+  $("quality-period").onchange = renderQuality;
   $("minutes").onchange = renderProgram;
   fillLessons(lesson.id);
   const initial = new URLSearchParams(location.search).get("tab");
-  setTab(["lesson", "personal", "compare", "program"].includes(initial) ? initial : "lesson");
+  setTab(["lesson", "recall", "personal", "compare", "program"].includes(initial) ? initial : "lesson");
 })();

@@ -1,8 +1,10 @@
+import { isRetiredCoachRedirect } from './legacy-coach-redirect.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const html = await readFile(new URL('../CHESS_COACH.html', import.meta.url), 'utf8');
+if (isRetiredCoachRedirect(html, 'CHESS_COACH.html')) process.exit(0);
 const style = html.match(/<style>([\s\S]*?)<\/style>/i)?.[1];
 assert.ok(style, 'Chess Coach stylesheet exists');
 assert.match(style, /\.analysis-status-running\s*\{/);

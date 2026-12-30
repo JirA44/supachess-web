@@ -10,7 +10,7 @@ test('leçon, application et révision locale', async ({ page }) => {
   for (const square of ['b5', 'c7', 'c7', 'a8']) await page.locator('[data-square="' + square + '"]').click();
   await expect(page.locator('#board-status')).toContainText('réussie');
   await page.locator('[data-tab=program]').click();
-  await expect(page.locator('#metrics')).toContainText('1 / 18');
+  await expect(page.locator('#metrics')).toContainText('1 / 21');
   await page.reload();
   await expect(page.locator('#lesson-select option[value=pin]')).toContainText('✓');
 });
@@ -49,4 +49,23 @@ test('affichage mobile sans débordement horizontal', async ({ page }) => {
   await expect(page.locator('#board button')).toHaveCount(64);
   const sizes = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
   expect(sizes[0]).toBeLessThanOrEqual(sizes[1]);
+});
+
+test('séance de rappel et suivi par période', async ({ page }) => {
+  await page.goto('/PROGRESSION_ECHECS.html?tab=recall');
+  await expect(page.locator('#recall-progress')).toContainText('Position 1 / 5');
+  const move = await page.evaluate(() => {
+    const training = window.SupaProgression;
+    const card = training.recallQueue(window.SupaProgressionRecall.cards, training.read(localStorage), new Date().toISOString(), 5)[0];
+    return new window.SupaChessRules(card.fen).move(card.move);
+  });
+  for (const square of [move.from, move.to]) await page.locator('[data-square="' + square + '"]').click();
+  await expect(page.locator('#recall-feedback')).toContainText('Coup de référence retrouvé');
+  await page.locator('#recall-next').click();
+  await expect(page.locator('#recall-progress')).toContainText('Position 2 / 5');
+  await page.locator('#recall-reveal').click();
+  await expect(page.locator('#recall-feedback')).toContainText('Solution consultée');
+  await page.locator('[data-tab=program]').click();
+  await page.locator('#quality-period').selectOption('all');
+  await expect(page.locator('#quality-report')).toContainText('Aucun coup');
 });

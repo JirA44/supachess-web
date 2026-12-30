@@ -540,6 +540,7 @@ test('global site search finds a specific endgame and opens its direct exercise'
   await isolateExternalServices(page);
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/index.html');
+  await page.locator('#find-all').click();
   const input = page.locator('#user-search');
   await expect(input).toBeVisible();
   await input.fill('Position Philidor');
@@ -861,6 +862,7 @@ test('player analysis diagnoses only the selected games', async ({ page }) => {
     const makeGame = (id, aided) => ({
       id,
       date: now,
+      userColor: 'w',
       result: '*',
       trainingAidsUsed: aided,
       moveGrades: aided
@@ -876,7 +878,7 @@ test('player analysis diagnoses only the selected games', async ({ page }) => {
         '[Result "*"]',
         '[SupaChessTrainingAidsUsed "' + (aided ? 'true' : 'false') + '"]',
         '',
-        '1. e4 e5 2. Nf3 Nc6 *'
+        aided ? '1. e4 e5 2. Bc4 Nc6 *' : '1. e4 e5 2. Nf3 Nc6 *'
       ].join(String.fromCharCode(10)),
     });
     localStorage.setItem('supachess_games', JSON.stringify([
@@ -890,13 +892,10 @@ test('player analysis diagnoses only the selected games', async ({ page }) => {
   console.log('player analysis: page loaded');
   const checks = page.locator('#games-list input[type="checkbox"]');
   await expect(page.locator('#games-list .game-row')).toHaveCount(2, { timeout: 5000 });
-  await expect(checks.nth(0)).toBeDisabled({ timeout: 5000 });
-  await page.evaluate(() => window.dispatchEvent(new CustomEvent('chessnova:auth-state', {
-    detail: { user: { displayName: 'Test User', email: 'test@example.com' } }
-  })));
+  // Local games can be selected without a signed-in account.
   await expect(checks.nth(0)).toBeEnabled({ timeout: 5000 });
   await expect(page.locator('#radar-data-summary')).toContainText('1 partie(s), 1 demi-coups classés');
-  await page.getByRole('button', { name: 'Historique' }).click({ timeout: 5000 });
+  await page.getByRole('tab', { name: 'Historique' }).click({ timeout: 5000 });
   console.log('player analysis: history opened');
   console.log('player analysis: two rows rendered');
 
@@ -915,7 +914,7 @@ test('player analysis diagnoses only the selected games', async ({ page }) => {
   await expect(page.locator('#tab-style')).toHaveClass(/active/, { timeout: 5000 });
   console.log('player analysis: selected-gamelist diagnostic assertions passed');
 
-  await page.getByRole('button', { name: 'Historique' }).click({ timeout: 5000 });
+  await page.getByRole('tab', { name: 'Historique' }).click({ timeout: 5000 });
   await checks.nth(1).uncheck({ timeout: 5000 });
   await page.getByRole('button', { name: 'Diagnostiquer les parties sélectionnées' }).click({ timeout: 5000 });
   await expect(page.locator('#selected-games-diagnostic-status')).toContainText('coche au moins une partie');

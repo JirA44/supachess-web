@@ -1,23 +1,28 @@
 # Leçons et progression
 
-La page [Leçons et progression](../PROGRESSION_ECHECS.html) propose des concepts
-avec explications, indices de reconnaissance, exemples rejouables et questions.
-Les 18 leçons couvrent la tactique, les finales, la stratégie, les ouvertures et
-le calcul. Les positions pédagogiques sont composées pour ces leçons.
+La page [Leçons et progression](../PROGRESSION_ECHECS.html) propose 21 leçons
+de tactique, de finales, de stratégie, d’ouverture et de calcul. Chaque leçon
+contient une définition, des indices, un exemple rejouable et une question.
+Les 19 positions de rappel sont composées pour SupaChess et distinctes des
+exemples des leçons correspondantes.
 
 ## Utilisation
 
 1. Lire une leçon, avancer dans l’exemple et répondre à la question.
-2. Tester la notion sur l’échiquier, puis revenir aux révisions proposées.
+2. Ouvrir **Rappel actif** pour chercher un coup dans une séance de cinq
+   positions au maximum. Une autre proposition peut être vérifiée avec
+   Stockfish local. La solution consultée est enregistrée comme aide.
 3. Ouvrir **Mes erreurs** pour travailler les positions de parties locales
    disposant d’une position avant le coup et d’un meilleur coup UCI légal.
 4. Utiliser **Coups candidats** pour comparer jusqu’à trois propositions avec
    les variantes de Stockfish local.
-5. Consulter **Programme et progrès** pour les recommandations et les mesures.
+5. Consulter **Programme et progrès** pour les recommandations et les
+   statistiques des coups par période.
 
-Les liens directs acceptent `?tab=lesson`, `personal`, `compare` ou `program`.
-Les résultats sont conservés dans le stockage local du navigateur sous
-`supachess_concept_training_v1`. Ils ne sont pas synchronisés entre appareils.
+Les liens directs acceptent `?tab=lesson`, `recall`, `personal`, `compare`
+ou `program`. Les résultats sont conservés dans le stockage local du
+navigateur sous `supachess_concept_training_v1`. Ils ne sont pas synchronisés
+entre appareils.
 
 ## Mesures et limites
 
@@ -29,15 +34,18 @@ Les résultats sont conservés dans le stockage local du navigateur sous
   vérification de la suite et ne prouvent pas la cause d’une erreur.
 - Les statistiques distinguent le premier essai des répétitions. Les erreurs
   et gaffes des cinq dernières parties datées sont comparées aux cinq
-  précédentes quand les données existent. Les classements des méthodes et
-  les niveaux Elo sont des repères pédagogiques.
+  précédentes quand les données existent. Le rapport par période compte les
+  coups notés du joueur sur 7, 30 ou 365 jours, ou sur tout l’historique.
+  Les regroupements utilisent UTC et excluent les parties sans date valide.
 - L’analyse MultiPV tourne dans un worker local avec `stockfish.js`, à
   profondeur limitée. La tolérance de 25 centipions sert à accepter des coups
   proches. Les scores et les mats sont présentés du point de vue du camp au trait.
+  Une évaluation proche ne garantit pas que le coup illustre le concept demandé.
 
 ## Tests
 
 ```bash
 node --test tests/progression-training.test.cjs
+node scripts/test_period_stats.mjs
 npx playwright test --config=playwright.config.cjs tests/e2e/progression.spec.cjs
 ```

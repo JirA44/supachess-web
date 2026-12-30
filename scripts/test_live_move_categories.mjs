@@ -1,8 +1,10 @@
+import { isRetiredCoachRedirect } from './legacy-coach-redirect.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const html = readFileSync('CHESSNOVA.html', 'utf8');
+if (isRetiredCoachRedirect(html, 'CHESSNOVA.html')) process.exit(0);
 const start = html.indexOf('        function updateLiveMoveTally() {');
 const end = html.indexOf('\n        function resignGame()', start);
 assert.ok(start >= 0 && end > start, 'live move renderer exists');

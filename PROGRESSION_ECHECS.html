@@ -9,11 +9,13 @@
   <script defer src="shared/site-themes.js"></script>
   <script defer src="shared/vendor/chess-0.10.3.js"></script>
   <script defer src="shared/progression-lessons.js"></script>
+  <script defer src="shared/progression-recall.js"></script>
+  <script defer src="shared/progression-periods.js"></script>
   <script defer src="shared/progression-training.js"></script>
   <script defer src="shared/progression-uci.js"></script>
   <script defer src="shared/player-analysis-data.js"></script>
   <script defer src="shared/progression-training-ui.js"></script>
-  <script defer src="shared/site-global-v1.13.14801.js?v=progression-20261229"></script>
+  <script defer src="shared/site-global-v1.13.14801.js?v=1.13.14801"></script>
 </head>
 <body>
   <main>
@@ -25,6 +27,7 @@
     </header>
     <nav class="tabs" aria-label="Parcours d’entraînement">
       <button data-tab="lesson" aria-current="page">Leçons de concepts</button>
+      <button data-tab="recall">Rappel actif</button>
       <button data-tab="personal">Mes erreurs</button>
       <button data-tab="compare">Coups candidats</button>
       <button data-tab="program">Programme et progrès</button>
@@ -40,6 +43,20 @@
         <label>Leçon <select id="lesson-select"></select></label>
         <div id="lesson-content"></div>
         <div id="quiz"></div>
+      </section>
+      <section class="panel" id="recall-panel" aria-label="Rappel actif" hidden>
+        <h2>Rappel actif</h2>
+        <p>Retrouve les concepts sur de nouvelles positions. Les erreurs reviennent plus tôt dans les révisions.</p>
+        <p id="recall-progress" role="status"></p>
+        <p id="recall-prompt"></p>
+        <div class="actions">
+          <button id="recall-reveal">Voir le coup</button>
+          <button id="recall-check" hidden>Vérifier mon autre coup</button>
+          <button id="recall-next">Position suivante</button>
+          <button id="recall-restart" hidden>Nouvelle séance</button>
+        </div>
+        <p id="recall-feedback" role="status"></p>
+        <button id="recall-lesson" hidden>Relire la leçon</button>
       </section>
       <section class="panel" id="personal-panel" aria-label="Mes erreurs" hidden>
         <h2>Positions de tes parties</h2>
@@ -123,6 +140,12 @@
       <div id="metrics"></div>
       <h3>Erreurs dans les parties enregistrées</h3>
       <div id="game-metrics"></div>
+      <h3>Qualité des coups par période</h3>
+      <label>Période <select id="quality-period">
+        <option value="week">7 jours</option><option value="month" selected>30 jours</option>
+        <option value="year">365 jours</option><option value="all">Tout l’historique</option>
+      </select></label>
+      <div id="quality-report"></div>
       <h3>Autres entraînements</h3>
       <ul id="module-links"></ul>
     </section>

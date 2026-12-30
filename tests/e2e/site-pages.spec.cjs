@@ -540,6 +540,7 @@ test('global site search finds a specific endgame and opens its direct exercise'
   await isolateExternalServices(page);
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/index.html');
+  await page.locator('#find-all').click();
   const input = page.locator('#user-search');
   await expect(input).toBeVisible();
   await input.fill('Position Philidor');
@@ -861,6 +862,7 @@ test('player analysis diagnoses only the selected games', async ({ page }) => {
     const makeGame = (id, aided) => ({
       id,
       date: now,
+      userColor: 'w',
       result: '*',
       trainingAidsUsed: aided,
       moveGrades: aided
@@ -876,7 +878,7 @@ test('player analysis diagnoses only the selected games', async ({ page }) => {
         '[Result "*"]',
         '[SupaChessTrainingAidsUsed "' + (aided ? 'true' : 'false') + '"]',
         '',
-        '1. e4 e5 2. Nf3 Nc6 *'
+        aided ? '1. e4 e5 2. Bc4 Nc6 *' : '1. e4 e5 2. Nf3 Nc6 *'
       ].join(String.fromCharCode(10)),
     });
     localStorage.setItem('supachess_games', JSON.stringify([

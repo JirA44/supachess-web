@@ -7,6 +7,32 @@ const T = require('../shared/progression-training.js');
 const U = require('../shared/progression-uci.js');
 const date = '2026-12-29T12:00:00.000Z';
 
+test('remédiation : variantes légales et priorité aux notions ratées', () => {
+  const M = require('../shared/progression-remediation.js');
+  const { cards: original } = require('../shared/progression-recall.js');
+  assert.equal(M.cards.length, 10);
+  assert.equal(new Set(M.cards.map(c => c.lessonId)).size, 10);
+  for (const card of M.cards) {
+    assert.ok(lessons.some(l => l.id === card.lessonId));
+    assert.ok(!original.some(c => c.fen === card.fen));
+    const board = new Chess(card.fen);
+    assert.equal(board.in_check(), false, card.id);
+    const opponent = new Chess(card.fen.replace(' w ', ' b '));
+    assert.equal(opponent.in_check(), false, card.id);
+    assert.equal(board.move(card.move)?.san, card.move, card.id);
+    if (card.lessonId === 'back-rank') assert.ok(board.in_checkmate());
+  }
+  const state = T.empty();
+  const target = M.cards.at(-1);
+  T.recordAttempt(state, { id: 'old', kind: 'recognition', lessonId: target.lessonId,
+    skill: 'Identification', success: false }, date);
+  assert.equal(M.queue(state, date, 5)[0].id, target.id);
+  T.recordAttempt(state, { id: target.id, kind: 'recognition', lessonId: target.lessonId,
+    skill: 'Identification', success: true }, date);
+  assert.ok(!M.queue(state, date, 20).includes(target));
+  assert.ok(M.queue(state, '2027-01-02T12:00:00Z', 20).includes(target));
+});
+
 test('identification sans indice et révisions indépendantes', () => {
   const { options } = require('../shared/progression-recognition.js');
   const { cards } = require('../shared/progression-recall.js');

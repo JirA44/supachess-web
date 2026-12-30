@@ -29,6 +29,9 @@ test('remédiation : variantes légales et priorité aux notions ratées', () =>
   assert.equal(M.queue(state, date, 5)[0].id, target.id);
   T.recordAttempt(state, { id: target.id, kind: 'recognition', lessonId: target.lessonId,
     skill: 'Identification', success: true }, date);
+  assert.ok(M.queue(state, date, 20).includes(target), 'application encore à faire');
+  T.recordAttempt(state, { id: target.id, kind: 'recall', lessonId: target.lessonId,
+    skill: 'Application', success: true }, date);
   assert.ok(!M.queue(state, date, 20).includes(target));
   assert.ok(M.queue(state, '2027-01-02T12:00:00Z', 20).includes(target));
 });

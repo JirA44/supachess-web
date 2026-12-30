@@ -64,13 +64,15 @@
       </section>
       <section class="panel" id="recognition-panel" aria-label="Identifier le concept" hidden>
         <h2 id="recognition-title">Identifier le concept</h2>
-        <p id="remediation-note" hidden>Les notions récemment ratées passent en premier. Les positions sont des variantes symétriques avec un pion supplémentaire.</p>
+        <p id="remediation-note" hidden>Les notions récemment ratées passent en premier. Identifie la notion, puis joue le coup sur l’échiquier. Les variantes sont symétriques avec un pion supplémentaire.</p>
         <p>Observe la position sans indice. Choisis la notion ciblée par cet exercice, puis découvre la variante.</p>
         <p id="recognition-progress" role="status"></p>
         <div id="recognition-options" class="actions"></div>
         <p id="recognition-feedback" role="status"></p>
         <div class="actions">
           <button id="recognition-reveal">Voir la réponse</button>
+          <button id="transfer-reveal" hidden>Voir le coup</button>
+          <button id="transfer-check" hidden>Vérifier mon autre coup</button>
           <button id="recognition-next" disabled>Position suivante</button>
           <button id="recognition-restart" hidden>Nouvelle séance</button>
         </div>

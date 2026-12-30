@@ -84,9 +84,10 @@
       const lessonId = e.kind === "lesson" ? e.id : e.lessonId;
       if (lessonId) latest.set(lessonId, e);
     }
-    const records = state.recognitions || {};
+    const records = state.recognitions || {}, moves = state.recalls || {};
     const time = new Date(now).getTime();
-    return cards.filter(c => !records[c.id] || Date.parse(records[c.id].nextReview) <= time)
+    return cards.filter(c => !records[c.id] || !moves[c.id] ||
+      Date.parse(records[c.id].nextReview) <= time || Date.parse(moves[c.id].nextReview) <= time)
       .map((c, i) => {
         const last = latest.get(c.lessonId);
         return { c, i, priority: last && (!last.success || last.assisted) ? 2 : last ? 0 : 1 };

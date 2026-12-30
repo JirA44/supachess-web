@@ -88,7 +88,7 @@ test('identifier un concept sans indice et conserver le résultat', async ({ pag
   await expect(page.locator('#metrics')).toContainText('Concepts identifiés');
 });
 
-test('remédiation priorise une notion ratée et utilise une variante', async ({ page }) => {
+test('remédiation identifie puis fait jouer la variante', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('supachess_concept_training_v1', JSON.stringify({
       version: 1, lessons: {}, reviews: {}, recalls: {}, recognitions: {},
@@ -101,6 +101,12 @@ test('remédiation priorise une notion ratée et utilise une variante', async ({
   await expect(page.locator('#recognition-progress')).toContainText('Position 1 / 5');
   await page.locator('#recognition-options').getByRole('button', { name: 'Blocage d’un pion passé', exact: true }).click();
   await expect(page.locator('#recognition-feedback')).toContainText('Concept identifié');
+  await expect(page.locator('#recognition-next')).toBeDisabled();
+  for (const square of ['c1', 'd3']) await page.locator('[data-square="' + square + '"]').click();
+  await expect(page.locator('#recognition-feedback')).toContainText('Coup de référence retrouvé');
   await page.locator('#recognition-next').click();
   await expect(page.locator('#recognition-progress')).toContainText('Position 2 / 5');
+  await page.locator('#recognition-reveal').click();
+  await page.locator('#transfer-reveal').click();
+  await expect(page.locator('#recognition-feedback')).toContainText('Coup consulté');
 });

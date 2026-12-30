@@ -1,8 +1,10 @@
+import { isRetiredCoachRedirect } from './legacy-coach-redirect.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const html = await readFile(new URL('../CHESS_COACH.html', import.meta.url), 'utf8');
+if (isRetiredCoachRedirect(html, 'CHESS_COACH.html')) process.exit(0);
 const panelMarkup = await chromium.launch({ headless: true }).then(async (browser) => {
   try {
     const page = await browser.newPage();

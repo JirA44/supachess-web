@@ -8,7 +8,7 @@ const U = require('../shared/progression-uci.js');
 const date = '2026-12-29T12:00:00.000Z';
 
 test('les exemples sont légaux et les réponses sont définies', () => {
-  assert.equal(lessons.length, 18);
+  assert.equal(lessons.length, 21);
   assert.equal(new Set(lessons.map(l => l.id)).size, lessons.length);
   for (const l of lessons) {
     const board = new Chess(l.fen);
@@ -21,6 +21,37 @@ test('les exemples sont légaux et les réponses sont définies', () => {
     l.line.forEach(m => board.move(m));
     assert.ok(board.in_checkmate(), id);
   }
+});
+
+test('rappels légaux, distincts des exemples et reliés aux leçons', () => {
+  const { cards } = require('../shared/progression-recall.js');
+  assert.equal(cards.length, 19);
+  assert.equal(new Set(cards.map(c => c.id)).size, cards.length);
+  assert.equal(new Set(cards.map(c => c.fen)).size, cards.length);
+  for (const card of cards) {
+    const board = new Chess(card.fen), lesson = lessons.find(l => l.id === card.lessonId);
+    assert.ok(lesson && card.prompt && card.explanation, card.id);
+    assert.notEqual(card.fen, lesson.fen, card.id);
+    assert.equal(board.in_check(), false, card.id);
+    assert.equal(board.move(card.move)?.san, card.move, card.id);
+    if (card.lessonId === 'back-rank') assert.ok(board.in_checkmate(), card.id);
+  }
+});
+
+test('séance de rappel, échéances et migration des données existantes', () => {
+  const { cards } = require('../shared/progression-recall.js');
+  const s = T.read({ getItem: () => JSON.stringify({ version: 1, lessons: {}, reviews: {}, events: [] }) });
+  assert.deepEqual(s.recalls, {});
+  const first = T.recallQueue(cards, s, date, 5);
+  assert.equal(first.length, 5);
+  assert.equal(new Set(first.map(c => c.lessonId)).size, 5);
+  const card = first[0];
+  const r = T.recordAttempt(s, { id: card.id, kind: 'recall', lessonId: card.lessonId, skill: 'Tactique', success: false }, date);
+  assert.equal(r.learned, false);
+  assert.ok(!T.recallQueue(cards, s, date, 20).includes(card));
+  assert.equal(T.recallQueue(cards, s, r.nextReview, 20)[0].id, card.id);
+  assert.ok(T.recommendLessons(lessons, s, [], date).some(x => x.lesson.id === card.lessonId && x.reason === 'question à revoir'));
+  assert.equal(T.eventMetrics(s.events).firstAttempts, 1);
 });
 
 test('révisions espacées, aide et répétition immédiate', () => {

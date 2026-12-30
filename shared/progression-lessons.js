@@ -139,7 +139,25 @@
       ["Liste les échecs, prises et menaces.", "Ajoute un coup calme utile si nécessaire.", "Compare les positions finales des variantes."],
       "wKg1 wRe1 wBb4 bKe8 bRe7", ["Rxe7+"],
       "Rxe7+ est un candidat forcing. Vérifie aussi les réponses légales et compare toute autre idée avant de conclure.",
-      "Que faut-il comparer entre deux coups candidats ?", ["Leur apparence seulement", "Les réponses adverses et les positions obtenues", "Seulement le nombre de prises"], 1)
+      "Que faut-il comparer entre deux coups candidats ?", ["Leur apparence seulement", "Les réponses adverses et les positions obtenues", "Seulement le nombre de prises"], 1),
+    lesson("knight-fork", "Fourchette de cavalier", "Tactique", 1,
+      "Un cavalier peut attaquer deux pièces à la fois grâce à ses huit cases de saut possibles.",
+      ["Repère les deux cibles.", "Cherche une case depuis laquelle le cavalier attaque les deux.", "Vérifie que le cavalier ne sera pas capturé."],
+      "wKg1 wNc3 bKg8 bQc7 bRf6", ["Nd5"],
+      "Le cavalier d5 attaque la dame c7 et la tour f6. Calcule aussi les réponses adverses.",
+      "Quelles pièces sont attaquées depuis d5 ?", ["La dame et la tour", "Le roi et la dame", "Deux pions"], 0),
+    lesson("deflection", "Déviation d’un défenseur", "Tactique", 2,
+      "Une déviation cherche à éloigner une pièce de sa tâche de défense. Une menace ou un sacrifice peut l’y contraindre.",
+      ["Repère la case ou la pièce défendue.", "Identifie le défenseur qui remplit plusieurs tâches.", "Calcule les réponses qui refusent le sacrifice."],
+      "wKg1 wRe1 wQh5 wBb4 bKg8 bRf8 bPf7 bPg7 bPh7", ["Qxf7+", "Rxf7", "Re8+", "Rf8", "Rxf8#"],
+      "Dans cette variante, la tour quitte la huitième rangée pour prendre la dame. Re8+ exploite ce déplacement. Les autres réponses au premier échec sont à examiner.",
+      "Dans la variante montrée, quelle pièce est attirée en f7 ?", ["La tour noire", "Le roi blanc", "Le fou blanc"], 0),
+    lesson("blockade", "Blocage d’un pion passé", "Finales", 2,
+      "Bloquer un pion passé consiste à placer une pièce devant lui pour l’empêcher d’avancer, si possible durablement.",
+      ["Trouve la case immédiatement devant le pion.", "Choisis une pièce qui peut y rester.", "Vérifie si le roi adverse peut chasser le bloqueur."],
+      "wKg1 wNf3 bKg8 bPd5", ["Nd4"],
+      "Le cavalier d4 occupe la case d’avance du pion noir d5. Il faut ensuite surveiller l’arrivée du roi adverse.",
+      "Quelle case doit occuper le bloqueur du pion noir d5 ?", ["d4", "d6", "e5"], 0)
   ];
   return { lessons, fen };
 });

@@ -14,4 +14,5 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node --test tests/progression-training.test.cjs
+      - run: node scripts/test_period_stats.mjs
       - run: npx playwright test --config=playwright.config.cjs tests/e2e/progression.spec.cjs

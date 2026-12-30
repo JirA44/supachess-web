@@ -23,13 +23,14 @@
     ["Ouvertures", "TRAINING_OPENINGS.html"],
     ["Profil joueur", "PROFIL_JOUEUR.html"]
   ];
-  function empty() { return { version: 1, lessons: {}, reviews: {}, events: [] }; }
+  function empty() { return { version: 1, lessons: {}, reviews: {}, recalls: {}, events: [] }; }
   function read(storage) {
     try {
       const s = JSON.parse(storage.getItem(KEY) || "null");
       if (!s || s.version !== 1) return empty();
       return { version: 1, lessons: s.lessons && typeof s.lessons === "object" ? s.lessons : {},
         reviews: s.reviews && typeof s.reviews === "object" ? s.reviews : {},
+        recalls: s.recalls && typeof s.recalls === "object" ? s.recalls : {},
         events: Array.isArray(s.events) ? s.events : [] };
     } catch (_) { return empty(); }
   }
@@ -84,9 +85,9 @@
   function isDue(record, now) {
     return !record || !record.nextReview || Date.parse(record.nextReview) <= new Date(now).getTime();
   }
-  function recordAttempt(state, { id, kind, skill, success, assisted = false, seconds = 0 }, now = new Date().toISOString()) {
-    if (!id || !["lesson", "personal"].includes(kind) || typeof success !== "boolean") throw new TypeError("Essai invalide");
-    const records = kind === "lesson" ? state.lessons : state.reviews;
+  function recordAttempt(state, { id, kind, skill, lessonId, success, assisted = false, seconds = 0 }, now = new Date().toISOString()) {
+    if (!id || !["lesson", "personal", "recall"].includes(kind) || typeof success !== "boolean") throw new TypeError("Essai invalide");
+    const records = kind === "lesson" ? state.lessons : kind === "recall" ? (state.recalls || (state.recalls = {})) : state.reviews;
     const old = records[id] || {};
     let stage = Number.isInteger(old.stage) ? Math.max(0, Math.min(INTERVALS.length - 1, old.stage)) : 0;
     // Une répétition immédiate ne fait pas avancer artificiellement le calendrier.
@@ -97,7 +98,7 @@
     records[id] = { stage, nextReview, attempts: (old.attempts || 0) + 1,
       correct: (old.correct || 0) + (success && !assisted ? 1 : 0), lastAt: now,
       learned: !!old.learned || (success && !assisted) };
-    state.events.push({ id, kind, skill: String(skill || ""), success, assisted: !!assisted,
+    state.events.push({ id, kind, skill: String(skill || ""), ...(lessonId ? { lessonId } : {}), success, assisted: !!assisted,
       seconds: Number.isFinite(seconds) ? Math.max(0, Math.round(seconds)) : 0, at: now });
     return records[id];
   }
@@ -129,6 +130,28 @@
   }
   function nextPersonal(exercises, state, now) {
     return exercises.filter(x => isDue(state.reviews[x.id], now));
+  }
+  function recallQueue(cards, state, now, limit = 5) {
+    const records = state.recalls || {};
+    const date = new Date(now).getTime();
+    const due = cards.filter(c => records[c.id] && isDue(records[c.id], now))
+      .sort((a, b) => Date.parse(records[a.id].nextReview) - Date.parse(records[b.id].nextReview));
+    const unseen = cards.filter(c => !records[c.id]);
+    const offset = unseen.length ? Math.floor(date / 86400000) % unseen.length : 0;
+    const rotated = unseen.slice(offset).concat(unseen.slice(0, offset));
+    const chosen = [], themes = new Set();
+    const count = Math.max(0, Math.min(20, Math.floor(limit)));
+    for (const pool of [due, rotated]) {
+      for (const card of pool) {
+        if (chosen.length >= count) break;
+        if (!themes.has(card.lessonId)) { chosen.push(card); themes.add(card.lessonId); }
+      }
+      for (const card of pool) {
+        if (chosen.length >= count) break;
+        if (!chosen.includes(card)) chosen.push(card);
+      }
+    }
+    return chosen;
   }
   function gameMetrics(data, Chess) {
     const games = (data && Array.isArray(data.allGames) ? data.allGames : [])
@@ -175,7 +198,7 @@
     const seen = new Set();
     let firstAttempts = 0, firstCorrect = 0;
     for (const e of events) {
-      if (!e || !["lesson", "personal"].includes(e.kind) || typeof e.success !== "boolean") continue;
+      if (!e || !["lesson", "personal", "recall"].includes(e.kind) || typeof e.success !== "boolean") continue;
       const key = e.kind + "|" + e.id;
       if (!seen.has(key)) {
         seen.add(key); firstAttempts++;
@@ -214,7 +237,10 @@
   function recommendLessons(lessons, state, personal, now) {
     const failed = new Map(), errors = new Map();
     for (const e of state.events.slice(-100)) {
-      if (e.kind === "lesson" && (!e.success || e.assisted)) failed.set(e.id, (failed.get(e.id) || 0) + 1);
+      if (["lesson", "recall"].includes(e.kind) && (!e.success || e.assisted)) {
+        const id = e.kind === "recall" ? e.lessonId : e.id;
+        if (id) failed.set(id, (failed.get(id) || 0) + 1);
+      }
     }
     for (const p of personal) errors.set(p.skill, (errors.get(p.skill) || 0) + 1);
     const related = {
@@ -236,5 +262,5 @@
     }).filter(x => x.score > 0).sort((a, b) => b.score - a.score || a.index - b.index);
   }
   return { KEY, INTERVALS, RANKING, LINKS, empty, read, save, isDue, recordAttempt,
-    personalExercises, nextPersonal, gameMetrics, eventMetrics, plan, recommendLessons, detectMotifs };
+    personalExercises, nextPersonal, recallQueue, gameMetrics, eventMetrics, plan, recommendLessons, detectMotifs };
 });

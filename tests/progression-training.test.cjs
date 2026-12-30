@@ -7,6 +7,27 @@ const T = require('../shared/progression-training.js');
 const U = require('../shared/progression-uci.js');
 const date = '2026-12-29T12:00:00.000Z';
 
+test('identification sans indice et révisions indépendantes', () => {
+  const { options } = require('../shared/progression-recognition.js');
+  const { cards } = require('../shared/progression-recall.js');
+  const state = T.empty();
+  for (const card of cards) {
+    const choices = options(card, lessons);
+    assert.equal(choices.length, 4);
+    assert.equal(new Set(choices).size, 4);
+    assert.ok(choices.includes(card.lessonId));
+    assert.ok(choices.every(id => lessons.some(l => l.id === id)));
+    assert.deepEqual(options(card, lessons), choices);
+  }
+  const card = cards[0];
+  const rec = T.recordAttempt(state, { id: card.id, kind: 'recognition', lessonId: card.lessonId,
+    skill: 'Identification', success: false }, date);
+  assert.equal(state.recognitions[card.id], rec);
+  assert.deepEqual(state.recalls, {});
+  assert.equal(T.recallQueue(cards, { recalls: state.recognitions }, date, 5).includes(card), false);
+  assert.ok(T.recommendLessons(lessons, state, [], date).some(x => x.lesson.id === card.lessonId && x.reason === 'question à revoir'));
+});
+
 test('les exemples sont légaux et les réponses sont définies', () => {
   assert.equal(lessons.length, 21);
   assert.equal(new Set(lessons.map(l => l.id)).size, lessons.length);

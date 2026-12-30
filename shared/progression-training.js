@@ -23,7 +23,7 @@
     ["Ouvertures", "TRAINING_OPENINGS.html"],
     ["Profil joueur", "PROFIL_JOUEUR.html"]
   ];
-  function empty() { return { version: 1, lessons: {}, reviews: {}, recalls: {}, events: [] }; }
+  function empty() { return { version: 1, lessons: {}, reviews: {}, recalls: {}, recognitions: {}, events: [] }; }
   function read(storage) {
     try {
       const s = JSON.parse(storage.getItem(KEY) || "null");
@@ -31,6 +31,7 @@
       return { version: 1, lessons: s.lessons && typeof s.lessons === "object" ? s.lessons : {},
         reviews: s.reviews && typeof s.reviews === "object" ? s.reviews : {},
         recalls: s.recalls && typeof s.recalls === "object" ? s.recalls : {},
+        recognitions: s.recognitions && typeof s.recognitions === "object" ? s.recognitions : {},
         events: Array.isArray(s.events) ? s.events : [] };
     } catch (_) { return empty(); }
   }
@@ -86,8 +87,9 @@
     return !record || !record.nextReview || Date.parse(record.nextReview) <= new Date(now).getTime();
   }
   function recordAttempt(state, { id, kind, skill, lessonId, success, assisted = false, seconds = 0 }, now = new Date().toISOString()) {
-    if (!id || !["lesson", "personal", "recall"].includes(kind) || typeof success !== "boolean") throw new TypeError("Essai invalide");
-    const records = kind === "lesson" ? state.lessons : kind === "recall" ? (state.recalls || (state.recalls = {})) : state.reviews;
+    if (!id || !["lesson", "personal", "recall", "recognition"].includes(kind) || typeof success !== "boolean") throw new TypeError("Essai invalide");
+    const records = kind === "lesson" ? state.lessons : kind === "recall" ? (state.recalls || (state.recalls = {})) :
+      kind === "recognition" ? (state.recognitions || (state.recognitions = {})) : state.reviews;
     const old = records[id] || {};
     let stage = Number.isInteger(old.stage) ? Math.max(0, Math.min(INTERVALS.length - 1, old.stage)) : 0;
     // Une répétition immédiate ne fait pas avancer artificiellement le calendrier.
@@ -198,7 +200,7 @@
     const seen = new Set();
     let firstAttempts = 0, firstCorrect = 0;
     for (const e of events) {
-      if (!e || !["lesson", "personal", "recall"].includes(e.kind) || typeof e.success !== "boolean") continue;
+      if (!e || !["lesson", "personal", "recall", "recognition"].includes(e.kind) || typeof e.success !== "boolean") continue;
       const key = e.kind + "|" + e.id;
       if (!seen.has(key)) {
         seen.add(key); firstAttempts++;
@@ -237,8 +239,8 @@
   function recommendLessons(lessons, state, personal, now) {
     const failed = new Map(), errors = new Map();
     for (const e of state.events.slice(-100)) {
-      if (["lesson", "recall"].includes(e.kind) && (!e.success || e.assisted)) {
-        const id = e.kind === "recall" ? e.lessonId : e.id;
+      if (["lesson", "recall", "recognition"].includes(e.kind) && (!e.success || e.assisted)) {
+        const id = e.kind === "lesson" ? e.id : e.lessonId;
         if (id) failed.set(id, (failed.get(id) || 0) + 1);
       }
     }

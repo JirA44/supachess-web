@@ -895,7 +895,7 @@ test('player analysis diagnoses only the selected games', async ({ page }) => {
   // Local games can be selected without a signed-in account.
   await expect(checks.nth(0)).toBeEnabled({ timeout: 5000 });
   await expect(page.locator('#radar-data-summary')).toContainText('1 partie(s), 1 demi-coups classés');
-  await page.getByRole('button', { name: 'Historique' }).click({ timeout: 5000 });
+  await page.getByRole('tab', { name: 'Historique' }).click({ timeout: 5000 });
   console.log('player analysis: history opened');
   console.log('player analysis: two rows rendered');
 
@@ -914,7 +914,7 @@ test('player analysis diagnoses only the selected games', async ({ page }) => {
   await expect(page.locator('#tab-style')).toHaveClass(/active/, { timeout: 5000 });
   console.log('player analysis: selected-gamelist diagnostic assertions passed');
 
-  await page.getByRole('button', { name: 'Historique' }).click({ timeout: 5000 });
+  await page.getByRole('tab', { name: 'Historique' }).click({ timeout: 5000 });
   await checks.nth(1).uncheck({ timeout: 5000 });
   await page.getByRole('button', { name: 'Diagnostiquer les parties sélectionnées' }).click({ timeout: 5000 });
   await expect(page.locator('#selected-games-diagnostic-status')).toContainText('coche au moins une partie');

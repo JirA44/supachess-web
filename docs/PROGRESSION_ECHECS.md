@@ -12,14 +12,18 @@ exemples des leçons correspondantes.
 2. Ouvrir **Rappel actif** pour chercher un coup dans une séance de cinq
    positions au maximum. Une autre proposition peut être vérifiée avec
    Stockfish local. La solution consultée est enregistrée comme aide.
-3. Ouvrir **Mes erreurs** pour travailler les positions de parties locales
+3. Ouvrir **Identifier le concept** pour reconnaître la notion ciblée parmi
+   quatre choix, sans voir le nom ni l’indice au préalable. La réponse affiche
+   le coup de référence. Les révisions d’identification sont indépendantes
+   des révisions de coups. Ce mode réutilise les positions du rappel actif.
+4. Ouvrir **Mes erreurs** pour travailler les positions de parties locales
    disposant d’une position avant le coup et d’un meilleur coup UCI légal.
-4. Utiliser **Coups candidats** pour comparer jusqu’à trois propositions avec
+5. Utiliser **Coups candidats** pour comparer jusqu’à trois propositions avec
    les variantes de Stockfish local.
-5. Consulter **Programme et progrès** pour les recommandations et les
+6. Consulter **Programme et progrès** pour les recommandations et les
    statistiques des coups par période.
 
-Les liens directs acceptent `?tab=lesson`, `recall`, `personal`, `compare`
+Les liens directs acceptent `?tab=lesson`, `recall`, `recognition`, `personal`, `compare`
 ou `program`. Les résultats sont conservés dans le stockage local du
 navigateur sous `supachess_concept_training_v1`. Ils ne sont pas synchronisés
 entre appareils.

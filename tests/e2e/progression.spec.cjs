@@ -69,3 +69,21 @@ test('séance de rappel et suivi par période', async ({ page }) => {
   await page.locator('#quality-period').selectOption('all');
   await expect(page.locator('#quality-report')).toContainText('Aucun coup');
 });
+
+test('identifier un concept sans indice et conserver le résultat', async ({ page }) => {
+  await page.goto('/PROGRESSION_ECHECS.html?tab=recognition');
+  await expect(page.locator('#recognition-progress')).toContainText('Position 1 / 5');
+  await expect(page.locator('#recognition-options button')).toHaveCount(4);
+  const title = await page.evaluate(() => {
+    const t = window.SupaProgression;
+    const card = t.recallQueue(window.SupaProgressionRecall.cards, { recalls: t.read(localStorage).recognitions }, new Date().toISOString(), 5)[0];
+    return window.SupaProgressionLessons.lessons.find(l => l.id === card.lessonId).title;
+  });
+  await page.locator('#recognition-options').getByRole('button', { name: title, exact: true }).click();
+  await expect(page.locator('#recognition-feedback')).toContainText('Concept identifié');
+  await page.locator('#recognition-next').click();
+  await page.locator('#recognition-reveal').click();
+  await expect(page.locator('#recognition-feedback')).toContainText('Réponse consultée');
+  await page.locator('[data-tab=program]').click();
+  await expect(page.locator('#metrics')).toContainText('Concepts identifiés');
+});

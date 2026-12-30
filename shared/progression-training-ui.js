@@ -3,6 +3,7 @@
   const T = window.SupaProgression, L = window.SupaProgressionLessons.lessons;
   const U = window.SupaProgressionUci, Chess = window.SupaChessRules;
   const R = window.SupaProgressionRecall, P = window.SupaProgressionPeriods;
+  const Recognition = window.SupaProgressionRecognition;
   const $ = id => document.getElementById(id);
   const make = (tag, text, cls) => {
     const el = document.createElement(tag);
@@ -25,6 +26,7 @@
   let personalDone = false, pendingMove = null, started = Date.now();
   let candidates = [], compareFen = L[0].fen, request = 0;
   let recallQueue = [], recallIndex = 0, recallDone = false, recallPending = null, recallStarted = 0, recallCorrect = 0;
+  let recognitionQueue = [], recognitionIndex = 0, recognitionDone = false, recognitionStarted = 0, recognitionCorrect = 0;
   const squareNames = { k: "roi", q: "dame", r: "tour", b: "fou", n: "cavalier", p: "pion" };
   const now = () => new Date().toISOString();
   function persist() {
@@ -163,12 +165,13 @@
       if (b.dataset.tab === value) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
-    for (const id of ["lesson", "recall", "personal", "compare", "program"]) $(id + "-panel").hidden = id !== value;
+    for (const id of ["lesson", "recall", "recognition", "personal", "compare", "program"]) $(id + "-panel").hidden = id !== value;
     $("work-area").hidden = value === "program";
     $("playback").hidden = value !== "lesson";
     $("promotion-label").hidden = true;
     if (value === "lesson") showLesson(lesson.id);
     if (value === "recall") startRecall();
+    if (value === "recognition") startRecognition();
     if (value === "personal") showPersonal(personalItem?.id);
     if (value === "compare") showCompare();
     if (value === "program") renderProgram();
@@ -362,6 +365,62 @@
       if (token === request && tab === "recall") $("recall-feedback").textContent = e.message + " Tu peux voir la solution.";
     } finally { $("recall-check").disabled = false; }
   };
+  function startRecognition() {
+    recognitionQueue = T.recallQueue(R.cards, { recalls: state.recognitions }, now(), 5);
+    recognitionIndex = 0; recognitionCorrect = 0;
+    showRecognition();
+  }
+  function showRecognition() {
+    recognitionDone = false; recognitionStarted = Date.now();
+    $("recognition-options").replaceChildren();
+    $("recognition-feedback").textContent = "";
+    $("recognition-next").disabled = true;
+    $("recognition-reveal").disabled = true;
+    $("recognition-restart").hidden = true;
+    const card = recognitionQueue[recognitionIndex];
+    if (!card) {
+      game = null; $("board").replaceChildren();
+      $("board-title").textContent = "Séance terminée";
+      $("board-help").textContent = ""; $("board-status").textContent = "";
+      $("recognition-progress").textContent = recognitionQueue.length
+        ? "Séance terminée · " + recognitionCorrect + "/" + recognitionQueue.length + " concepts identifiés."
+        : "Aucune identification à réviser pour le moment.";
+      $("recognition-restart").hidden = !recognitionQueue.length;
+      return;
+    }
+    $("recognition-progress").textContent = "Position " + (recognitionIndex + 1) + " / " + recognitionQueue.length;
+    $("recognition-reveal").disabled = false;
+    $("board-title").textContent = "Position à observer";
+    $("board-help").textContent = "Repère la notion tactique ou la technique recherchée.";
+    resetBoard(card.fen);
+    $("board-status").textContent = "Choisis le concept ciblé dans la liste.";
+    for (const id of Recognition.options(card, L)) {
+      const button = make("button", L.find(l => l.id === id).title);
+      button.onclick = () => finishRecognition(id === card.lessonId, false);
+      $("recognition-options").append(button);
+    }
+  }
+  function finishRecognition(success, assisted) {
+    const card = recognitionQueue[recognitionIndex];
+    if (!card || recognitionDone) return;
+    recognitionDone = true;
+    const target = L.find(l => l.id === card.lessonId);
+    const rec = T.recordAttempt(state, { id: card.id, kind: "recognition", lessonId: card.lessonId,
+      skill: "Identification · " + target.title, success, assisted, seconds: (Date.now() - recognitionStarted) / 1000 }, now());
+    persist();
+    if (success && !assisted) recognitionCorrect++;
+    $("recognition-options").querySelectorAll("button").forEach(b => { b.disabled = true; });
+    $("recognition-reveal").disabled = true;
+    $("recognition-next").disabled = false;
+    resetBoard(card.fen); game.move(card.move); renderBoard();
+    $("board-status").textContent = "Variante de référence affichée.";
+    $("recognition-feedback").textContent = (assisted ? "Réponse consultée. " : success ? "Concept identifié. " : "Concept ciblé différent. ") +
+      target.title + " · " + card.move + ". " + card.explanation + " Révision le " +
+      new Date(rec.nextReview).toLocaleDateString("fr-FR") + ".";
+  }
+  $("recognition-reveal").onclick = () => finishRecognition(false, true);
+  $("recognition-next").onclick = () => { if (recognitionDone) { recognitionIndex++; showRecognition(); } };
+  $("recognition-restart").onclick = startRecognition;
   function showPersonal(id) {
     const due = T.nextPersonal(personal, state, now());
     const list = [...due, ...personal.filter(p => !due.includes(p))];
@@ -507,6 +566,7 @@
     metric("Révisions de leçons dues", L.filter(l => state.lessons[l.id] && T.isDue(state.lessons[l.id], now())).length);
     metric("Rappels à travailler", T.recallQueue(R.cards, state, now(), 20).length + " (max. 20 affichés)");
     metric("Positions de rappel réussies", R.cards.filter(c => state.recalls[c.id]?.learned).length + " / " + R.cards.length);
+    metric("Concepts identifiés", R.cards.filter(c => state.recognitions[c.id]?.learned).length + " / " + R.cards.length);
     metric("Positions personnelles dues", T.nextPersonal(personal, state, now()).length);
     metric("Essais enregistrés", state.events.length);
     if (metrics.firstAttempts) metric("Réussite au premier essai",
@@ -597,5 +657,5 @@
   $("minutes").onchange = renderProgram;
   fillLessons(lesson.id);
   const initial = new URLSearchParams(location.search).get("tab");
-  setTab(["lesson", "recall", "personal", "compare", "program"].includes(initial) ? initial : "lesson");
+  setTab(["lesson", "recall", "recognition", "personal", "compare", "program"].includes(initial) ? initial : "lesson");
 })();

@@ -892,10 +892,7 @@ test('player analysis diagnoses only the selected games', async ({ page }) => {
   console.log('player analysis: page loaded');
   const checks = page.locator('#games-list input[type="checkbox"]');
   await expect(page.locator('#games-list .game-row')).toHaveCount(2, { timeout: 5000 });
-  await expect(checks.nth(0)).toBeDisabled({ timeout: 5000 });
-  await page.evaluate(() => window.dispatchEvent(new CustomEvent('chessnova:auth-state', {
-    detail: { user: { displayName: 'Test User', email: 'test@example.com' } }
-  })));
+  // Local games can be selected without a signed-in account.
   await expect(checks.nth(0)).toBeEnabled({ timeout: 5000 });
   await expect(page.locator('#radar-data-summary')).toContainText('1 partie(s), 1 demi-coups classés');
   await page.getByRole('button', { name: 'Historique' }).click({ timeout: 5000 });

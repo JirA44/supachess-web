@@ -16,11 +16,14 @@ exemples des leçons correspondantes.
    quatre choix, sans voir le nom ni l’indice au préalable. La réponse affiche
    le coup de référence. Les révisions d’identification sont indépendantes
    des révisions de coups. Ce mode réutilise les positions du rappel actif.
-4. Ouvrir **Remédiation ciblée** pour identifier des variantes des dix notions
+4. Ouvrir **Remédiation ciblée** pour identifier puis appliquer des variantes des dix notions
    couvertes. Les notions récemment ratées dans les leçons, rappels ou
    identifications sont prioritaires. Les variantes sont symétriques et
    comportent un pion blanc supplémentaire. Les réponses suivent le calendrier
-   de révision local.
+   de révision local. L’identification et le coup sont évalués séparément.
+   Après un autre coup légal, une comparaison locale avec Stockfish est disponible.
+   Consulter le coup de référence compte comme une aide. Une position reste
+   proposée tant que l’une des deux étapes reste à faire ou arrive à échéance.
 5. Ouvrir **Mes erreurs** pour travailler les positions de parties locales
    disposant d’une position avant le coup et d’un meilleur coup UCI légal.
 6. Utiliser **Coups candidats** pour comparer jusqu’à trois propositions avec

@@ -28,6 +28,7 @@
   let candidates = [], compareFen = L[0].fen, request = 0;
   let recallQueue = [], recallIndex = 0, recallDone = false, recallPending = null, recallStarted = 0, recallCorrect = 0;
   let recognitionQueue = [], recognitionIndex = 0, recognitionDone = false, recognitionStarted = 0, recognitionCorrect = 0;
+  let transferPlaying = false, transferPending = null, transferStarted = 0, transferCorrect = 0;
   const squareNames = { k: "roi", q: "dame", r: "tour", b: "fou", n: "cavalier", p: "pion" };
   const now = () => new Date().toISOString();
   function persist() {
@@ -57,6 +58,7 @@
     board.replaceChildren();
     if (!game) { $("board-status").textContent = "Position indisponible."; return; }
     const active = tab === "recall" ? !!recallQueue[recallIndex] && !recallDone && !recallPending :
+      tab === "remediation" ? transferPlaying && !transferPending :
       tab === "personal" ? !!personalItem && !personalDone :
       tab === "compare" ? candidates.length < 3 : tab === "lesson" && practicing;
     const legal = selected && active ? game.moves({ square: selected, verbose: true }) : [];
@@ -91,6 +93,7 @@
   }
   function canMove() {
     return (tab === "lesson" && practicing) || (tab === "recall" && recallQueue[recallIndex] && !recallDone && !recallPending) ||
+      (tab === "remediation" && transferPlaying && !transferPending) ||
       (tab === "personal" && personalItem && !personalDone) ||
       (tab === "compare" && candidates.length < 3);
   }
@@ -111,6 +114,16 @@
           resetBoard(compareFen);
           renderCandidates();
           $("board-status").textContent = "Coup ajouté. Choisis un autre candidat ou lance l’analyse.";
+        } else if (tab === "remediation") {
+          const card = recognitionQueue[recognitionIndex];
+          game.move({ from: move.from, to: move.to, promotion: move.promotion || "q" });
+          renderBoard();
+          if (move.san === card.move) finishTransfer(true, false, "Coup de référence retrouvé.");
+          else {
+            transferPending = uci;
+            $("transfer-check").hidden = false;
+            $("recognition-feedback").textContent = "Ton coup diffère de la référence. Vérifie sa valeur ou consulte la solution.";
+          }
         } else if (tab === "recall") {
           const card = recallQueue[recallIndex];
           game.move({ from: move.from, to: move.to, promotion: move.promotion || "q" });
@@ -369,6 +382,7 @@
   };
   function startRecognition() {
     const targeted = tab === "remediation";
+    transferCorrect = 0;
     $("recognition-title").textContent = targeted ? "Remédiation ciblée" : "Identifier le concept";
     $("remediation-note").hidden = !targeted;
     recognitionQueue = targeted ? Remediation.queue(state, now(), 5) :
@@ -378,6 +392,9 @@
   }
   function showRecognition() {
     recognitionDone = false; recognitionStarted = Date.now();
+    transferPlaying = false; transferPending = null;
+    $("transfer-reveal").hidden = true; $("transfer-check").hidden = true;
+    $("recognition-reveal").hidden = false;
     $("recognition-options").replaceChildren();
     $("recognition-feedback").textContent = "";
     $("recognition-next").disabled = true;
@@ -389,7 +406,8 @@
       $("board-title").textContent = "Séance terminée";
       $("board-help").textContent = ""; $("board-status").textContent = "";
       $("recognition-progress").textContent = recognitionQueue.length
-        ? "Séance terminée · " + recognitionCorrect + "/" + recognitionQueue.length + " concepts identifiés."
+        ? "Séance terminée · " + recognitionCorrect + "/" + recognitionQueue.length + " concepts identifiés." +
+          (tab === "remediation" ? " " + transferCorrect + "/" + recognitionQueue.length + " coups réussis." : "")
         : "Aucune identification à réviser pour le moment.";
       $("recognition-restart").hidden = !recognitionQueue.length;
       return;
@@ -417,6 +435,18 @@
     if (success && !assisted) recognitionCorrect++;
     $("recognition-options").querySelectorAll("button").forEach(b => { b.disabled = true; });
     $("recognition-reveal").disabled = true;
+    if (tab === "remediation") {
+      transferPlaying = true; transferStarted = Date.now();
+      $("recognition-reveal").hidden = true;
+      $("transfer-reveal").hidden = false;
+      $("recognition-feedback").textContent = (assisted ? "Concept consulté. " : success ? "Concept identifié. " : "Concept ciblé différent. ") +
+        target.title + " · " + target.definition + " Joue maintenant le coup qui réalise cette notion.";
+      resetBoard(card.fen);
+      $("board-title").textContent = "Appliquer le concept";
+      $("board-help").textContent = "Sélectionne une pièce puis sa destination.";
+      $("board-status").textContent = "Trouve le coup qui réalise la notion.";
+      return;
+    }
     $("recognition-next").disabled = false;
     resetBoard(card.fen); game.move(card.move); renderBoard();
     $("board-status").textContent = "Variante de référence affichée.";
@@ -424,6 +454,43 @@
       target.title + " · " + card.move + ". " + card.explanation + " Révision le " +
       new Date(rec.nextReview).toLocaleDateString("fr-FR") + ".";
   }
+  function finishTransfer(success, assisted, message) {
+    const card = recognitionQueue[recognitionIndex];
+    if (!card || !transferPlaying) return;
+    transferPlaying = false; transferPending = null;
+    const target = L.find(l => l.id === card.lessonId);
+    const rec = T.recordAttempt(state, { id: card.id, kind: "recall", lessonId: card.lessonId,
+      skill: "Application · " + target.title, success, assisted, seconds: (Date.now() - transferStarted) / 1000 }, now());
+    persist();
+    if (success && !assisted) transferCorrect++;
+    resetBoard(card.fen); game.move(card.move); renderBoard();
+    $("board-status").textContent = "Variante de référence affichée.";
+    $("recognition-feedback").textContent = message + " Référence : " + card.move + ". " + card.explanation +
+      " Révision le " + new Date(rec.nextReview).toLocaleDateString("fr-FR") + ".";
+    $("transfer-reveal").hidden = true; $("transfer-check").hidden = true;
+    $("recognition-next").disabled = false;
+  }
+  $("transfer-reveal").onclick = () => finishTransfer(false, true, "Coup consulté.");
+  $("transfer-check").onclick = async () => {
+    const card = recognitionQueue[recognitionIndex], chosen = transferPending;
+    if (!card || !chosen || !transferPlaying) return;
+    const ref = new Chess(card.fen).move(card.move);
+    const reference = uciOf(ref), token = ++request;
+    $("transfer-check").disabled = true;
+    $("recognition-feedback").textContent = "Analyse locale en cours…";
+    try {
+      const result = await analyze(card.fen, [chosen, reference]);
+      if (token !== request || tab !== "remediation" || !transferPlaying) return;
+      const a = result.lines.find(x => x.moves[0] === reference);
+      const b = result.lines.find(x => x.moves[0] === chosen);
+      if (!a || !b) throw new Error("Variante indisponible.");
+      const close = U.withinTolerance(a, b);
+      finishTransfer(close === true, false, close ? "Alternative proche selon Stockfish. Vérifie le concept." :
+        "Alternative moins bien évaluée que la référence.");
+    } catch (e) {
+      if (token === request && tab === "remediation") $("recognition-feedback").textContent = e.message + " Tu peux voir le coup.";
+    } finally { $("transfer-check").disabled = false; }
+  };
   $("recognition-reveal").onclick = () => finishRecognition(false, true);
   $("recognition-next").onclick = () => { if (recognitionDone) { recognitionIndex++; showRecognition(); } };
   $("recognition-restart").onclick = startRecognition;
@@ -574,6 +641,7 @@
     metric("Positions de rappel réussies", R.cards.filter(c => state.recalls[c.id]?.learned).length + " / " + R.cards.length);
     metric("Concepts identifiés", R.cards.filter(c => state.recognitions[c.id]?.learned).length + " / " + R.cards.length);
     metric("Variantes de remédiation identifiées", Remediation.cards.filter(c => state.recognitions[c.id]?.learned).length + " / " + Remediation.cards.length);
+    metric("Variantes de remédiation appliquées", Remediation.cards.filter(c => state.recalls[c.id]?.learned).length + " / " + Remediation.cards.length);
     metric("Positions personnelles dues", T.nextPersonal(personal, state, now()).length);
     metric("Essais enregistrés", state.events.length);
     if (metrics.firstAttempts) metric("Réussite au premier essai",

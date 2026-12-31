@@ -69,7 +69,7 @@
 
         .main-content {
             display: grid;
-            grid-template-columns: minmax(0, 600px) minmax(0, 1fr);
+            grid-template-columns: minmax(0, 780px) minmax(0, 1fr);
             gap: 30px;
             padding: 30px;
         }
@@ -113,12 +113,35 @@
         }
 
         #board {
-            width: min(600px, 92vw, calc(100vh - 220px));
+            width: min(720px, 92vw, calc(100vh - 180px));
             max-width: 100%;
+            min-width: min(280px, 100%);
+            min-height: min(280px, 100%);
             aspect-ratio: 1 / 1;
             overflow: hidden;
             box-shadow: 0 10px 30px rgba(0,0,0,0.3);
             margin: 0 auto 15px;
+        }
+        .critical-jumps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0 0 14px;
+        }
+        .critical-jumps button {
+            min-height: 44px;
+            padding: 8px 12px;
+            border: 1px solid #f4c95d;
+            border-radius: 10px;
+            background: #12286e;
+            color: #f8fafc;
+            font: 700 16px/1.3 "Segoe UI", sans-serif;
+            cursor: pointer;
+        }
+        .critical-jumps button:hover,
+        .critical-jumps button:focus-visible {
+            outline: 2px solid #f4c95d;
+            outline-offset: 2px;
         }
         #board .board-b72b1,
         #board .square-55d63 { box-sizing: border-box; }
@@ -425,6 +448,11 @@
                 </div>
 
                 <div id="board"></div>
+                <div class="critical-jumps" role="toolbar" aria-label="Moments clés de la partie">
+                    <button type="button" data-ply="26">13… Nxe4 sacrifice</button>
+                    <button type="button" data-ply="34">17… Be6!! dame</button>
+                    <button type="button" data-ply="82">41… Rc2#</button>
+                </div>
 
                 <div class="player-info">
                     <div class="player-piece">♔</div>
@@ -478,8 +506,11 @@
 
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <!-- Chess.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <!-- Chess.js local : le replay reste jouable si le CDN est indisponible -->
+    <script src="shared/vendor/chess-0.10.3.js"></script>
+    <script>
+        if (typeof Chess === "undefined" && window.SupaChessRules) window.Chess = window.SupaChessRules;
+    </script>
     <!-- Chessboard.js -->
     <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
 
@@ -565,7 +596,14 @@
             });
             window.board = board;
             if (board && typeof board.resize === 'function') {
-                const fitBoard = function () { board.resize(); };
+                const fitBoard = function () {
+                    const el = document.getElementById('board');
+                    if (el && el.getBoundingClientRect().width < 80) {
+                        el.style.minWidth = '280px';
+                        el.style.minHeight = '280px';
+                    }
+                    board.resize();
+                };
                 fitBoard();
                 window.addEventListener('resize', fitBoard);
                 window.addEventListener('load', fitBoard);
@@ -573,15 +611,23 @@
                 setTimeout(fitBoard, 400);
             }
 
+            document.querySelectorAll('.critical-jumps [data-ply]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    goToMoveNumber(Number(btn.getAttribute('data-ply')) || 0);
+                });
+            });
+
             drawMovesList();
             updateMoveInfo();
+        }
+
+        function isAnnotatedBrilliant(comment) {
+            return Boolean(comment && (/!!/.test(comment) || /BRILLANT|LÉGENDAIRE|SACRIFICE/i.test(comment)));
         }
 
         function drawMovesList() {
             const movesDiv = $('#movesSection');
             movesDiv.html('<h2 style="margin-bottom: 20px; color: #ffd700;">🎯 Coups de la Partie</h2>');
-
-            const brilliantEmojis = /[🌟⭐💎🔥⚡💥👑🏆]/;
 
             moveHistory.forEach((move, index) => {
                 const moveNum = Math.floor(index / 2) + 1;
@@ -590,8 +636,8 @@
                 const isBlackMove = index % 2 === 1;
                 const comment = isBlackMove && comments[moveNum - 1] ? comments[moveNum - 1].comment : '';
 
-                // Ajouter !! aux coups brillants
-                const isBrilliant = comment && brilliantEmojis.test(comment);
+                // !! seulement si l’annotation historique le justifie
+                const isBrilliant = isAnnotatedBrilliant(comment);
                 const moveNotation = isBrilliant && !move.san.includes('!!')
                     ? move.san.replace(/[!?]*$/, '') + '!!'
                     : move.san;

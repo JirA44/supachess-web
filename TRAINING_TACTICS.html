@@ -8,7 +8,8 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
     <script src="shared/progress.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="shared/vendor/chess-0.10.3.js"></script>
+<script>if (typeof Chess === "undefined" && window.SupaChessRules) window.Chess = window.SupaChessRules;</script>
 <script src="shared/puzzle-rating.js"></script>
 <script src="shared/board-themes.js?v=supachess-board-themes-20261217"></script>
     <link rel="stylesheet" href="shared/community.css?v=tactics-community-20261101">
@@ -140,16 +141,16 @@
 
         /* Big board in modal */
         .big-board-wrap { display: flex; justify-content: center; margin: 15px 0; }
-        /* Aligné sur SupaChess Apparence : défaut large (~640px modal, plafond CSS). */
-        :root { --sc-board-max: 640px; }
+        /* Défaut large : plateau lisible, pas miniature. */
+        :root { --sc-board-max: 720px; }
         :root[data-board-size="compact"] { --sc-board-max: 440px; }
-        :root[data-board-size="normal"] { --sc-board-max: 520px; }
-        :root[data-board-size="large"] { --sc-board-max: 640px; }
-        :root[data-board-size="max"] { --sc-board-max: 720px; }
+        :root[data-board-size="normal"] { --sc-board-max: 560px; }
+        :root[data-board-size="large"] { --sc-board-max: 720px; }
+        :root[data-board-size="max"] { --sc-board-max: 800px; }
         .big-board {
             display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
             grid-template-rows: repeat(8, minmax(0, 1fr));
-            width: min(100%, var(--sc-board-max, 640px)); aspect-ratio: 1;
+            width: min(100%, var(--sc-board-max, 720px)); aspect-ratio: 1;
             border: 3px solid #3a4060; border-radius: 8px; overflow: hidden;
             box-shadow: 0 12px 40px rgba(0,0,0,.45);
             container-type: inline-size;

@@ -43,6 +43,17 @@ test('la partie Fischer v2 pointe vers le hub et garde un plateau carré', () =>
   assert.match(html, /aspect-ratio: 1 \/ 1/);
   assert.match(html, /board\.resize\(\)/);
   assert.match(html, /\.pgn-section \{\s*display: none;/);
+  assert.match(html, /shared\/vendor\/chess-0\.10\.3\.js/);
+  assert.match(html, /min\(720px/);
+  assert.match(html, /isAnnotatedBrilliant/);
+  assert.doesNotMatch(html, /brilliantEmojis/);
+  assert.match(html, /17… Be6!! dame/);
+});
+
+test('le plateau tactique par défaut est large', () => {
+  const html = fs.readFileSync(path.join(root, 'TRAINING_TACTICS.html'), 'utf8');
+  assert.match(html, /:root \{ --sc-board-max: 720px; \}/);
+  assert.match(html, /data-board-size="large"\] \{ --sc-board-max: 720px; \}/);
 });
 
 test('le protocole plateau 1.1.5 ne masque plus un échiquier de 64 cases pour un léger débordement', () => {

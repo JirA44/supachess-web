@@ -3836,7 +3836,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         })();
         if (!queuedBatch || !['queued', 'running'].includes(queuedBatch.status)) {
             const pendingCount = allGames.filter(game => {
-                if (!game || game.reviewedPGN || typeof game.pgn !== 'string' || !game.pgn.trim() ||
+                if (!game || game.externalProvider || game.reviewedPGN || typeof game.pgn !== 'string' || !game.pgn.trim() ||
                     !Array.isArray(game.history) || !game.history.length) return false;
                 const color = getProfileGamePlayerColor(game);
                 return !!color && !game.history.some(move => move.color === color && move.rated);

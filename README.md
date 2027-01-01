@@ -151,6 +151,14 @@ MIT — see [LICENSE](./LICENSE).
 
 La documentation d'origine en français est conservée ci-dessous.
 
+### Comptes Lichess et Chess.com
+
+Depuis [Profil joueur](PROFIL_JOUEUR.html), associer un pseudo ou une adresse de profil, puis sélectionner **Synchroniser**. Lichess propose également une connexion OAuth avec PKCE pour vérifier l’identité. Le jeton est utilisé pour lire l’identité et une révocation est demandée immédiatement. Aucun jeton ni mot de passe n’est enregistré durablement par SupaChess.
+
+Chess.com fournit ses données publiques en lecture seule. L’association par pseudo ne prouve pas la propriété du compte. Les classements restent propres à chaque plateforme. La synchronisation importe jusqu’à 50 parties standard terminées par plateforme, conserve les imports précédents et évite les doublons par identifiant. Pour Chess.com, elle consulte jusqu’à 12 mois d’archives. Les parties apparaissent dans [Mon analyse](PLAYER_ANALYSIS.html), où elles peuvent être évaluées. Les aides utilisées restent à confirmer par le joueur.
+
+Les comptes et imports restent dans le stockage local du navigateur. Délier un compte supprime ses imports de ce stockage et conserve les analyses déjà enregistrées séparément. La connexion OAuth exige HTTPS ou localhost.
+
 ## À quoi sert SupaChess ?
 
 Le site donne un espace pour jouer et étudier les échecs. Il vise à aider les joueurs à comprendre leurs décisions et à transformer les erreurs récurrentes en thèmes d’entraînement.

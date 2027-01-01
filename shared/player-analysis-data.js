@@ -52,13 +52,29 @@
     }
   }
 
-  function mergePlayedSources(currentGames, legacyGames) {
+  function mergePlayedSources(currentGames, legacyGames, externalGames) {
     const merged = [];
     const indexes = new Map();
     const add = (raw, source) => {
       if (!raw || typeof raw !== "object") return;
       const pgnKey = normalizePgn(raw.pgn || raw.PGN || "");
       const idKey = String(raw.id || raw.gameId || "");
+      if (source === "comptes externes") {
+        if (!pgnKey || !idKey || indexes.has("external:" + idKey)) return;
+        const localIndex = indexes.get("pgn:" + pgnKey);
+        if (localIndex !== undefined) {
+          const localHeaders = pgnHeaders(merged[localIndex].pgn || merged[localIndex].PGN);
+          const externalHeaders = pgnHeaders(raw.pgn || raw.PGN);
+          const samePlayers = localHeaders.White && localHeaders.Black &&
+            normalizePlayerName(localHeaders.White) === normalizePlayerName(externalHeaders.White) &&
+            normalizePlayerName(localHeaders.Black) === normalizePlayerName(externalHeaders.Black);
+          const sameDate = !localHeaders.Date || !externalHeaders.Date || localHeaders.Date === externalHeaders.Date;
+          if (samePlayers && sameDate) return;
+        }
+        indexes.set("external:" + idKey, merged.length);
+        merged.push({ ...raw, _historySource: source });
+        return;
+      }
       const key = pgnKey ? "pgn:" + pgnKey : idKey ? "id:" + idKey : "";
       if (!key || !indexes.has(key)) {
         const item = { ...raw, _historySource: source };
@@ -79,6 +95,7 @@
     };
     (Array.isArray(currentGames) ? currentGames : []).forEach(game => add(game, "parties locales"));
     (Array.isArray(legacyGames) ? legacyGames : []).forEach(game => add(game, "historique ancien"));
+    (Array.isArray(externalGames) ? externalGames : []).forEach(game => add(game, "comptes externes"));
     return merged;
   }
 
@@ -409,7 +426,8 @@
       accuracyByColor: accuracyByColor,
       history: moves,
       detailedMoveCount: ratedMoves.length,
-      sourceLabel: "Partie enregistrée sur cet appareil",
+      sourceLabel: raw.externalProvider === "lichess" ? "Lichess" :
+        raw.externalProvider === "chesscom" ? "Chess.com" : "Partie enregistrée sur cet appareil",
     });
   }
 
@@ -476,7 +494,9 @@
     }
     const currentPlayed = readArray(store, PLAYED_KEY);
     const legacyPlayed = readLegacyGames(store);
-    const playedRaw = mergePlayedSources(currentPlayed, legacyPlayed);
+    const externalGames = typeof globalThis !== "undefined" && globalThis.SupaExternalAccounts
+      ? globalThis.SupaExternalAccounts.importedGames(store) : [];
+    const playedRaw = mergePlayedSources(currentPlayed, legacyPlayed, externalGames);
     const aidOverrides = (() => {
       try {
         const parsed = JSON.parse(store.getItem(AID_OVERRIDE_KEY) || "{}");
@@ -548,6 +568,7 @@
         current: currentPlayed.length,
         legacy: legacyPlayed.length,
         mergedPlayed: playedRaw.length,
+        external: externalGames.length,
         reviewed: reviewedRaw.length,
         rejectedPlayed: rejectedPlayedCount,
         rejectedReviewed: rejectedReviewedCount,

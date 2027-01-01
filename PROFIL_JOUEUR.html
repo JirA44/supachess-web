@@ -58,6 +58,17 @@ details.domain-detail>summary::before{content:"▸ ";color:var(--green)}
 details.domain-detail[open]>summary::before{content:"▾ "}
 details.domain-detail>div{padding-bottom:14px}
 @media(max-width:760px){.page{padding:12px}.hero,.panel{padding:15px}}
+.external-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.external-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.external-card h3{margin:0 0 8px;color:var(--gold)}
+.external-card form,.external-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.external-card [hidden]{display:none}
+.external-card input,.external-card button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--text);background:var(--bg);min-height:44px}
+.external-card input{width:100%;min-width:0}
+.external-card button{cursor:pointer;border-color:var(--blue)}
+.external-card button:focus-visible,.external-card input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.external-card button:disabled{opacity:.6;cursor:wait}
+.account-error{color:var(--red)}
 </style>
 </head>
 <body>
@@ -68,6 +79,28 @@ details.domain-detail>div{padding-bottom:14px}
 <p class="muted">Aperçu façon Chess.com : Elo estimé par domaine — <strong>ouvertures, tactique, stratégie, finales, coups brillants</strong> — et évolution de tes types de coups (gaffes, erreurs, imprécisions).</p>
 <div id="global-kpis" class="kpis"></div>
 <div class="notice"><strong>Honnêteté des chiffres :</strong> les Elo affichés viennent uniquement des valeurs déjà enregistrées (Elo adaptatif Stockfish, puzzle, classements, estimation de partie). Un domaine avec moins de 8 coups notés affiche « — » et « données insuffisantes ». Ce n’est ni un Elo FIDE, ni un classement chess.com. Les pourcentages de gaffes, erreurs et imprécisions sont calculés sur tes coups notés réels.</div>
+</section>
+
+<section class="panel" aria-labelledby="external-title">
+<h2 id="external-title">Comptes Lichess et Chess.com</h2>
+<p class="muted">Associe tes profils pour récupérer tes classements et tes parties terminées. Les imports restent sur cet appareil. Les classements des plateformes sont affichés séparément des estimations SupaChess.</p>
+<div id="external-accounts" class="external-grid">
+<article id="external-lichess" class="external-card">
+<h3>Lichess</h3>
+<div class="external-info"></div>
+<form><label for="lichess-name">Pseudo ou adresse du profil</label><input id="lichess-name" name="username" required autocomplete="off" maxlength="160" placeholder="Pseudo Lichess"><button type="submit">Associer le pseudo</button></form>
+<div class="external-actions"></div>
+</article>
+<article id="external-chesscom" class="external-card">
+<h3>Chess.com</h3>
+<div class="external-info"></div>
+<form><label for="chesscom-name">Pseudo ou adresse du profil</label><input id="chesscom-name" name="username" required autocomplete="off" maxlength="160" placeholder="Pseudo Chess.com"><button type="submit">Associer le pseudo</button></form>
+<div class="external-actions"></div>
+</article>
+</div>
+<p id="external-accounts-status" role="status" aria-live="polite"></p>
+<p class="muted">La connexion Lichess peut vérifier ton identité. L’association par pseudo et l’API publique Chess.com donnent accès aux données publiques sans vérifier la propriété du compte. Aucun mot de passe n’est demandé. La synchronisation récupère jusqu’à 50 parties récentes par plateforme.</p>
+<p><a href="PLAYER_ANALYSIS.html">Ouvrir l’analyse des parties importées →</a></p>
 </section>
 
 <div class="tabs" role="tablist" aria-label="Sections du profil">
@@ -120,9 +153,12 @@ details.domain-detail>div{padding-bottom:14px}
 </section>
 </div>
 
-<p class="muted" style="margin-top:8px">Sources : parties enregistrées (<code>supachess_games</code>) et PGN analysés localement, via le même moteur de données que l'<a href="PLAYER_ANALYSIS.html">analyse joueur</a>. Aucune donnée n'est envoyée : tout reste sur cet appareil.</p>
+<p class="muted" style="margin-top:8px">Sources : parties enregistrées et PGN analysés localement, via le même moteur de données que l'<a href="PLAYER_ANALYSIS.html">analyse joueur</a>. Les données du profil restent sur cet appareil. La synchronisation des comptes interroge les API publiques des plateformes.</p>
 </main>
 
+<script src="shared/external-accounts.js?v=20270101"></script>
+<script src="shared/lichess-oauth.js?v=20270101"></script>
+<script src="shared/external-accounts-ui.js?v=20270101"></script>
 <script src="shared/profile-domain-stats.js?v=domain-exercises-20261227"></script>
 <script>
 (function(){

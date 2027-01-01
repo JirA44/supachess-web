@@ -436,6 +436,7 @@
     </div></div></header>
     <div class="header">
         <h1>Mon analyse</h1>
+        <p><a href="PROFIL_JOUEUR.html#external-title">Gérer mes comptes Lichess et Chess.com</a></p>
         <p>Retrouve tes parties, évalue ton jeu et choisis les points à travailler.</p>
     </div>
     <section id="player-profile-status" class="card" role="status" aria-live="polite" style="max-width:1200px;margin:16px auto 0;color:#cbd5e1">Chargement des parties du profil…</section>
@@ -839,7 +840,8 @@
         </div>
     </div>
 
-<script src="shared/player-analysis-data.js?v=history-elo-2"></script>
+<script src="shared/external-accounts.js?v=20270101"></script>
+<script src="shared/player-analysis-data.js?v=external-20270101"></script>
 <script>
 // ==========================================
 // DATA LOADING
@@ -3199,7 +3201,7 @@ function updateProfileStatus(data) {
     const sources = data.sourceCounts || {};
     const sourceSummary = (Number(sources.mergedPlayed) || playedCount) + ' parties jouées distinctes après fusion de ' +
         (Number(sources.current) || 0) + ' entrées récentes et ' +
-        (Number(sources.legacy) || 0) + ' entrées d’historique ancien, plus ' +
+        (Number(sources.legacy) || 0) + ' entrées d’historique ancien et ' + (Number(sources.external) || 0) + ' imports externes, plus ' +
         (Number(sources.reviewed) || importedCount) + ' entrées PGN analysées';
     const rejected = (Number(sources.rejectedPlayed) || 0) + (Number(sources.rejectedReviewed) || 0);
     const session = user ? name + connection : 'Sur cet appareil';
@@ -3273,7 +3275,8 @@ function renderGamesList(filter) {
         const date = escapePlayerText(formatProfileGameDate(g.date));
         const ratingLabel = avgR !== null ? avgR.toFixed(1) + '/10' :
             (g.accuracyForSelectedPlayer !== null && g.accuracyForSelectedPlayer !== undefined ? Math.round(g.accuracyForSelectedPlayer) + '%' : 'Profil');
-        const sourceLabel = g.profileGame ? 'Profil connecté' : 'Données détaillées';
+        const sourceLabel = g.externalProvider === 'lichess' ? 'Lichess' :
+            g.externalProvider === 'chesscom' ? 'Chess.com' : g.profileGame ? 'Profil connecté' : 'Données détaillées';
         const aidLabel = g.trainingAidsUsed === true ? 'Avec aides confirmées' :
             g.trainingAidsUsed === false ? 'Sans aides confirmé' : 'Statut indéterminé';
         const aidEvidence = g.trainingAidsEvidence || 'Preuve insuffisante';
@@ -3833,7 +3836,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         })();
         if (!queuedBatch || !['queued', 'running'].includes(queuedBatch.status)) {
             const pendingCount = allGames.filter(game => {
-                if (!game || game.reviewedPGN || typeof game.pgn !== 'string' || !game.pgn.trim() ||
+                if (!game || game.externalProvider || game.reviewedPGN || typeof game.pgn !== 'string' || !game.pgn.trim() ||
                     !Array.isArray(game.history) || !game.history.length) return false;
                 const color = getProfileGamePlayerColor(game);
                 return !!color && !game.history.some(move => move.color === color && move.rated);

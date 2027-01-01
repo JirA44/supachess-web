@@ -4,21 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://code.jquery.com https://cdnjs.cloudflare.com https://unpkg.com https://cdn.jsdelivr.net https://www.gstatic.com https://*.firebaseio.com blob:; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' https: data:; font-src 'self' data:; connect-src 'self' https://aimix-api.hugo-padilla-pro.workers.dev https://cdn.jsdelivr.net https://aimix-engine-server.onrender.com http://localhost:3001 https://*.googleapis.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com; worker-src 'self' blob:">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://*.firebaseio.com blob:; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self' data:; connect-src 'self' https://aimix-api.hugo-padilla-pro.workers.dev https://aimix-engine-server.onrender.com http://localhost:3001 https://*.googleapis.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com; worker-src 'self' blob:">
     <meta name="description" content="ChessNova Pro - Plateforme d'entraînement aux échecs avec IA avancée, analyse tactique et suivi de progression">
     <meta name="keywords" content="échecs, chess, IA, entraînement, tactique, ChessNova">
     <title>🎓 ChessMentor Pro v5.9.1 - ChessNova Academy</title>
 
     <!-- Imports optimisés -->
-    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
-    <link rel="preconnect" href="https://code.jquery.com">
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js" ></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" ></script>
-    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js" ></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js" ></script>
+<script src="../shared/vendor/chess-0.10.3.js?v=chess-alias-20270101" ></script>
+    <script src="../shared/replay-board.js?v=replay-snapback-20270101"></script>
+    <script src="../shared/vendor/chart-3.9.1.min.js" ></script>
     <!-- Stockfish WASM pour IA forte -->
-    <script src="https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js"></script>
+    <script src="../shared/vendor/stockfish-10.0.2.js"></script>
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
@@ -81,11 +77,11 @@
 
         .main-content {
             display: grid;
-            grid-template-columns: 400px 1fr;
+            grid-template-columns: minmax(280px, 760px) 1fr;
             gap: 20px;
         }
         .board-section {
-            max-width: 420px;
+            max-width: min(760px, 96vw);
         }
         .analysis-panel {
             min-width: 0;
@@ -105,7 +101,7 @@
         }
 
         #board {
-            width: 380px;
+            width: min(720px, 92vw);
             margin: 0 auto 15px;
             box-shadow: 0 10px 40px rgba(0,0,0,0.5);
             border-radius: 10px;
@@ -2190,7 +2186,7 @@
 
                 // Méthode 2: Charger via Blob URL (contourne les restrictions cross-origin)
                 console.log('Loading Stockfish via Blob URL...');
-                const response = await fetch('https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js');
+                const response = await fetch('../shared/vendor/stockfish-10.0.2.js');
                 const blob = await response.blob();
                 const workerUrl = URL.createObjectURL(blob);
                 stockfish = new Worker(workerUrl);
@@ -8604,7 +8600,7 @@
                     onDragStart: onDragStart,
                     onDrop: onDrop,
                     onSnapEnd: onSnapEnd,
-                    pieceTheme: 'https://raw.githubusercontent.com/oakmac/chessboardjs/master/website/img/chesspieces/wikipedia/{piece}.png'
+                    pieceTheme: '../assets/chess-pieces/{piece}.svg'
                 };
                 board = Chessboard('board', config);
                 lastEval = evaluateBoard();
@@ -8678,7 +8674,7 @@
 
         function removeGreySquares() {
             try {
-                $('#board .square-55d63').css('background', '');
+                document.querySelectorAll('#board .square-55d63').forEach(function (square) { square.style.background = ''; });
             } catch (e) {}
         }
 
@@ -9173,7 +9169,7 @@
                 if (typeof STOCKFISH === 'function') {
                     w = STOCKFISH();
                 } else {
-                    const r = await fetch('https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js');
+                    const r = await fetch('../shared/vendor/stockfish-10.0.2.js');
                     w = new Worker(URL.createObjectURL(await r.blob()));
                 }
             } catch (e) {

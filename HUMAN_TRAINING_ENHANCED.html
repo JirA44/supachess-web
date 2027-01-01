@@ -6,9 +6,9 @@
     <title>ChessNova Teacher - Mode Pédagogique Interactif</title>
 
     <script src="shared/vendor/chess-0.10.3.js?v=chess-alias-20270101"></script>
-    <script src="shared/replay-board.js?v=replay-tap-20270101"></script>
+    <script src="shared/replay-board.js?v=replay-snapback-20270101"></script>
     <!-- Stockfish.js (version Web Worker) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js"></script>
+    <script src="shared/vendor/stockfish-10.0.2.js"></script>
     <style>
         * {
             margin: 0;
@@ -1091,35 +1091,53 @@
         let stockfishReady = false;
         let stockfishFailed = false;
 
-        function initStockfish() {
-            try {
-                if (typeof Stockfish === 'function') {
-                    stockfish = Stockfish();
-                    stockfish.postMessage('uci');
-
-                    stockfish.onmessage = function(event) {
-                        const message = event.data || event;
-
-                        if (message === 'uciok') {
-                            stockfishReady = true;
-                            console.log('✅ Stockfish prêt!');
-                        }
-
-                        if (message.startsWith('bestmove')) {
-                            const match = message.match(/bestmove ([a-h][1-8][a-h][1-8][qrbn]?)/);
-                            if (match && window.stockfishCallback) {
-                                window.stockfishCallback(match[1]);
-                            }
-                        }
-                    };
-                } else {
-                    stockfishFailed = true;
-                    console.warn('⚠️ Stockfish non disponible - utilisation du minimax');
+        function attachStockfishHandlers() {
+            stockfish.postMessage('uci');
+            stockfish.onmessage = function(event) {
+                const message = event.data || event;
+                if (message === 'uciok') {
+                    stockfishReady = true;
+                    console.log('✅ Stockfish prêt!');
                 }
-            } catch(e) {
+                if (String(message).startsWith('bestmove')) {
+                    const match = String(message).match(/bestmove ([a-h][1-8][a-h][1-8][qrbn]?)/);
+                    if (match && window.stockfishCallback) {
+                        window.stockfishCallback(match[1]);
+                    }
+                }
+            };
+            stockfish.onerror = function() {
                 stockfishFailed = true;
-                console.warn('⚠️ Erreur Stockfish - utilisation du minimax:', e);
+            };
+        }
+
+        async function initStockfish() {
+            const candidates = [
+                'shared/vendor/stockfish-19-lite-single.js',
+                'shared/vendor/stockfish-10.0.2.js'
+            ];
+            for (const src of candidates) {
+                try {
+                    const probe = await fetch(src);
+                    if (!probe.ok) continue;
+                    stockfish = new Worker(src);
+                    attachStockfishHandlers();
+                    return;
+                } catch (e) {
+                    console.warn('⚠️ Worker Stockfish indisponible:', src, e);
+                }
             }
+            if (typeof Stockfish === 'function') {
+                try {
+                    stockfish = Stockfish();
+                    attachStockfishHandlers();
+                    return;
+                } catch (e) {
+                    console.warn('⚠️ Erreur Stockfish factory:', e);
+                }
+            }
+            stockfishFailed = true;
+            console.warn('⚠️ Stockfish non disponible - utilisation du minimax');
         }
 
         setTimeout(initStockfish, 100);

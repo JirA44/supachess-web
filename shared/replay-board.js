@@ -148,8 +148,13 @@
       });
       var to = squareFromPoint(event.clientX, event.clientY, event.target);
       // Same-square release is a tap, not a drop: training pages handle click-to-move.
+      var dropResult;
       if (to && to !== from && typeof config.onDrop === 'function') {
-        config.onDrop(from, to);
+        dropResult = config.onDrop(from, to);
+      }
+      if (dropResult === 'snapback') {
+        render();
+        return;
       }
       if (to !== from && typeof config.onSnapEnd === 'function') config.onSnapEnd();
     }

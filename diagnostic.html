@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chess Coach - Diagnostic System</title>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="shared/vendor/chess-0.10.3.js?v=chess-alias-20270101"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -247,11 +246,11 @@
 
         const resourceUrls = [
             { name: 'jQuery', url: 'https://code.jquery.com/jquery-3.6.0.min.js' },
-            { name: 'chess.js', url: 'https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js' },
+            { name: 'chess.js', url: 'shared/vendor/chess-0.10.3.js?v=chess-alias-20270101' },
             { name: 'chessboard.js', url: 'https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js' },
             { name: 'Pièce wK (Roi blanc)', url: 'https://chessboardjs.com/img/chesspieces/wikipedia/wK.png' },
             { name: 'Pièce bQ (Dame noire)', url: 'https://chessboardjs.com/img/chesspieces/wikipedia/bQ.png' },
-            { name: 'Chart.js', url: 'https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js' }
+            { name: 'Chart.js', url: 'shared/vendor/chart-3.9.1.min.js' }
         ];
 
         // ========================================

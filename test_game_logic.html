@@ -3,10 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <title>Test de la Logique de Jeu</title>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
-    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+<script src="shared/vendor/chess-0.10.3.js?v=chess-alias-20270101"></script>
+<script src="shared/replay-board.js?v=replay-snapback-20270101"></script>
     <style>
         body { font-family: Arial; padding: 20px; }
         #board { width: 400px; margin: 20px auto; }
@@ -81,7 +79,7 @@
             log(`onSnapEnd() appelé - Position synchronisée`);
         }
 
-        $(document).ready(function() {
+        function bootGameLogicTest() {
             log('🎮 Initialisation du plateau...');
 
             const config = {
@@ -103,7 +101,12 @@
             log('  3. Essayez un coup illégal (doit snapback)');
             log('  4. Vérifiez que les pièces restent en place après coup valide');
             log('');
-        });
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootGameLogicTest);
+        } else {
+            bootGameLogicTest();
+        }
     </script>
 
 <script defer src="shared/site-global-v1.13.14801.js?v=excellence-20270101"></script>

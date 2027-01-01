@@ -47,6 +47,34 @@ test('un relâchement sur la même case ne déclenche pas onDrop', () => {
   dom.window.close();
 });
 
+test('un coup refusé revient à la position précédente', () => {
+  const sourceNow = fs.readFileSync(path.join(__dirname, '../shared/replay-board.js'), 'utf8');
+  const drops = [];
+  const dom = new JSDOM('<!doctype html><div id="board"></div>', { runScripts: 'dangerously', url: 'https://supachess.test/' });
+  const { window } = dom;
+  window.eval(sourceNow);
+  window.SupaReplayBoard.create('board', {
+    position: 'start',
+    draggable: true,
+    pieceTheme: 'assets/chess-pieces/{piece}.svg',
+    onDrop(from, to) {
+      drops.push([from, to]);
+      return 'snapback';
+    }
+  });
+  const e2 = window.document.querySelector('#board [data-square="e2"]');
+  const e5 = window.document.querySelector('#board [data-square="e5"]');
+  e2.getBoundingClientRect = () => ({ left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10 });
+  e5.getBoundingClientRect = () => ({ left: 20, top: 20, right: 30, bottom: 30, width: 10, height: 10 });
+  window.document.elementFromPoint = (x, y) => (x >= 20 ? e5 : e2);
+  e2.dispatchEvent(new window.PointerEvent('pointerdown', { bubbles: true, clientX: 5, clientY: 5, pointerId: 1 }));
+  e2.dispatchEvent(new window.PointerEvent('pointerup', { bubbles: true, clientX: 25, clientY: 25, pointerId: 1 }));
+  assert.deepEqual(drops, [['e2', 'e5']]);
+  assert.equal(window.document.querySelector('#board [data-square="e2"] img').getAttribute('src'), 'assets/chess-pieces/wP.svg');
+  assert.equal(window.document.querySelector('#board [data-square="e5"] img'), null);
+  dom.window.close();
+});
+
 test('le vendor chess.js local expose window.Chess pour les pages new Chess()', () => {
   const vendor = fs.readFileSync(path.join(__dirname, '../shared/vendor/chess-0.10.3.js'), 'utf8');
   const dom = new JSDOM('<!doctype html><html><body></body></html>', { runScripts: 'dangerously', url: 'https://supachess.test/' });

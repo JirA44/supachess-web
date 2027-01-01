@@ -8,15 +8,11 @@
     <title>🎓 ChessNova Pro - Entraînement Échecs Avancé</title>
 
     <!-- Imports optimisés -->
-    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
-    <link rel="preconnect" href="https://code.jquery.com">
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js" ></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" ></script>
-    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js" ></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js" ></script>
+<script src="shared/vendor/chess-0.10.3.js?v=chess-alias-20270101" ></script>
+    <script src="shared/replay-board.js?v=replay-snapback-20270101"></script>
+    <script src="shared/vendor/chart-3.9.1.min.js" ></script>
     <!-- Stockfish WASM pour IA forte -->
-    <script src="https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js"></script>
+    <script src="shared/vendor/stockfish-10.0.2.js"></script>
 
     <style>
         :root {
@@ -75,7 +71,7 @@
 
         .main-content {
             display: grid;
-            grid-template-columns: 600px 1fr;
+            grid-template-columns: minmax(280px, 760px) 1fr;
             gap: 30px;
         }
 
@@ -102,7 +98,7 @@
         }
 
         #board {
-            width: 560px;
+            width: min(720px, 92vw);
             margin: 0 auto 20px;
             box-shadow: 0 10px 40px rgba(0,0,0,0.5);
             border-radius: 10px;
@@ -773,7 +769,7 @@
 
         function initStockfish() {
             try {
-                stockfish = new Worker('https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js');
+                stockfish = new Worker('shared/vendor/stockfish-10.0.2.js');
                 stockfish.onmessage = function(event) {
                     const line = event.data;
                     if (line === 'uciok') {
@@ -2174,7 +2170,7 @@
                     onDragStart: onDragStart,
                     onDrop: onDrop,
                     onSnapEnd: onSnapEnd,
-                    pieceTheme: 'https://raw.githubusercontent.com/oakmac/chessboardjs/master/website/img/chesspieces/wikipedia/{piece}.png'
+                    pieceTheme: 'assets/chess-pieces/{piece}.svg'
                 };
                 board = Chessboard('board', config);
                 lastEval = evaluateBoard();

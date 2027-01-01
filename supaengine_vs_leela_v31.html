@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SupaEngine v3.1 vs Leela Chess Zero - VICTOIRE! | Partie Legendaire</title>
-    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
-    <style>
+<style>
         :root {
             --bg-primary: #0f1419;
             --bg-secondary: #1a1f2e;
@@ -183,12 +182,12 @@
         }
 
         .board-container {
-            width: 500px;
+            width: min(720px, 92vw);
             margin: 0 auto 15px;
         }
 
         #board {
-            width: 500px;
+            width: min(720px, 92vw);
         }
 
         .move-info {
@@ -453,7 +452,7 @@
 
             .board-container, #board {
                 width: 100% !important;
-                max-width: 500px;
+                max-width: min(720px, 92vw);
             }
 
             .nav-back {
@@ -546,9 +545,8 @@
         </div>
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+<script src="shared/vendor/chess-0.10.3.js?v=chess-alias-20270101"></script>
+    <script src="shared/replay-board.js?v=replay-snapback-20270101"></script>
     <script>
         // =====================================================
         // MOVES DATA - 107 half-moves with French commentary
@@ -981,11 +979,16 @@
         });
 
         // Initialize on page load
-        $(document).ready(function() {
+        function bootLeelaV31() {
             initBoard();
             renderMovesList();
             updateMoveInfo();
-        });
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootLeelaV31);
+        } else {
+            bootLeelaV31();
+        }
     </script>
 <script src="supa-dots-widget-v1.13.138.js?v=1.13.138"></script>
 

@@ -5,17 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ChessNova Teacher - Mode Pédagogique Interactif</title>
 
-    <!-- jQuery REQUIS pour chessboard.js (updated) -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
-    <!-- Chess.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="shared/vendor/chess-0.10.3.js?v=chess-alias-20270101"></script>
+    <script src="shared/replay-board.js?v=replay-tap-20270101"></script>
     <!-- Stockfish.js (version Web Worker) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js"></script>
-
-    <!-- Chessboard.js -->
-    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
-    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -386,7 +379,7 @@
 
         #board {
             margin: 0 auto;
-            width: 500px;
+            width: min(720px, 92vw);
         }
 
         .controls {
@@ -1288,7 +1281,7 @@
             snapSpeed: 100
         };
 
-        // board sera init dans $(document).ready()
+        // board sera init au chargement du document
 
         // Empêcher de déplacer les pièces de l'adversaire
         function onDragStart(source, piece, position, orientation) {
@@ -3407,8 +3400,7 @@ function displayEnhancedMoveAnalysis(data) {
         }
 
 
-        // Initialiser avec jQuery
-        $(document).ready(function() {
+        function bootHumanTraining() {
             console.log('Initialisation échiquier...');
 
             // Charger les comptes
@@ -3426,10 +3418,11 @@ function displayEnhancedMoveAnalysis(data) {
                     alert('👋 Bienvenue! Créez votre premier compte pour commencer à jouer.');
                 }, 500);
             }
-        });
+        }
+        bootHumanTraining();
 
         // Responsive
-        $(window).resize(function() {
+        window.addEventListener('resize', function() {
             if (board) board.resize();
         });
     

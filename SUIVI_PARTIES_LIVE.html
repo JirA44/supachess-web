@@ -8,13 +8,10 @@
     <!-- Auto-refresh toutes les 15 secondes -->
     <meta http-equiv="refresh" content="15">
 
-    <!-- Chess.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 
-    <!-- Chessboard.js -->
-    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+
+    <script src="shared/vendor/chess-0.10.3.js?v=chess-alias-20270101"></script>
+    <script src="shared/replay-board.js?v=replay-tap-20270101"></script>
 
     <style>
         * {
@@ -100,7 +97,7 @@
         }
 
         .board-container {
-            max-width: 500px;
+            max-width: min(720px, 92vw);
             margin: 0 auto;
         }
 

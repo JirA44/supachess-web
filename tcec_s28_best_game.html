@@ -84,7 +84,7 @@
 
         .board-container {
             width: 100%;
-            max-width: 600px;
+            max-width: min(720px, 92vw);
             margin: 0 auto 20px;
         }
 
@@ -435,7 +435,7 @@
     </div>
 
     <!-- Bibliotheque chess.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="shared/vendor/chess-0.10.3.js?v=chess-alias-20270101"></script>
 
     <script>
         // Initialisation du moteur chess.js

@@ -4,10 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🏆 ZUP bat Stockfish MAX - Analyse Coup par Coup</title>
-    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="shared/vendor/chess-0.10.3.js?v=chess-alias-20270101"></script>
+    <script src="shared/replay-board.js?v=replay-tap-20270101"></script>
+
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -47,10 +46,10 @@
             box-shadow: 0 10px 40px rgba(0,0,0,0.4);
         }
         .board-section {
-            flex: 0 0 600px;
+            flex: 0 0 min(720px, 92vw);
         }
         #board {
-            width: 600px;
+            width: min(720px, 92vw);
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
             border-radius: 10px;
         }
@@ -604,7 +603,7 @@
             const elem = document.getElementById('move-' + index);
             if (elem) {
                 elem.classList.add('active');
-                elem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                if (typeof elem.scrollIntoView === 'function') elem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
 
             const comment = moveComments[index] || "Position en cours...";
@@ -668,7 +667,7 @@
             if (e.key === ' ') { e.preventDefault(); autoplay(); }
         });
 
-        $(document).ready(function() { initBoard(); });
+        initBoard();
     
 
         // Afficher/masquer le PGN

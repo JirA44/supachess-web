@@ -4,11 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ChessNova - Generateur de Puzzles Tactiques</title>
-    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
     <script src="shared/progress.js"></script>
+
+    <script src="shared/vendor/chess-0.10.3.js?v=chess-alias-20270101"></script>
+    <script src="shared/replay-board.js?v=replay-tap-20270101"></script>
 
     <style>
         :root {
@@ -126,7 +125,7 @@
             border: 2px solid rgba(255, 215, 0, 0.3);
         }
 
-        #board { width: 540px; margin: 0 auto 20px; }
+        #board { width: min(720px, 92vw); margin: 0 auto 20px; }
 
         .puzzle-info {
             background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(59, 130, 246, 0.1));
@@ -462,7 +461,7 @@
             .main-grid {
                 grid-template-columns: 1fr;
             }
-            #board { width: 100%; max-width: 540px; }
+            #board { width: 100%; max-width: min(720px, 92vw); }
         }
     </style>
 </head>

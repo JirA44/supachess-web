@@ -55,15 +55,18 @@
 
         .board {
             display: grid;
-            grid-template-columns: repeat(8, 60px);
-            grid-template-rows: repeat(8, 60px);
+            width: min(720px, 92vw);
+            margin: 0 auto;
+            aspect-ratio: 1;
+            grid-template-columns: repeat(8, minmax(0, 1fr));
+            grid-template-rows: repeat(8, minmax(0, 1fr));
             border: 3px solid #333;
             box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
         }
 
         .square {
-            width: 60px;
-            height: 60px;
+            width: 100%;
+            height: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -215,12 +218,12 @@
 
         @media (max-width: 768px) {
             .board {
-                grid-template-columns: repeat(8, 45px);
-                grid-template-rows: repeat(8, 45px);
+                grid-template-columns: repeat(8, minmax(0, 1fr));
+                grid-template-rows: repeat(8, minmax(0, 1fr));
             }
             .square {
-                width: 45px;
-                height: 45px;
+                width: 100%;
+                height: 100%;
                 font-size: 30px;
             }
         }
@@ -323,7 +326,7 @@
         </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="shared/vendor/chess-0.10.3.js?v=chess-alias-20270101"></script>
     <script>
         const chess = new Chess();
         let currentMoveIndex = -1;

@@ -1,6 +1,7 @@
 {
   "version": "1.13.129",
   "scripts": {
+    "test:external-accounts": "node --test tests/external-accounts.test.cjs tests/external-accounts-ui.test.cjs",
     "test:keys": "node scripts/test_keyboard_nav.mjs",
     "test:site": "node test_site_coherence.js",
     "test:syntax": "node scripts/test_script_syntax.mjs .",

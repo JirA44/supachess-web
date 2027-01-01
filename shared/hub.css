@@ -12,6 +12,9 @@ body.club { --ink:#15372f; --paper:#f5f4ed; --line:#d6dcd2; --muted:#52675f; --g
 #site-finder button{float:right;color:white;background:none;border:0;font-size:27px;cursor:pointer}
 #site-finder .header{padding:0;background:none;box-shadow:none;border:0}
 #hub-main{padding:32px 0 56px}
+.hub-resume{margin:0 0 18px;padding:12px 16px;border:1px solid #2f6f5a;border-radius:12px;background:#123a33;color:#f4fff8;font-size:16px;font-weight:700}
+.hub-resume a{color:#ffe5a7;text-decoration:underline;text-underline-offset:3px}
+.hub-resume[hidden]{display:none!important}
 #hub-main .hub-section{margin:0}
 #hub-main .hub-section>details{background:none;border:0;padding:0;margin:0}
 #hub-main .hub-section>details>summary{display:none}
@@ -33,7 +36,7 @@ body.club { --ink:#15372f; --paper:#f5f4ed; --line:#d6dcd2; --muted:#52675f; --g
 #hub-main #section-jouer .hub-card:first-child h3{font:normal clamp(40px,4.2vw,64px)/1.08 Georgia,serif;color:#fffdf1;letter-spacing:-2px;margin:16px 0}
 #hub-main #section-jouer .hub-card:first-child p{color:#d5e7db;width:46%;font-size:16px}
 #hub-main #section-jouer .hub-card:first-child .menu-card:after{display:none}
-.kicker{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#b3dacc;font-weight:700}
+.kicker{font-size:14px;letter-spacing:1.4px;text-transform:uppercase;color:#d7efe4;font-weight:700}
 .play{display:flex;align-items:center;gap:22px;border-radius:10px;background:var(--gold);color:#18362c;font-weight:700;padding:12px 20px;margin-top:26px}
 .play b{font-size:22px;line-height:1}
 .hub-card:hover .play{background:#ffe5a7}
@@ -87,7 +90,7 @@ body.club { --ink:#15372f; --paper:#f5f4ed; --line:#d6dcd2; --muted:#52675f; --g
   #hub-main #section-jouer .hub-card:first-child .menu-card{min-height:258px;padding:24px 18px}
   #hub-main #section-jouer .hub-card:first-child h3{font-size:clamp(30px,7vw,39px);letter-spacing:-1px;margin:12px 0}
   #hub-main #section-jouer .hub-card:first-child p{font-size:14px;width:62%}
-  .kicker{font-size:10px}
+  .kicker{font-size:13px}
   .play{font-size:14px;padding:11px 13px;gap:10px;margin-top:18px}
   .opening{width:64%;right:-30%;border-width:4px}
   #hub-main #section-jouer .menu-card{padding:16px;justify-content:flex-start}

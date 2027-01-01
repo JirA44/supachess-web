@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🏆 Fischer's Game of the Century - Interactive</title>
 
-    <!-- Chessboard CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
-
     <style>
         * {
             margin: 0;
@@ -504,15 +501,12 @@
         </div>
     </div>
 
-    <!-- jQuery -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <!-- Chess.js local : le replay reste jouable si le CDN est indisponible -->
-    <script src="shared/vendor/chess-0.10.3.js"></script>
+    <!-- Chess.js + plateau local : le replay reste jouable hors CDN -->
+    <script src="shared/vendor/chess-0.10.3.js?v=chess-alias-20270101"></script>
+    <script src="shared/replay-board.js?v=replay-tap-20270101"></script>
     <script>
         if (typeof Chess === "undefined" && window.SupaChessRules) window.Chess = window.SupaChessRules;
     </script>
-    <!-- Chessboard.js -->
-    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
 
     <script>
         const pgnMoves = "1. Nf3 Nf6 2. c4 g6 3. Nc3 Bg7 4. d4 O-O 5. Bf4 d5 6. Qb3 dxc4 7. Qxc4 c6 8. e4 Nbd7 9. Rd1 Nb6 10. Qc5 Bg4 11. Bg5 Na4 12. Qa3 Nxc3 13. bxc3 Nxe4 14. Bxe7 Qb6 15. Bc4 Nxc3 16. Bc5 Rfe8+ 17. Kf1 Be6 18. Bxb6 Bxc4+ 19. Kg1 Ne2+ 20. Kf1 Nxd4+ 21. Kg1 Ne2+ 22. Kf1 Nc3+ 23. Kg1 axb6 24. Qb4 Ra4 25. Qxb6 Nxd1 26. h3 Rxa2 27. Kh2 Nxf2 28. Re1 Rxe1 29. Qd8+ Bf8 30. Nxe1 Bd5 31. Nf3 Ne4 32. Qb8 b5 33. h4 h5 34. Ne5 Kg7 35. Kg1 Bc5+ 36. Kf1 Ng3+ 37. Ke1 Bb4+ 38. Kd1 Bb3+ 39. Kc1 Ne2+ 40. Kb1 Nc3+ 41. Kc1 Rc2#";
@@ -589,7 +583,7 @@
             game.reset();
             window.game = game;
 
-            board = Chessboard('board', {
+            board = window.SupaReplayBoard.create('board', {
                 draggable: false,
                 position: 'start',
                 pieceTheme: 'assets/chess-pieces/{piece}.svg'
@@ -626,8 +620,8 @@
         }
 
         function drawMovesList() {
-            const movesDiv = $('#movesSection');
-            movesDiv.html('<h2 style="margin-bottom: 20px; color: #ffd700;">🎯 Coups de la Partie</h2>');
+            const movesDiv = document.getElementById('movesSection');
+            movesDiv.innerHTML = '<h2 style="margin-bottom: 20px; color: #ffd700;">🎯 Coups de la Partie</h2>';
 
             moveHistory.forEach((move, index) => {
                 const moveNum = Math.floor(index / 2) + 1;
@@ -642,39 +636,35 @@
                     ? move.san.replace(/[!?]*$/, '') + '!!'
                     : move.san;
 
-                const card = $('<div>')
-                    .addClass('move-card')
-                    .html(`
+                const card = document.createElement('div');
+                card.className = 'move-card' + (isBrilliant ? ' brilliant' : '');
+                card.innerHTML = `
                         <div class="move-number">${color} ${moveNum}.</div>
                         <div class="move-notation">${moveNotation}</div>
                         ${comment ? `<div class="move-comment">${comment}</div>` : ''}
-                    `)
-                    .on('click', () => goToMoveNumber(index + 1));
-
-                if (isBrilliant) {
-                    card.addClass('brilliant');
-                }
-
-                movesDiv.append(card);
+                    `;
+                card.addEventListener('click', () => goToMoveNumber(index + 1));
+                movesDiv.appendChild(card);
             });
         }
 
         function updateMoveInfo() {
+            const info = document.getElementById('moveInfo');
             if (currentMoveIndex === 0) {
-                $('#moveInfo').text('Position de départ');
+                info.textContent = 'Position de départ';
             } else {
                 const moveNum = Math.floor((currentMoveIndex - 1) / 2) + 1;
                 const move = moveHistory[currentMoveIndex - 1];
-                $('#moveInfo').text(`Coup ${moveNum}: ${move.san}`);
+                info.textContent = `Coup ${moveNum}: ${move.san}`;
             }
 
-            $('.move-card').removeClass('active');
+            const cards = document.querySelectorAll('.move-card');
+            cards.forEach((card) => card.classList.remove('active'));
             if (currentMoveIndex > 0) {
-                // Each move has its own card, so use currentMoveIndex - 1 directly
-                const activeCard = $('.move-card').eq(currentMoveIndex - 1);
-                activeCard.addClass('active');
-                if (activeCard[0]) {
-                    activeCard[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                const activeCard = cards[currentMoveIndex - 1];
+                if (activeCard) {
+                    activeCard.classList.add('active');
+                    activeCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
             }
         }
@@ -722,7 +712,7 @@
         }
 
         // Keyboard controls
-        $(document).on('keydown', function(e) {
+        document.addEventListener('keydown', function(e) {
             if (e.key === 'ArrowRight' || e.key === ' ') {
                 e.preventDefault();
                 goToNext();
@@ -739,7 +729,11 @@
         });
 
         // Initialize on load
-        $(document).ready(init);
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
     
 
         // Afficher/masquer le PGN
@@ -797,7 +791,7 @@
 <!-- /ChessNova Community -->
 <script src="supa-dots-widget-v1.13.138.js?v=1.13.138"></script>
 
-<script defer src="shared/site-global-v1.13.14801.js?v=site-lifecycle-20261227b"></script>
+<script defer src="shared/site-global-v1.13.14801.js?v=excellence-20270101"></script>
 <script src="web/legendary-games/pgn-export.js"></script>
 </body>
 </html>

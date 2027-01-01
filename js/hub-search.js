@@ -26,7 +26,7 @@
     }
 
     function readHistory() {
-        var history = { searches: [], clicks: {} };
+        var history = { searches: [], clicks: {}, lastVisit: null };
         var raw = null;
         try {
             raw = window.localStorage.getItem(STORAGE_KEY);
@@ -49,9 +49,18 @@
                     if (isFinite(count) && count > 0) history.clicks[id] = Math.min(999, Math.floor(count));
                 });
             }
+            if (parsed && parsed.lastVisit && typeof parsed.lastVisit.href === 'string' && parsed.lastVisit.href.trim()) {
+                history.lastVisit = {
+                    id: String(parsed.lastVisit.id || ''),
+                    href: String(parsed.lastVisit.href).trim(),
+                    title: String(parsed.lastVisit.title || parsed.lastVisit.id || 'Module'),
+                    at: Number(parsed.lastVisit.at) || 0
+                };
+            }
         } catch (error) {
             history.searches = [];
             history.clicks = {};
+            history.lastVisit = null;
         }
         return history;
     }
@@ -77,11 +86,33 @@
         writeHistory(history);
     }
 
-    function recordClick(moduleId) {
+    function recordClick(moduleId, href, title) {
         if (!moduleId) return;
         var history = readHistory();
         history.clicks[moduleId] = Math.min(999, (history.clicks[moduleId] || 0) + 1);
+        if (href) {
+            history.lastVisit = {
+                id: moduleId,
+                href: String(href),
+                title: String(title || moduleId),
+                at: Date.now()
+            };
+        }
         writeHistory(history);
+    }
+
+    function renderResume() {
+        var box = document.getElementById('hub-resume');
+        var link = document.getElementById('hub-resume-link');
+        if (!box || !link) return;
+        var last = readHistory().lastVisit;
+        if (!last || !last.href) {
+            box.hidden = true;
+            return;
+        }
+        link.href = last.href;
+        link.textContent = 'Reprendre : ' + last.title;
+        box.hidden = false;
     }
 
     function textOf(node) {
@@ -440,7 +471,14 @@
         });
         document.addEventListener('click', function (event) {
             var moduleNode = closest(event.target, '[data-hub-module]');
-            if (moduleNode) recordClick(moduleNode.getAttribute('data-hub-module'));
+            if (moduleNode) {
+                var heading = moduleNode.querySelector('h3');
+                recordClick(
+                    moduleNode.getAttribute('data-hub-module'),
+                    moduleNode.getAttribute('href'),
+                    moduleNode.getAttribute('data-hub-title') || textOf(heading)
+                );
+            }
             if (!closest(event.target, '#hub-search-bar')) {
                 if (!list.hidden && !closest(event.target, '.hub-suggestion')) closeList();
             }
@@ -477,6 +515,7 @@
         collectEntries();
         bindInput();
         applyFilter('');
+        renderResume();
     }
 
     if (document.readyState === 'loading') {

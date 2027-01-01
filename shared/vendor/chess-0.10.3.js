@@ -1749,5 +1749,8 @@ if (typeof define !== 'undefined')
     return Chess
   })
 
-if(typeof window!=="undefined") window.SupaChessRules=Chess;
+if(typeof window!=="undefined"){
+  window.SupaChessRules=Chess;
+  if(typeof window.Chess==="undefined") window.Chess=Chess;
+}
 })();

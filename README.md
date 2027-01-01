@@ -81,7 +81,8 @@ The sticky search bar at the top of the hub searches every module in place:
 | Chess rules | [chess.js](https://github.com/jhlywa/chess.js) `0.10.3` | Move generation, legality, FEN/PGN |
 | Engine | [Stockfish.js](https://github.com/nmrugg/stockfish.js) `16`–`19` | Runs in a Web Worker |
 | **WebAssembly** | Stockfish `.wasm` build | The engine ships a **WebAssembly** core next to the JavaScript glue: the `.js` loader and the `.wasm` binary must come from the **same build** (Lite or Full). The generator verifies both file names and byte sizes before starting, and confirms the version from the engine's own `uci` answer |
-| Board | Custom SVG renderer + shared board protocol | Same board contract across the legendary-game pages |
+| Board | Custom SVG renderer + shared board protocol + `shared/replay-board.js` | Same board contract across the legendary-game pages. Fischer v2, endgames, player analysis leftovers and the nested `web/legendary-games/` replays no longer need jQuery or chessboard.js from a CDN. Local `chess-0.10.3.js` also exposes `window.Chess` so `new Chess()` works. |
+| Hub reprise | `js/hub-search.js` + `#hub-resume` | After a real module click, the homepage offers **Reprendre** from `localStorage` (`supachess_hub_history.lastVisit`). |
 | Persistence | `localStorage` | Progress, ratings, generated libraries, search history, site theme (`supachess_site_theme`) |
 | Site themes | Homepage **Apparence** picker + `shared/site-themes.js` | Packs midnight, nebula, emerald, lava, ocean, plasma, royal, aurora, plus light; applies to every hub page chrome. Day/night toggle stays in sync. See [`THEME_JOUR_NUIT.md`](./THEME_JOUR_NUIT.md) |
 | Theme contrast | `shared/theme-contrast.css` | Readable ink on every pack, 16 px labels, mastery cards linked to exercises. See [`docs/THEME_CONTRAST.md`](./docs/THEME_CONTRAST.md) |

@@ -4,10 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SupaChess - Entrainement Finales</title>
-    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+    <script src="shared/vendor/chess-0.10.3.js?v=chess-alias-20270101"></script>
+    <script src="shared/replay-board.js?v=replay-tap-20270101"></script>
     <script src="shared/progress.js"></script>
 
     <style>
@@ -193,7 +191,7 @@
 
         #board-wrapper {
             width: 100%;
-            max-width: 540px;
+            max-width: min(720px, 92vw);
             margin: 0 auto 20px;
         }
 
@@ -899,10 +897,10 @@
             var config = {
                 position: 'start',
                 draggable: false,
-                pieceTheme: 'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png'
+                pieceTheme: 'assets/chess-pieces/{piece}.svg'
             };
             board = Chessboard('board', config);
-            $(window).on('resize', function() {
+            window.addEventListener('resize', function() {
                 if (board) board.resize();
             });
         }
@@ -996,7 +994,7 @@
                 position: currentEndgame.fen,
                 draggable: true,
                 orientation: currentEndgame.fen.split(/\s+/)[1] === 'b' ? 'black' : 'white',
-                pieceTheme: 'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png',
+                pieceTheme: 'assets/chess-pieces/{piece}.svg',
                 onDragStart: onDragStart,
                 onDrop: onDrop,
                 onSnapEnd: onSnapEnd
@@ -1306,16 +1304,14 @@
         };
 
         // === START ===
-        $(document).ready(function() {
-            init();
-            var requestedId = new URLSearchParams(location.search).get('endgame');
-            var requestedIndex = ENDGAMES.findIndex(function(item) { return item.id === requestedId; });
-            if (requestedIndex >= 0) window.selectEndgame(requestedIndex);
-        });
+        init();
+        var requestedId = new URLSearchParams(location.search).get('endgame');
+        var requestedIndex = ENDGAMES.findIndex(function(item) { return item.id === requestedId; });
+        if (requestedIndex >= 0) window.selectEndgame(requestedIndex);
 
     })();
     </script>
 <script src="supa-dots-widget-v1.13.138.js?v=1.13.138"></script>
-<script defer src="shared/site-global-v1.13.14801.js?v=site-lifecycle-20261227b"></script>
+<script defer src="shared/site-global-v1.13.14801.js?v=excellence-20270101"></script>
 </body>
 </html>

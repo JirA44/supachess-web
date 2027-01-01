@@ -5,17 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kasparov–Topalov 1999 · Partie légendaire</title>
 
-    <!-- Chess.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 
-    <!-- Chessboard.js CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
 
-    <!-- jQuery (required by Chessboard.js) -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
-    <!-- Chessboard.js -->
-    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+
+    <script src="../../shared/vendor/chess-0.10.3.js?v=chess-alias-20270101"></script>
+    <script src="../../shared/replay-board.js?v=replay-tap-20270101"></script>
 
     <style>
         * {
@@ -76,7 +71,7 @@
 
         .main-content {
             display: grid;
-            grid-template-columns: 600px 1fr;
+            grid-template-columns: minmax(0, 820px) 1fr;
             gap: 40px;
             margin-top: 30px;
         }
@@ -89,7 +84,7 @@
         }
 
         #board {
-            width: 540px;
+            width: min(720px, 92vw);
             margin: 0 auto;
         }
 
@@ -226,7 +221,7 @@
 
             #board {
                 width: 100%;
-                max-width: 540px;
+                max-width: min(720px, 92vw);
             }
         }
     
@@ -250,7 +245,7 @@
                 max-width: 100%;
             }
             .board-section { position: static; width: 100%; padding: 14px; }
-            #board { width: min(100%, 590px) !important; max-width: 100%; margin-inline: auto; }
+            #board { width: min(100%, 720px) !important; max-width: 100%; margin-inline: auto; }
             .controls { flex-wrap: wrap; gap: 8px; }
             .controls > * { flex: 1 1 calc(50% - 8px); min-width: 0; padding: 11px 8px; font-size: 0.95rem; }
             .player-info, .player { flex-wrap: wrap; gap: 8px; min-width: 0; }
@@ -459,7 +454,7 @@
                     <div class="move-notation">-</div>
                     <div class="move-comment">
                         Cliquez sur "Suivant" pour commencer à explorer cette partie légendaire.
-                        Kasparov va démontrer une combinaison tactique extraordinaire avec un sacrifice de Dame spectaculaire!
+                        Le moment clé est 24.Rxd4! : Kasparov sacrifie une tour, pas la dame, pour ouvrir le roi noir.
                     </div>
                 `;
             } else {
@@ -546,7 +541,7 @@
 <!-- /ChessNova Community -->
     <script src="pgn-export.js"></script>
 
-<script defer src="../../shared/site-global-v1.13.14801.js?v=site-lifecycle-20261227b"></script>
+<script defer src="../../shared/site-global-v1.13.14801.js?v=excellence-20270101"></script>
 <script src="../../supa-dots-widget-v1.13.138.js?v=1.13.138"></script>
 </body>
 </html>

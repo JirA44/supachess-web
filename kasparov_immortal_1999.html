@@ -85,7 +85,7 @@
 
         .board-container {
             width: 100%;
-            max-width: 600px;
+            max-width: min(720px, 92vw);
             margin: 0 auto 20px;
         }
 
@@ -420,7 +420,7 @@
     </div>
 
     <!-- Bibliothèque chess.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="shared/vendor/chess-0.10.3.js?v=chess-alias-20270101"></script>
 
     <script>
         // Initialisation du moteur chess.js
@@ -768,6 +768,6 @@
 <!-- /ChessNova Community -->
 <script src="supa-dots-widget-v1.13.138.js?v=1.13.138"></script>
 
-<script defer src="shared/site-global-v1.13.14801.js?v=site-lifecycle-20261227b"></script>
+<script defer src="shared/site-global-v1.13.14801.js?v=excellence-20270101"></script>
 </body>
 </html>

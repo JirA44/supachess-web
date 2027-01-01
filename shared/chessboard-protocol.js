@@ -237,6 +237,11 @@
         element.dataset.supaBoardPhase='attente du rendu';
         return;
       }
+      var currentFen=element.getAttribute('data-fen')||element.getAttribute('data-position')||'';
+      var alreadyReady=element.dataset.supaBoardStatus==='ready'||element.dataset.supaBoardStatus==='ready-with-warning';
+      if(alreadyReady&&currentFen&&element.dataset.supaBoardValidatedFen===currentFen&&element.querySelectorAll('[data-square]').length===64){
+        return;
+      }
       var attempts=Number(element.dataset.supaBoardAttempts||0)+1;element.dataset.supaBoardAttempts=String(attempts);
       ensureEvaluationBar(element);
       fitCertifiedBoard(element);
@@ -248,6 +253,7 @@
         if(certificate.certified)element.dataset.supaBoardCertificate=certificate.protocolVersion+' · '+certificate.checks.join(', ');
         else {mountStatus(element,(certificate.errors||[]).join(' '));return;}
         element.dataset.supaBoardWarnings=result.warnings.join(' | ');
+        element.dataset.supaBoardValidatedFen=currentFen||(result.fen||'');
         element.style.visibility=element.getAttribute('data-supa-original-visibility')||'';
         if(element.__supaProtocolNotice){element.__supaProtocolNotice.remove();element.__supaProtocolNotice=null;}
         return;
@@ -255,6 +261,7 @@
       var squaresNow=element.querySelectorAll?element.querySelectorAll('[data-square],.square,.sq,[role="gridcell"]').length:0;
       if(squaresNow===64&&result.errors.length===0){
         element.dataset.supaBoardStatus='ready-with-warning';
+        element.dataset.supaBoardValidatedFen=currentFen||(result.fen||'');
         element.style.visibility=element.getAttribute('data-supa-original-visibility')||'';
         if(element.__supaProtocolNotice){element.__supaProtocolNotice.remove();element.__supaProtocolNotice=null;}
         return;
@@ -333,6 +340,9 @@
     if(legacyLayout){
       var legacyRail=legacyLayout.querySelector('.supachess-eval-rail'),legacyPanel=legacyLayout.querySelector('.supachess-eval-panel');
       if(legacyRail&&legacyPanel){
+        if(legacyRail.getAttribute('data-supa-evaluation-bar')==='true'&&legacyLayout.classList.contains('supa-board-certified-layout')){
+          return legacyRail;
+        }
         legacyLayout.classList.add('supa-board-certified-layout');legacyRail.setAttribute('data-supa-evaluation-bar','true');
         legacyRail.setAttribute('role','group');legacyRail.setAttribute('aria-label','Barre d’évaluation latérale');
         var legacyToggle=legacyRail.querySelector('.supachess-eval-toggle');if(legacyToggle)legacyToggle.remove();
@@ -388,9 +398,15 @@
     var rail=board&&board.closest&&board.closest('.supa-board-certified-layout');
     if(!rail||!rail.querySelector('[data-supa-evaluation-bar]'))return {certified:false,phase:'évaluation',errors:['Barre d’évaluation latérale absente.']};
     var certificate={certified:true,protocolVersion:VERSION,issuedAt:new Date().toISOString(),phase:'certifié',fen:checked.fen||board.getAttribute('data-fen')||null,checks:['position','géométrie','64 cases','pièces','accessibilité','barre latérale']};
-    board.setAttribute('data-supa-board-certificate','SupaChessBoardProtocol/'+VERSION);
-    board.setAttribute('data-supa-board-phase','certifié');
-    board.setAttribute('data-supa-board-certified-at',certificate.issuedAt);
+    if(board.getAttribute('data-supa-board-certificate')!=='SupaChessBoardProtocol/'+VERSION){
+      board.setAttribute('data-supa-board-certificate','SupaChessBoardProtocol/'+VERSION);
+    }
+    if(board.getAttribute('data-supa-board-phase')!=='certifié'){
+      board.setAttribute('data-supa-board-phase','certifié');
+    }
+    if(!board.getAttribute('data-supa-board-certified-at')){
+      board.setAttribute('data-supa-board-certified-at',certificate.issuedAt);
+    }
     return certificate;
   }
   global.SupaChessBoardProtocol={version:VERSION,updateEvaluation:updateEvaluation,ensureEvaluationBar:ensureEvaluationBar,certify:certifyBoard,phases:['position','variante','construction','dimensions','cases','pièces','accessibilité','validé'],errors:errors,validateFen:parseFen,validateLine:validateLine,inspect:inspectBoard,create:createBoard,bootstrap:bootstrap};

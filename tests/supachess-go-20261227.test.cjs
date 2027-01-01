@@ -44,6 +44,9 @@ test('la partie Fischer v2 pointe vers le hub et garde un plateau carré', () =>
   assert.match(html, /board\.resize\(\)/);
   assert.match(html, /\.pgn-section \{\s*display: none;/);
   assert.match(html, /shared\/vendor\/chess-0\.10\.3\.js/);
+  assert.match(html, /shared\/replay-board\.js/);
+  assert.doesNotMatch(html, /code\.jquery\.com/);
+  assert.doesNotMatch(html, /chessboardjs@1\.0\.0/);
   assert.match(html, /min\(720px/);
   assert.match(html, /isAnnotatedBrilliant/);
   assert.doesNotMatch(html, /brilliantEmojis/);
@@ -54,6 +57,8 @@ test('le plateau tactique par défaut est large', () => {
   const html = fs.readFileSync(path.join(root, 'TRAINING_TACTICS.html'), 'utf8');
   assert.match(html, /:root \{ --sc-board-max: 720px; \}/);
   assert.match(html, /data-board-size="large"\] \{ --sc-board-max: 720px; \}/);
+  assert.match(html, /calc\(var\(--sc-board-max, 720px\) \+ 56px\)/);
+  assert.doesNotMatch(html, /max-width: 600px; width: 90%/);
 });
 
 test('le protocole plateau 1.1.5 ne masque plus un échiquier de 64 cases pour un léger débordement', () => {
@@ -62,4 +67,6 @@ test('le protocole plateau 1.1.5 ne masque plus un échiquier de 64 cases pour u
   assert.match(protocol, /VERSION = '1\.1\.5'/);
   assert.match(protocol, /ready-with-warning/);
   assert.match(globalJs, /chessboard-protocol\.js\?v=1\.1\.5/);
+  assert.match(protocol, /supaBoardValidatedFen/);
+  assert.match(globalJs, /grid-template-columns:minmax\(0,1fr\) 40px/);
 });

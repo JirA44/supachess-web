@@ -12,6 +12,13 @@ html[data-site-theme] :is(select,option) {
   color: var(--texte-pur, #fff);
   background-color: var(--panel, #0a1640);
 }
+/* Plancher de lecture : libellés trop petits restent lisibles sur tous les thèmes. */
+html { font-size: 16px; }
+.cn-msg-author, .cn-msg-time, .cn-faq-a, .cn-footer-error-report-note,
+.stat-card .lbl, #account-slot .cn-auth-bar button {
+  font-size: 0.875rem !important;
+  line-height: 1.45;
+}
 .supa-legal-count {
   display:block; margin:8px auto; padding:8px 12px; border:1px solid var(--bordure-vif,#64748b);
   border-radius:8px; background:var(--panel,#14213b); color:var(--texte-pur,#fff);

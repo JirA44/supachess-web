@@ -5,17 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Carlsen–Kasparov · Reykjavik Rapid 2004 · D52</title>
 
-    <!-- Chess.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 
-    <!-- Chessboard.js CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
 
-    <!-- jQuery (required by Chessboard.js) -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
-    <!-- Chessboard.js -->
-    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+
+    <script src="../../shared/vendor/chess-0.10.3.js?v=chess-alias-20270101"></script>
+    <script src="../../shared/replay-board.js?v=replay-tap-20270101"></script>
 
     <style>
         * {
@@ -86,7 +81,7 @@
 
         .main-content {
             display: grid;
-            grid-template-columns: 650px 1fr;
+            grid-template-columns: minmax(0, 820px) 1fr;
             gap: 40px;
             margin-top: 30px;
         }
@@ -102,7 +97,7 @@
         }
 
         #board {
-            width: 590px;
+            width: min(720px, 92vw);
             margin: 0 auto;
         }
 
@@ -144,7 +139,7 @@
             body { padding: 14px; }
             .main-content { grid-template-columns: minmax(0, 1fr); gap: 24px; }
             .board-section { position: static; padding: 18px; }
-            #board { width: min(100%, 590px); }
+            #board { width: min(100%, 720px); }
             .controls { flex-wrap: wrap; }
             .btn { padding: 11px 16px; }
             header { margin-bottom: 22px; }
@@ -338,7 +333,7 @@
                 max-width: 100%;
             }
             .board-section { position: static; width: 100%; padding: 14px; }
-            #board { width: min(100%, 590px) !important; max-width: 100%; margin-inline: auto; }
+            #board { width: min(100%, 720px) !important; max-width: 100%; margin-inline: auto; }
             .controls { flex-wrap: wrap; gap: 8px; }
             .controls > * { flex: 1 1 calc(50% - 8px); min-width: 0; padding: 11px 8px; font-size: 0.95rem; }
             .player-info, .player { flex-wrap: wrap; gap: 8px; min-width: 0; }
@@ -478,8 +473,8 @@
         }
 
         function drawMovesList() {
-            const movesDiv = $('#movesSection');
-            movesDiv.html('<h2 style="margin-bottom: 25px; font-size: 2em;">🎯 Coups Analysés</h2>');
+            const movesDiv = document.getElementById('movesSection');
+            movesDiv.innerHTML = '<h2 style="margin-bottom: 25px; font-size: 2em;">🎯 Coups Analysés</h2>';
 
             moveHistory.forEach((move, index) => {
                 const moveNum = Math.floor(index / 2) + 1;
@@ -498,29 +493,30 @@
                     </div>
                 `;
 
-                const $card = $(cardHTML);
-                $card.on('click', () => goToMoveNumber(index + 1));
-                movesDiv.append($card);
+                const wrap = document.createElement('div');
+                wrap.innerHTML = cardHTML.trim();
+                const card = wrap.firstElementChild;
+                card.addEventListener('click', () => goToMoveNumber(index + 1));
+                movesDiv.appendChild(card);
             });
         }
 
         function updateMoveInfo() {
             if (currentMoveIndex === 0) {
-                $('#moveInfo').text('Position de départ');
+                document.getElementById('moveInfo').textContent = 'Position de départ';
             } else {
                 const moveNum = Math.floor((currentMoveIndex - 1) / 2) + 1;
                 const move = moveHistory[currentMoveIndex - 1];
-                $('#moveInfo').text(`Coup ${moveNum}: ${move.san}`);
+                document.getElementById('moveInfo').textContent = `Coup ${moveNum}: ${move.san}`;
             }
 
-            $('.move-card').removeClass('active');
+            document.querySelectorAll('.move-card').forEach(function (el) { el.classList.remove('active'); });
             if (currentMoveIndex > 0) {
                 const cardIndex = Math.floor((currentMoveIndex - 1) / 2);
-                const activeCard = $(`.move-card[data-move="${currentMoveIndex}"]`);
-                activeCard.addClass('active');
-                // Scroll active move into view centered
-                if (activeCard.length > 0) {
-                    activeCard[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                const activeCard = document.querySelector(`.move-card[data-move="${currentMoveIndex}"]`);
+                if (activeCard) {
+                    activeCard.classList.add('active');
+                    activeCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
             }
         }
@@ -568,7 +564,7 @@
         }
 
         // Keyboard controls
-        $(document).on('keydown', function(e) {
+        document.addEventListener('keydown', function(e) {
             if (e.key === 'ArrowRight' || e.key === ' ') {
                 e.preventDefault();
                 goToNext();
@@ -584,7 +580,7 @@
             }
         });
 
-        $(document).ready(init);
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
     </script>
 
     <!-- Bouton retour en bas -->
@@ -602,7 +598,7 @@
 <!-- /ChessNova Community -->
     <script src="pgn-export.js"></script>
 
-<script defer src="../../shared/site-global-v1.13.14801.js?v=site-lifecycle-20261227b"></script>
+<script defer src="../../shared/site-global-v1.13.14801.js?v=excellence-20270101"></script>
 <script src="../../supa-dots-widget-v1.13.138.js?v=1.13.138"></script>
 </body>
 </html>

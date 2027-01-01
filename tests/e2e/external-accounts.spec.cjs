@@ -2,6 +2,8 @@ const { test, expect } = require("@playwright/test");
 const cors = { "access-control-allow-origin": "*" };
 
 test("associer et synchroniser Lichess et Chess.com", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
   await page.route("https://lichess.org/api/**", async route => {
     const url = route.request().url();
     if (url.includes("/api/user/"))
@@ -39,6 +41,9 @@ test("associer et synchroniser Lichess et Chess.com", async ({ page }) => {
   await expect(page.locator("#external-lichess")).toContainText("1 partie(s) importée(s)");
   await expect(page.locator("#external-chesscom")).toContainText("1 partie(s) importée(s)");
   await page.goto("/PLAYER_ANALYSIS.html");
+  const diagnostic = await page.evaluate(() => ({ url: location.href, ready: document.readyState,
+    analysis: typeof window.SupaPlayerAnalysisData, scripts: Array.from(document.scripts, s => s.src).filter(s => s.includes("player-analysis-data")) }));
+  if (diagnostic.analysis !== "object") throw new Error(JSON.stringify({ diagnostic, pageErrors }));
   const count = await page.evaluate(() =>
     window.SupaPlayerAnalysisData.loadLocalAnalysis(localStorage, window.Chess).allGames
       .filter(game => game.externalProvider).length);
